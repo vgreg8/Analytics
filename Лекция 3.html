@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 3. Сбор требований и коммуникация с бизнесом</title>
+    <title>Лекция 3. Языки программирования в анализе данных</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
@@ -11,83 +11,48 @@
         .student-view { width: 66.66%; height: 100vh; background: #ffffff; padding: 35px 40px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px solid #e2e8f0; overflow-y: auto; scroll-behavior: smooth; }
         .speaker-notes { width: 33.34%; height: 100%; background: #1a202c; color: #edf2f7; padding: 30px; overflow-y: auto; }
 
-        .slide-header { font-size: 24px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
+        .slide-header { font-size: 26px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
         .slide-body { flex-grow: 1; display: flex; flex-direction: column; gap: 18px; padding: 5px 0; }
         .slide-footer { font-size: 13px; color: #a0aec0; text-align: right; margin-top: 12px; }
 
         .chart-box { background: #f7fafc; border: 2.5px dashed #cbd5e0; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-        .chart-box strong { font-size: 16px; display: block; margin-bottom: 6px; }
-        .chart-box p { font-size: 13px; color: #4a5568; line-height: 1.45; }
+        .chart-box strong { font-size: 17px; display: block; margin-bottom: 8px; }
+        .chart-box p { font-size: 14px; color: #4a5568; line-height: 1.5; }
 
-        .viz-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
-        .viz-title { font-size: 14px; font-weight: bold; color: #1a365d; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .viz-caption { font-size: 11.5px; color: #4a5568; margin-top: 8px; line-height: 1.45; }
-        .viz-caption strong { color: #2d3748; }
+        .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .cat-card { border-radius: 10px; padding: 16px 18px; border: 2px solid #e2e8f0; }
+        .cat-card.sql { background: #ebf8ff; border-color: #90cdf4; }
+        .cat-card.py { background: #f0fff4; border-color: #9ae6b4; }
+        .cat-card.r { background: #fffaf0; border-color: #fbd38d; }
+        .cat-card.m { background: #faf5ff; border-color: #d6bcfa; }
+        .cat-card.dax { background: #fff5f5; border-color: #feb2b2; }
+        .cat-card.combo { background: #f7fafc; border-color: #cbd5e0; }
+        .cat-card h4 { font-size: 15px; margin-bottom: 10px; color: #1a365d; display: flex; align-items: center; gap: 8px; }
+        .cat-card .label { font-size: 11px; font-weight: bold; color: #4a5568; margin-top: 8px; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .cat-card ul { margin: 0; padding-left: 16px; font-size: 12.5px; color: #2d3748; line-height: 1.5; }
+        .cat-card .stack-icon { font-size: 26px; }
 
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin: 2px 3px 2px 0; font-weight: 500; }
+        .tag.ru { background: #f0fff4; color: #276749; }
+        .tag.intl { background: #ebf8ff; color: #2b6cb0; }
+        .tag.strong { background: #fef3c7; color: #92400e; }
+        .tag.limit { background: #fed7d7; color: #9b2c2c; }
 
-        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .stat-box { border-radius: 10px; padding: 14px; text-align: center; border: 2px solid; }
-        .stat-box .stat-icon { font-size: 26px; }
-        .stat-box .stat-number { font-size: 13px; font-weight: 900; margin-top: 4px; }
-        .stat-box .stat-label { font-size: 10.5px; color: #4a5568; margin-top: 2px; line-height: 1.3; }
-        .stat-box.s1 { background: #ebf8ff; border-color: #90cdf4; }
-        .stat-box.s1 .stat-number { color: #2b6cb0; }
-        .stat-box.s2 { background: #fffaf0; border-color: #fbd38d; }
-        .stat-box.s2 .stat-number { color: #975a16; }
-        .stat-box.s3 { background: #f0fff4; border-color: #9ae6b4; }
-        .stat-box.s3 .stat-number { color: #276749; }
-        .stat-box.s4 { background: #faf5ff; border-color: #d6bcfa; }
-        .stat-box.s4 .stat-number { color: #553c9a; }
-        .stat-box.s5 { background: #fff5f5; border-color: #fc8181; }
-        .stat-box.s5 .stat-number { color: #9b2c2c; }
-
-        .formula-box { background: linear-gradient(135deg, #1a202c, #2d3748); color: #edf2f7; padding: 16px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .formula-main { font-family: 'Courier New', monospace; font-size: 14px; letter-spacing: 0.5px; color: #90cdf4; }
-        .formula-example { font-size: 11.5px; color: #cbd5e0; margin-top: 8px; line-height: 1.5; }
-
-        .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; font-weight: 500; }
-        .tag.green { background: #f0fff4; color: #276749; }
-        .tag.red { background: #fff5f5; color: #9b2c2c; }
-        .tag.orange { background: #fffaf0; color: #975a16; }
-        .tag.purple { background: #faf5ff; color: #553c9a; }
-
-        .callout { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; }
-        .callout strong { color: #92400e; font-size: 13px; }
-        .callout p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.45; }
-        .callout.warn { background: #fff5f5; border-left-color: #e53e3e; }
-        .callout.warn strong { color: #9b2c2c; }
-        .callout.warn p { color: #742a2a; }
-        .callout.ok { background: #f0fff4; border-left-color: #38a169; }
-        .callout.ok strong { color: #276749; }
-        .callout.ok p { color: #22543d; }
-
-        .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
-        .compare-table td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
+        .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .compare-table th { background: #1a365d; color: white; padding: 10px 12px; text-align: left; font-weight: 600; }
+        .compare-table td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
         .compare-table tr:nth-child(even) td { background: #f7fafc; }
+        .compare-table .group-row td { background: #ebf8ff; font-weight: bold; color: #1a365d; font-size: 13px; }
+        .compare-table .col-sql { color: #2b6cb0; font-weight: bold; }
+        .compare-table .col-py { color: #276749; font-weight: bold; }
+        .compare-table .col-r { color: #975a16; font-weight: bold; }
+        .compare-table .col-m { color: #553c9a; font-weight: bold; }
+        .compare-table .col-dax { color: #9b2c2c; font-weight: bold; }
 
-        .role-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-        .role-table th { background: #1a365d; color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
-        .role-table td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
-        .role-table tr:nth-child(even) td { background: #f7fafc; }
-        .role-table .role-emoji { font-size: 16px; }
-
-        .axis { stroke: #4a5568; stroke-width: 1.5; }
-        .grid-line { stroke: #e2e8f0; stroke-width: 0.8; }
-        .label { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #4a5568; }
-        .label-strong { font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 700; fill: #1a365d; }
-        .label-small { font-family: 'Segoe UI', sans-serif; font-size: 9.5px; fill: #718096; }
-        .label-tiny { font-family: 'Segoe UI', sans-serif; font-size: 8.5px; fill: #718096; }
-        .label-white { font-family: 'Segoe UI', sans-serif; font-size: 10.5px; fill: #ffffff; font-weight: 600; }
-        .label-white-sm { font-family: 'Segoe UI', sans-serif; font-size: 8.5px; fill: #ffffff; opacity: 0.9; }
-
-        .step-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
-        .step-card .step-num { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #3182ce; color: white; font-weight: bold; text-align: center; line-height: 26px; font-size: 13px; margin-bottom: 6px; }
-        .step-card h5 { font-size: 12.5px; color: #1a365d; margin-bottom: 4px; }
-        .step-card p { font-size: 11px; color: #4a5568; line-height: 1.4; }
+        .criteria-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .criteria-card { background: #f7fafc; border-left: 4px solid #3182ce; padding: 12px 14px; border-radius: 6px; }
+        .criteria-card h5 { font-size: 13px; color: #1a365d; margin-bottom: 5px; }
+        .criteria-card p { font-size: 12px; color: #4a5568; line-height: 1.45; }
 
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
@@ -100,23 +65,41 @@
         .stop-btn:hover { background: #b01030; }
 
         .notes-header { font-size: 17px; color: #63b3ed; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4a5568; padding-bottom: 10px; }
-        .lecture-text { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; text-align: justify; }
-        .lecture-text p { margin-bottom: 14px; }
-        .lecture-text h3 { color: #63b3ed; font-size: 15px; margin: 18px 0 10px; border-bottom: 1px solid #2d3748; padding-bottom: 5px; }
-        .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
+        .lecture-text { font-size: 15.5px; line-height: 1.7; color: #e2e8f0; text-align: justify; }
+        .lecture-text p { margin-bottom: 16px; }
+        .lecture-text h3 { color: #63b3ed; font-size: 16px; margin: 20px 0 12px; border-bottom: 1px solid #2d3748; padding-bottom: 6px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
 
+        .highlight-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 14px 18px; border-radius: 6px; }
+        .highlight-box strong { color: #92400e; font-size: 14px; }
+        .highlight-box p { font-size: 13px; color: #78350f; margin-top: 6px; line-height: 1.45; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .stat-box { background: #ebf8ff; border-radius: 10px; padding: 14px; text-align: center; border: 2px solid #90cdf4; }
+        .stat-box .stat-icon { font-size: 28px; }
+        .stat-box .stat-number { font-size: 20px; font-weight: 900; color: #2b6cb0; margin-top: 4px; }
+        .stat-box .stat-label { font-size: 12px; color: #4a5568; margin-top: 2px; }
+
+        .flow-diagram { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 14px; background: #f7fafc; border-radius: 12px; border: 2px dashed #cbd5e0; flex-wrap: wrap; }
+        .flow-step { flex: 1; min-width: 100px; text-align: center; padding: 8px 6px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; }
+        .flow-step .flow-icon { font-size: 20px; }
+        .flow-step .flow-title { font-size: 12px; font-weight: bold; color: #1a365d; margin-top: 3px; }
+        .flow-step .flow-sub { font-size: 10.5px; color: #718096; }
+        .flow-arrow { font-size: 18px; color: #3182ce; font-weight: bold; }
+
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
-        .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
-        .dark-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-        .dark-table th { background: #1a202c; color: #90cdf4; padding: 7px 9px; text-align: left; font-weight: 600; border-bottom: 1px solid #4a5568; }
-        .dark-table td { padding: 6px 9px; border-bottom: 1px solid #2d3748; color: #cbd5e0; vertical-align: top; line-height: 1.4; }
+        .dark-block-title { font-size: 15px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
+        .dark-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .dark-table th { background: #1a202c; color: #90cdf4; padding: 8px 10px; text-align: left; font-weight: 600; border-bottom: 1px solid #4a5568; }
+        .dark-table td { padding: 7px 10px; border-bottom: 1px solid #2d3748; color: #cbd5e0; vertical-align: top; line-height: 1.45; }
         .dark-table tr:nth-child(even) td { background: #2a3242; }
         .dark-table .term { font-weight: bold; color: #90cdf4; white-space: nowrap; }
-        .dark-block ol { margin: 0 0 12px 18px; padding: 0; font-size: 12px; color: #cbd5e0; line-height: 1.5; }
+        .dark-block ol { margin: 0 0 12px 18px; padding: 0; font-size: 12.5px; color: #cbd5e0; line-height: 1.5; }
         .dark-block ol li { margin-bottom: 5px; }
-        .dark-block .src-group { font-weight: bold; color: #fbd38d; font-size: 12px; margin: 12px 0 6px; }
+        .dark-block .src-group { font-weight: bold; color: #fbd38d; font-size: 12.5px; margin: 12px 0 6px; }
+        .dark-block a { color: #63b3ed; text-decoration: none; }
+        .dark-block a:hover { text-decoration: underline; }
 
         .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); font-family: 'Segoe UI', Tahoma, sans-serif; }
         .lecture-nav .nav-progress { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); border-radius: 0 3px 3px 0; }
@@ -137,409 +120,355 @@
             .lecture-nav { padding: 10px 12px; gap: 8px; }
             .lecture-nav .nav-btn-arrow { padding: 8px 12px; }
             .lecture-nav .nav-btn-arrow .arrow-label .arrow-title { max-width: 90px; font-size: 11px; }
-            .grid-2, .grid-3, .grid-4, .stat-grid { grid-template-columns: 1fr; }
+            .cat-grid, .criteria-grid, .stat-grid { grid-template-columns: 1fr; }
         }
-
-        @keyframes pulseDot {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
     </style>
 </head>
 <body>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <!-- ЛЕВАЯ ПАНЕЛЬ (2/3): ЭКРАН ДЛЯ СТУДЕНТОВ -->
     <div class="student-view">
         <div class="slide-header">
-            Лекция 3. Сбор требований и коммуникация с бизнесом
+            Лекция 3. Языки программирования в анализе данных
         </div>
 
         <div class="slide-body">
 
-            <!-- HERO -->
-            <div class="chart-box" style="background: #faf5ff; border-color: #d6bcfa;">
-                <strong style="color: #553c9a;">🎯 Главная идея</strong>
-                <p>Аналитик работает не в вакууме. Он решает задачи бизнеса. И если он неправильно понял задачу — даже самый лучший анализ бесполезен. <strong>Коммуникация — это не мягкий навык, а профессиональный</strong>. Такой же важный, как статистика или Python. Без неё аналитик остаётся исполнителем. С ней — становится <strong>партнёром бизнеса</strong>.</p>
+            <!-- ВВЕДЕНИЕ -->
+            <div class="chart-box" style="background: #ebf8ff; border-color: #90cdf4;">
+                <strong style="color: #2b6cb0;">🎯 Зачем аналитику несколько языков?</strong>
+                <p>Анализ данных — это не один язык, а <strong>экосистема специализированных инструментов</strong>. SQL извлекает данные из хранилищ, Python и R выполняют статистическую обработку и моделирование, M (Power Query) готовит и очищает данные, а DAX создаёт вычисления внутри аналитических моделей. Понимание происхождения каждого языка помогает увидеть, <em>почему</em> он устроен именно так и где его границы применимости.</p>
             </div>
 
             <!-- КЛЮЧЕВЫЕ ЦИФРЫ -->
-            <div class="stat-grid">
-                <div class="stat-box s1"><div class="stat-icon">❓</div><div class="stat-number">5 почему</div><div class="stat-label">метод поиска корневой причины</div></div>
-                <div class="stat-box s2"><div class="stat-icon">🌳</div><div class="stat-number">дерево</div><div class="stat-label">проблем → декомпозиция</div></div>
-                <div class="stat-box s3"><div class="stat-icon">📊</div><div class="stat-number">5 вопросов</div><div class="stat-label">перед началом анализа</div></div>
-                <div class="stat-box s4"><div class="stat-icon">👥</div><div class="stat-number">3 стороны</div><div class="stat-label">аналитик · заказчик · команда</div></div>
-                <div class="stat-box s5"><div class="stat-icon">🎤</div><div class="stat-number">6 шагов</div><div class="stat-label">презентации результата</div></div>
-                <div class="stat-box s1"><div class="stat-icon">⚠️</div><div class="stat-number">4 конфликта</div><div class="stat-label">типичные ловушки</div></div>
-            </div>
-
-            <!-- ФОРМУЛА -->
-            <div class="formula-box">
-                <div class="formula-main">Бизнес-проблема → 5 почему → аналитическая задача → данные → результат → решение</div>
-                <div class="formula-example">Хороший анализ начинается с правильного вопроса, а не с инструмента</div>
-            </div>
-
-            <!-- БЛОК 1: 5 ПОЧЕМУ -->
-            <div class="viz-card">
-                <div class="viz-title">❓ Блок 1. Метод пяти почему: как докопаться до корневой причины</div>
-                <svg viewBox="0 0 540 340" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="340" fill="#ffffff"/>
-
-                    <!-- Level 1 -->
-                    <rect x="140" y="15" width="260" height="42" rx="8" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
-                    <text x="270" y="32" text-anchor="middle" class="label-strong" fill="#2b6cb0">«Упали продажи»</text>
-                    <text x="270" y="48" text-anchor="middle" class="label-tiny">симптом, а не причина</text>
-
-                    <line x1="270" y1="57" x2="270" y2="75" stroke="#3182ce" stroke-width="2"/>
-                    <polygon points="270,75 265,69 275,69" fill="#3182ce"/>
-
-                    <!-- Level 2 -->
-                    <rect x="140" y="80" width="260" height="38" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
-                    <text x="270" y="97" text-anchor="middle" class="label-small" style="font-weight: bold;">Почему?</text>
-                    <text x="270" y="110" text-anchor="middle" class="label-small">→ стало меньше клиентов</text>
-
-                    <line x1="270" y1="118" x2="270" y2="136" stroke="#3182ce" stroke-width="2"/>
-                    <polygon points="270,136 265,130 275,130" fill="#3182ce"/>
-
-                    <!-- Level 3 -->
-                    <rect x="140" y="141" width="260" height="38" rx="8" fill="#fffaf0" stroke="#d69e2e" stroke-width="2"/>
-                    <text x="270" y="158" text-anchor="middle" class="label-small" style="font-weight: bold;">Почему?</text>
-                    <text x="270" y="171" text-anchor="middle" class="label-small">→ вырос отток клиентов</text>
-
-                    <line x1="270" y1="179" x2="270" y2="197" stroke="#3182ce" stroke-width="2"/>
-                    <polygon points="270,197 265,191 275,191" fill="#3182ce"/>
-
-                    <!-- Level 4 -->
-                    <rect x="140" y="202" width="260" height="38" rx="8" fill="#fff5f5" stroke="#e53e3e" stroke-width="2"/>
-                    <text x="270" y="219" text-anchor="middle" class="label-small" style="font-weight: bold;">Почему?</text>
-                    <text x="270" y="232" text-anchor="middle" class="label-small">→ клиенты недовольны доставкой</text>
-
-                    <line x1="270" y1="240" x2="270" y2="258" stroke="#3182ce" stroke-width="2"/>
-                    <polygon points="270,258 265,252 275,252" fill="#3182ce"/>
-
-                    <!-- Level 5 -->
-                    <rect x="140" y="263" width="260" height="38" rx="8" fill="#faf5ff" stroke="#805ad5" stroke-width="2"/>
-                    <text x="270" y="280" text-anchor="middle" class="label-small" style="font-weight: bold;">Почему?</text>
-                    <text x="270" y="293" text-anchor="middle" class="label-small">→ сменился логистический партнёр</text>
-
-                    <!-- Root cause badge -->
-                    <rect x="140" y="310" width="260" height="22" rx="6" fill="#38a169" class="pulse-dot"/>
-                    <text x="270" y="325" text-anchor="middle" class="label-white">🎯 КОРНЕВАЯ ПРИЧИНА</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>5 почему</strong> — не останавливаться на первом ответе. Задать вопрос «почему» пять раз подряд. Каждый раз углубляясь. Дойти до корневой причины. Если бы аналитик сразу начал анализировать «продажи», он бы не увидел <strong>логистического партнёра</strong>.
+            <div class="stat-grid" style="grid-template-columns: repeat(5, 1fr);">
+                <div class="stat-box" style="background:#ebf8ff; border-color:#90cdf4;">
+                    <div class="stat-icon">🗄️</div>
+                    <div class="stat-number">SQL</div>
+                    <div class="stat-label">Доступ к данным</div>
+                </div>
+                <div class="stat-box" style="background:#f0fff4; border-color:#9ae6b4;">
+                    <div class="stat-icon">🐍</div>
+                    <div class="stat-number">Python</div>
+                    <div class="stat-label">Универсальный анализ</div>
+                </div>
+                <div class="stat-box" style="background:#fffaf0; border-color:#fbd38d;">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-number">R</div>
+                    <div class="stat-label">Статистика и графика</div>
+                </div>
+                <div class="stat-box" style="background:#faf5ff; border-color:#d6bcfa;">
+                    <div class="stat-icon">🧹</div>
+                    <div class="stat-number">M</div>
+                    <div class="stat-label">Подготовка данных</div>
+                </div>
+                <div class="stat-box" style="background:#fff5f5; border-color:#feb2b2;">
+                    <div class="stat-icon">🧮</div>
+                    <div class="stat-number">DAX</div>
+                    <div class="stat-label">Вычисления в модели</div>
                 </div>
             </div>
 
-            <!-- БЛОК 2: ДЕРЕВО ПРОБЛЕМ -->
-            <div class="viz-card">
-                <div class="viz-title">🌳 Дерево проблем: от симптома к проверяемым вопросам</div>
-                <svg viewBox="0 0 540 360" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="360" fill="#ffffff"/>
-
-                    <!-- Root -->
-                    <rect x="205" y="10" width="130" height="40" rx="8" fill="#e53e3e"/>
-                    <text x="270" y="28" text-anchor="middle" class="label-white" style="font-size: 12px;">Упала выручка</text>
-                    <text x="270" y="42" text-anchor="middle" class="label-white-sm">корень</text>
-
-                    <!-- Level 2 -->
-                    <line x1="270" y1="50" x2="90"  y2="95" stroke="#a0aec0" stroke-width="2"/>
-                    <line x1="270" y1="50" x2="270" y2="95" stroke="#a0aec0" stroke-width="2"/>
-                    <line x1="270" y1="50" x2="450" y2="95" stroke="#a0aec0" stroke-width="2"/>
-
-                    <rect x="20"  y="95" width="140" height="40" rx="6" fill="#3182ce"/>
-                    <text x="90"  y="112" text-anchor="middle" class="label-white-sm">Меньше заказов</text>
-                    <text x="90"  y="126" text-anchor="middle" class="label-white-sm">(количество)</text>
-
-                    <rect x="200" y="95" width="140" height="40" rx="6" fill="#3182ce"/>
-                    <text x="270" y="112" text-anchor="middle" class="label-white-sm">Упал средний чек</text>
-                    <text x="270" y="126" text-anchor="middle" class="label-white-sm">(сумма)</text>
-
-                    <rect x="380" y="95" width="140" height="40" rx="6" fill="#3182ce"/>
-                    <text x="450" y="112" text-anchor="middle" class="label-white-sm">Упала конверсия</text>
-                    <text x="450" y="126" text-anchor="middle" class="label-white-sm">(воронка)</text>
-
-                    <!-- Level 3 -->
-                    <line x1="90"  y1="135" x2="50"  y2="180" stroke="#a0aec0" stroke-width="1.5"/>
-                    <line x1="90"  y1="135" x2="130" y2="180" stroke="#a0aec0" stroke-width="1.5"/>
-                    <line x1="270" y1="135" x2="230" y2="180" stroke="#a0aec0" stroke-width="1.5"/>
-                    <line x1="270" y1="135" x2="310" y2="180" stroke="#a0aec0" stroke-width="1.5"/>
-                    <line x1="450" y1="135" x2="410" y2="180" stroke="#a0aec0" stroke-width="1.5"/>
-                    <line x1="450" y1="135" x2="490" y2="180" stroke="#a0aec0" stroke-width="1.5"/>
-
-                    <rect x="10"  y="180" width="80" height="34" rx="5" fill="#ebf8ff" stroke="#3182ce"/>
-                    <text x="50"  y="200" text-anchor="middle" class="label-tiny">меньше новых</text>
-
-                    <rect x="100" y="180" width="80" height="34" rx="5" fill="#ebf8ff" stroke="#3182ce"/>
-                    <text x="140" y="200" text-anchor="middle" class="label-tiny">вырос отток</text>
-
-                    <rect x="190" y="180" width="80" height="34" rx="5" fill="#ebf8ff" stroke="#3182ce"/>
-                    <text x="230" y="200" text-anchor="middle" class="label-tiny">меньше товаров</text>
-
-                    <rect x="280" y="180" width="80" height="34" rx="5" fill="#ebf8ff" stroke="#3182ce"/>
-                    <text x="320" y="200" text-anchor="middle" class="label-tiny">дешевле товары</text>
-
-                    <rect x="370" y="180" width="80" height="34" rx="5" fill="#ebf8ff" stroke="#3182ce"/>
-                    <text x="410" y="200" text-anchor="middle" class="label-tiny">упала на сайте</text>
-
-                    <rect x="460" y="180" width="70" height="34" rx="5" fill="#ebf8ff" stroke="#3182ce"/>
-                    <text x="495" y="200" text-anchor="middle" class="label-tiny">упала в прил.</text>
-
-                    <!-- Leaf level: questions -->
-                    <rect x="20" y="250" width="500" height="100" rx="10" fill="#f0fff4" stroke="#38a169" stroke-width="2" stroke-dasharray="4 3"/>
-                    <text x="270" y="272" text-anchor="middle" class="label-strong" fill="#276749">Листья = конкретные вопросы к данным</text>
-                    <text x="270" y="292" text-anchor="middle" class="label-small">• Как изменилось число новых клиентов по месяцам?</text>
-                    <text x="270" y="308" text-anchor="middle" class="label-small">• Как изменился средний чек по категориям?</text>
-                    <text x="270" y="324" text-anchor="middle" class="label-small">• Как изменилась конверсия по источникам трафика?</text>
-                    <text x="270" y="340" text-anchor="middle" class="label-small">• Какие сегменты уходят чаще?</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>Дерево проблем</strong> — визуальный инструмент. Разложить большую проблему на части. От корня к ветвям. От ветвей к листьям. Каждый лист — это <strong>конкретный вопрос, на который можно ответить данными</strong>. Дерево помогает не упустить детали и объяснить бизнесу, какие данные нужны.
-                </div>
-            </div>
-
-            <!-- БЛОК 3: МОСТ -->
-            <div class="viz-card">
-                <div class="viz-title">🌉 Блок 2. От бизнес-вопроса к аналитической задаче: пять уточнений</div>
-                <svg viewBox="0 0 540 260" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="260" fill="#ffffff"/>
-
-                    <!-- Business question -->
-                    <rect x="20" y="15" width="200" height="60" rx="8" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
-                    <text x="120" y="35" text-anchor="middle" class="label-strong" fill="#2b6cb0">Бизнес-вопрос</text>
-                    <text x="120" y="55" text-anchor="middle" class="label-small">«Почему клиенты уходят?»</text>
-                    <text x="120" y="68" text-anchor="middle" class="label-tiny">язык бизнеса</text>
-
-                    <!-- Bridge -->
-                    <line x1="225" y1="45" x2="315" y2="45" stroke="#e53e3e" stroke-width="3"/>
-                    <polygon points="315,45 307,40 307,50" fill="#e53e3e"/>
-                    <text x="270" y="38" text-anchor="middle" class="label-tiny" fill="#9b2c2c">мост</text>
-
-                    <!-- Analytical task -->
-                    <rect x="320" y="15" width="200" height="60" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
-                    <text x="420" y="35" text-anchor="middle" class="label-strong" fill="#276749">Аналитическая задача</text>
-                    <text x="420" y="52" text-anchor="middle" class="label-small">«Какие факторы статистически</text>
-                    <text x="420" y="65" text-anchor="middle" class="label-small">значимо связаны с уходом?»</text>
-
-                    <!-- 5 questions -->
-                    <text x="270" y="105" text-anchor="middle" class="label-strong">Пять уточнений для перехода</text>
-
-                    <rect x="30"  y="120" width="92" height="60" rx="6" fill="#fffaf0" stroke="#d69e2e"/>
-                    <text x="76"  y="138" text-anchor="middle" class="label-tiny" style="font-weight: bold;">1. Что такое</text>
-                    <text x="76"  y="150" text-anchor="middle" class="label-tiny">уход?</text>
-                    <text x="76"  y="166" text-anchor="middle" class="label-tiny">3 месяца без покупок</text>
-
-                    <rect x="130" y="120" width="92" height="60" rx="6" fill="#fffaf0" stroke="#d69e2e"/>
-                    <text x="176" y="138" text-anchor="middle" class="label-tiny" style="font-weight: bold;">2. Каких</text>
-                    <text x="176" y="150" text-anchor="middle" class="label-tiny">клиентов?</text>
-                    <text x="176" y="166" text-anchor="middle" class="label-tiny">когорта января</text>
-
-                    <rect x="230" y="120" width="92" height="60" rx="6" fill="#fffaf0" stroke="#d69e2e"/>
-                    <text x="276" y="138" text-anchor="middle" class="label-tiny" style="font-weight: bold;">3. Какой</text>
-                    <text x="276" y="150" text-anchor="middle" class="label-tiny">период?</text>
-                    <text x="276" y="166" text-anchor="middle" class="label-tiny">янв–июнь</text>
-
-                    <rect x="330" y="120" width="92" height="60" rx="6" fill="#fffaf0" stroke="#d69e2e"/>
-                    <text x="376" y="138" text-anchor="middle" class="label-tiny" style="font-weight: bold;">4. Какие</text>
-                    <text x="376" y="150" text-anchor="middle" class="label-tiny">факторы?</text>
-                    <text x="376" y="166" text-anchor="middle" class="label-tiny">цена, доставка, продукт</text>
-
-                    <rect x="430" y="120" width="92" height="60" rx="6" fill="#fffaf0" stroke="#d69e2e"/>
-                    <text x="476" y="138" text-anchor="middle" class="label-tiny" style="font-weight: bold;">5. Что</text>
-                    <text x="476" y="150" text-anchor="middle" class="label-tiny">получить?</text>
-                    <text x="476" y="166" text-anchor="middle" class="label-tiny">список причин</text>
-
-                    <!-- Result -->
-                    <rect x="60" y="200" width="420" height="45" rx="8" fill="#faf5ff" stroke="#805ad5" stroke-width="2"/>
-                    <text x="270" y="220" text-anchor="middle" class="label-strong" fill="#553c9a">✅ Формулировка задачи готова</text>
-                    <text x="270" y="237" text-anchor="middle" class="label-small">«Определить факторы ухода клиентов когорты января за январь–июнь. Уход = 3 месяца без покупок. Результат — список причин с оценкой влияния»</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>Бизнес-вопрос</strong> звучит на языке бизнеса. <strong>Аналитическая задача</strong> звучит на языке данных. Мост между ними — <strong>пять уточнений</strong>: что такое «уход», каких клиентов, за какой период, какие факторы, что получить. Без этих уточнений анализ пойдёт не туда.
-                </div>
-            </div>
-
-            <!-- БЛОК 4: ТРЕБОВАНИЯ К ДАННЫМ -->
-            <div class="viz-card">
-                <div class="viz-title">📊 Блок 3. Требования к данным: что, где, как проверить</div>
-                <div class="grid-3">
-                    <!-- Что нужно -->
-                    <div class="step-card">
-                        <div class="step-num">1</div>
-                        <h5>Что нужно</h5>
-                        <p>Данные о клиентах, транзакциях, продукте, каналах. За период. В разрезе.</p>
-                        <div class="label" style="font-size: 10px; font-weight: bold; color: #4a5568; margin-top: 6px;">ПРИМЕР</div>
-                        <p style="font-size: 10.5px;">Клиенты: id, дата регистрации, канал. Транзакции: сумма, дата.</p>
-                    </div>
-
-                    <!-- Где взять -->
-                    <div class="step-card">
-                        <div class="step-num">2</div>
-                        <h5>Где взять</h5>
-                        <p>4 источника: базы данных, файлы, программные интерфейсы, ручной сбор.</p>
-                        <div class="label" style="font-size: 10px; font-weight: bold; color: #4a5568; margin-top: 6px;">ПРИМЕР</div>
-                        <p style="font-size: 10.5px;">Основное — база. Дополнение — выгрузки и API рекламных систем.</p>
-                    </div>
-
-                    <!-- Как проверить -->
-                    <div class="step-card">
-                        <div class="step-num">3</div>
-                        <h5>Как проверить</h5>
-                        <p>5 проверок: полнота, точность, согласованность, актуальность, достаточность.</p>
-                        <div class="label" style="font-size: 10px; font-weight: bold; color: #4a5568; margin-top: 6px;">ПРИМЕР</div>
-                        <p style="font-size: 10.5px;">Сколько пропусков? Совпадает ли выручка в двух системах?</p>
-                    </div>
-                </div>
-                <div class="callout warn" style="margin-top: 10px;">
-                    <strong>⚠️ Правило аналитика</strong>
-                    <p>Если данные плохие — <strong>скажите об этом бизнесу</strong>. Не пытайтесь анализировать на плохих данных. Лучше честно сказать «данных недостаточно», чем выдать красивый, но неверный отчёт.</p>
-                </div>
-            </div>
-
-            <!-- БЛОК 5: СТЕЙКХОЛДЕРЫ -->
-            <div class="viz-card">
-                <div class="viz-title">👥 Блок 4. Три стороны и четыре конфликта</div>
-                <svg viewBox="0 0 540 280" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="280" fill="#ffffff"/>
-
-                    <!-- Triangle -->
-                    <circle cx="270" cy="60" r="48" fill="#ebf8ff" stroke="#3182ce" stroke-width="2.5"/>
-                    <text x="270" y="55" text-anchor="middle" class="label-strong" fill="#2b6cb0">Аналитик</text>
-                    <text x="270" y="70" text-anchor="middle" class="label-tiny">качество, метод</text>
-
-                    <circle cx="130" cy="210" r="48" fill="#f0fff4" stroke="#38a169" stroke-width="2.5"/>
-                    <text x="130" y="205" text-anchor="middle" class="label-strong" fill="#276749">Заказчик</text>
-                    <text x="130" y="220" text-anchor="middle" class="label-tiny">решение, скорость</text>
-
-                    <circle cx="410" cy="210" r="48" fill="#fffaf0" stroke="#d69e2e" stroke-width="2.5"/>
-                    <text x="410" y="205" text-anchor="middle" class="label-strong" fill="#975a16">Команда</text>
-                    <text x="410" y="220" text-anchor="middle" class="label-tiny">внедрение</text>
-
-                    <!-- Lines -->
-                    <line x1="230" y1="95" x2="165" y2="175" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="4 3"/>
-                    <line x1="310" y1="95" x2="375" y2="175" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="4 3"/>
-                    <line x1="178" y1="210" x2="362" y2="210" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="4 3"/>
-
-                    <!-- Conflict labels -->
-                    <text x="190" y="140" text-anchor="middle" class="label-tiny" fill="#9b2c2c">скорость vs</text>
-                    <text x="190" y="150" text-anchor="middle" class="label-tiny" fill="#9b2c2c">качество</text>
-
-                    <text x="360" y="140" text-anchor="middle" class="label-tiny" fill="#9b2c2c">рекомендация vs</text>
-                    <text x="360" y="150" text-anchor="middle" class="label-tiny" fill="#9b2c2c">реальность</text>
-
-                    <text x="270" y="230" text-anchor="middle" class="label-tiny" fill="#9b2c2c">удобство vs честность</text>
-                </svg>
-                <div class="grid-2" style="margin-top: 10px;">
-                    <div class="callout warn">
-                        <strong>❌ Конфликт 1: скорость vs качество</strong>
-                        <p>Аналитик хочет идеальный анализ. Заказчик — быстрый результат. <strong>Решение:</strong> договориться о минимально достаточном уровне точности и сроках.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Конфликт 2: честность vs удобство</strong>
-                        <p>Данные показывают проблему, но заказчик не хочет её слышать. <strong>Решение:</strong> показать данные, предложить решение, не переходить на личности.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Конфликт 3: рекомендация vs реальность</strong>
-                        <p>Аналитик предложил, команда не хочет внедрять. <strong>Решение:</strong> вовлечь команду в обсуждение результатов на этапе анализа, а не только презентации.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Конфликт 4: язык данных vs язык бизнеса</strong>
-                        <p>Аналитик говорит на языке данных, заказчик — на языке бизнеса. <strong>Решение:</strong> переводить цифры в бизнес-последствия.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- БЛОК 6: ПРЕЗЕНТАЦИЯ -->
-            <div class="viz-card">
-                <div class="viz-title">🎤 Блок 5. Структура презентации: 6 шагов от цифр к решению</div>
-                <div class="grid-3">
-                    <div class="step-card">
-                        <div class="step-num">1</div>
-                        <h5>Контекст</h5>
-                        <p>Напомнить задачу и почему это важно сейчас.</p>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">2</div>
-                        <h5>Что сделали</h5>
-                        <p>Кратко метод. Без формул. Заказчику нужен результат, а не детали.</p>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">3</div>
-                        <h5>Что узнали</h5>
-                        <p>Ключевые цифры и графики. Только самые важные. Не все.</p>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">4</div>
-                        <h5>Что это значит</h5>
-                        <p>Связь с бизнес-проблемой. Что меняется в картине мира.</p>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">5</div>
-                        <h5>Что делать</h5>
-                        <p>Конкретные рекомендации. Выполнимые. С оценкой эффекта.</p>
-                    </div>
-                    <div class="step-card">
-                        <div class="step-num">6</div>
-                        <h5>Ограничения</h5>
-                        <p>Что не учли, что проверить дальше, какие риски.</p>
-                    </div>
-                </div>
-                <div class="callout ok" style="margin-top: 10px;">
-                    <strong>💡 Правило языка</strong>
-                    <p>Не «среднее значение», а «в среднем». Не «стандартное отклонение», а «разброс». Не «двадцать три целых семь десятых процента», а «около двадцати четырёх процентов». Не «выручка один миллион», а «выручка один миллион, это на десять процентов больше, чем в прошлом месяце».</p>
-                </div>
-            </div>
-
-            <!-- БЛОК 7: СПОР С БИЗНЕСОМ -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ Блок 6. Как спорить с бизнесом, когда данные противоречат интуиции</div>
-                <div class="grid-2">
-                    <div class="callout ok">
-                        <strong>✅ Как надо</strong>
-                        <p><strong>1.</strong> «Данные показывают другую картину» — а не «вы неправы».<br>
-                        <strong>2.</strong> Показать график, сравнить с прошлым периодом.<br>
-                        <strong>3.</strong> Предложить гипотезу: «возможно, кампания привлекает нецелевых».<br>
-                        <strong>4.</strong> Предложить решение: «сузить аудиторию или изменить креатив».<br>
-                        <strong>5.</strong> Признать, что можете ошибаться: «давайте проверим ещё раз».</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Как не надо</strong>
-                        <p><strong>1.</strong> Переходить на личности: «вы не понимаете данных».<br>
-                        <strong>2.</strong> Сыпать жаргоном: «корреляция не означает причинность».<br>
-                        <strong>3.</strong> Настаивать без достаточных данных.<br>
-                        <strong>4.</strong> Игнорировать бизнес-контекст: бизнес может знать то, чего не знаете вы.<br>
-                        <strong>5.</strong> Оставлять бизнес с проблемой, не предлагая решения.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ТАБЛИЦА ПО РОЛЯМ -->
+            <!-- ХРОНОЛОГИЯ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">👥 Как 11 ролей используют сбор требований и коммуникацию</div>
-                <table class="role-table">
+                <div style="font-size: 16px; font-weight: bold; color: #1a365d; margin-bottom: 12px;">🕰️ Хронология возникновения языков</div>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-icon">📜</div>
+                        <div class="flow-title">1970–1974</div>
+                        <div class="flow-sub">Реляционная модель Кодда → SEQUEL (SQL)</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🐍</div>
+                        <div class="flow-title">1989–1991</div>
+                        <div class="flow-sub">Python ван Россума</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">📈</div>
+                        <div class="flow-title">1993–2000</div>
+                        <div class="flow-sub">R как развитие языка S</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🧮</div>
+                        <div class="flow-title">2009–2010</div>
+                        <div class="flow-sub">DAX в проекте Gemini</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🧹</div>
+                        <div class="flow-title">2015</div>
+                        <div class="flow-sub">Язык M в Power Query</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 КАРТОЧЕК ЯЗЫКОВ -->
+            <div>
+                <div style="font-size: 16px; font-weight: bold; color: #1a365d; margin-bottom: 12px;">📦 Пять языков и их сочетание</div>
+                <div class="cat-grid">
+
+                    <div class="cat-card sql">
+                        <h4><span class="stack-icon">🗄️</span> SQL</h4>
+                        <div class="label">Происхождение</div>
+                        <ul>
+                            <li>1970 — реляционная модель Э. Кодда</li>
+                            <li>1974 — SEQUEL (Бойс, Чемберлин)</li>
+                            <li>1979 — первая коммерческая реализация (Oracle)</li>
+                        </ul>
+                        <div class="label">Для каких задач</div>
+                        <span class="tag strong">Извлечение данных</span>
+                        <span class="tag strong">JOIN и агрегация</span>
+                        <span class="tag strong">Оконные функции</span>
+                        <div class="label">Тип данных</div>
+                        <span class="tag intl">Реляционные таблицы</span>
+                        <span class="tag intl">DWH, витрины</span>
+                    </div>
+
+                    <div class="cat-card py">
+                        <h4><span class="stack-icon">🐍</span> Python</h4>
+                        <div class="label">Происхождение</div>
+                        <ul>
+                            <li>1989 — начало работы Г. ван Россума</li>
+                            <li>1991 — первая публичная версия</li>
+                            <li>2000–2010-е — рост экосистемы pandas, scikit-learn</li>
+                        </ul>
+                        <div class="label">Для каких задач</div>
+                        <span class="tag strong">pandas-обработка</span>
+                        <span class="tag strong">Машинное обучение</span>
+                        <span class="tag strong">Автоматизация</span>
+                        <div class="label">Тип данных</div>
+                        <span class="tag intl">Таблицы, текст, изображения</span>
+                        <span class="tag intl">Временные ряды, JSON</span>
+                    </div>
+
+                    <div class="cat-card r">
+                        <h4><span class="stack-icon">📊</span> R</h4>
+                        <div class="label">Происхождение</div>
+                        <ul>
+                            <li>1976 — язык S в Bell Labs</li>
+                            <li>1993 — Р. Ихака и Р. Джентельман, Университет Окленда</li>
+                            <li>2000 — R 1.0.0, свободная лицензия GPL</li>
+                        </ul>
+                        <div class="label">Для каких задач</div>
+                        <span class="tag strong">Статистика и гипотезы</span>
+                        <span class="tag strong">ggplot2-визуализация</span>
+                        <span class="tag strong">Биоинформатика</span>
+                        <div class="label">Тип данных</div>
+                        <span class="tag intl">Статистические таблицы</span>
+                        <span class="tag intl">Временные ряды, эксперименты</span>
+                    </div>
+
+                    <div class="cat-card m">
+                        <h4><span class="stack-icon">🧹</span> M (Power Query)</h4>
+                        <div class="label">Происхождение</div>
+                        <ul>
+                            <li>2008 — проект «Oslo» Microsoft</li>
+                            <li>2015 — переработан в Power Query</li>
+                            <li>Название — mashup queries</li>
+                        </ul>
+                        <div class="label">Для каких задач</div>
+                        <span class="tag strong">ETL-преобразования</span>
+                        <span class="tag strong">Очистка и объединение</span>
+                        <span class="tag strong">Воспроизводимые запросы</span>
+                        <div class="label">Тип данных</div>
+                        <span class="tag intl">Таблицы из любых источников</span>
+                        <span class="tag intl">Файлы, API, БД</span>
+                    </div>
+
+                    <div class="cat-card dax">
+                        <h4><span class="stack-icon">🧮</span> DAX</h4>
+                        <div class="label">Происхождение</div>
+                        <ul>
+                            <li>2009 — проект Gemini (Microsoft)</li>
+                            <li>2010 — интеграция в SSAS и Power Pivot</li>
+                            <li>Сегодня — основа мер в Power BI</li>
+                        </ul>
+                        <div class="label">Для каких задач</div>
+                        <span class="tag strong">Меры и KPI</span>
+                        <span class="tag strong">Time Intelligence</span>
+                        <span class="tag strong">Контекст фильтрации</span>
+                        <div class="label">Тип данных</div>
+                        <span class="tag intl">Табличная модель (звезда)</span>
+                        <span class="tag intl">Модель Power BI / Excel</span>
+                    </div>
+
+                    <div class="cat-card combo">
+                        <h4><span class="stack-icon">🔗</span> Как сочетать</h4>
+                        <div class="label">Базовый конвейер</div>
+                        <ul>
+                            <li><strong>SQL</strong> — извлечение из хранилища</li>
+                            <li><strong>M</strong> — очистка и объединение</li>
+                            <li><strong>DAX</strong> — вычисления в модели</li>
+                            <li><strong>Python / R</strong> — статистика и ML</li>
+                        </ul>
+                        <div class="label">Принцип</div>
+                        <span class="tag strong">Не «или-или», а «и»</span>
+                        <span class="tag strong">Конвейер, а не набор</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ПОТОК ДАННЫХ ЧЕРЕЗ ЯЗЫКИ -->
+            <div>
+                <div style="font-size: 16px; font-weight: bold; color: #1a365d; margin-bottom: 12px;">🔄 Поток данных через языки</div>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-icon">🗄️</div>
+                        <div class="flow-title">Источник</div>
+                        <div class="flow-sub">БД, DWH, файлы</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">📜</div>
+                        <div class="flow-title">SQL</div>
+                        <div class="flow-sub">Извлечение и агрегация</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🧹</div>
+                        <div class="flow-title">M</div>
+                        <div class="flow-sub">Очистка и объединение</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🧮</div>
+                        <div class="flow-title">DAX</div>
+                        <div class="flow-sub">Меры и контекст</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">📈</div>
+                        <div class="flow-title">Визуализация</div>
+                        <div class="flow-sub">Дашборд, отчёт</div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; text-align: center; font-size: 12px; color: #718096;">
+                    ⬇ Параллельно: <strong>Python</strong> или <strong>R</strong> — статистика, ML, нестандартная обработка
+                </div>
+            </div>
+
+            <!-- 3 КРИТЕРИЯ СРАВНЕНИЯ -->
+            <div>
+                <div style="font-size: 16px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">⚖️ Три критерия сравнения языков</div>
+                <div class="criteria-grid">
+                    <div class="criteria-card">
+                        <h5>1. Тип языка</h5>
+                        <p>Декларативный запрос, универсальный язык программирования или формульный язык вычислений.</p>
+                    </div>
+                    <div class="criteria-card">
+                        <h5>2. Основная задача</h5>
+                        <p>Извлечение, подготовка, моделирование, статистика или вычисления в модели.</p>
+                    </div>
+                    <div class="criteria-card" style="grid-column: span 2;">
+                        <h5>3. Тип данных и среда</h5>
+                        <p>С какими данными работает язык и где он выполняется: на сервере СУБД, локально, в облаке или внутри BI-платформы.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СРАВНИТЕЛЬНАЯ ТАБЛИЦА -->
+            <div>
+                <div style="font-size: 16px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">📋 Сравнение пяти языков</div>
+                <table class="compare-table">
                     <thead>
-                        <tr><th style="width: 28%;">Роль</th><th>С кем работает</th><th style="width: 38%;">Главный навык</th></tr>
+                        <tr>
+                            <th style="width:13%;">Язык</th>
+                            <th style="width:17%;">Тип языка</th>
+                            <th style="width:24%;">Основная задача</th>
+                            <th style="width:23%;">Тип данных</th>
+                            <th style="width:23%;">Сильная сторона</th>
+                        </tr>
                     </thead>
                     <tbody>
-                        <tr><td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td><td>Продуктовые менеджеры, маркетологи</td><td>Переводить бизнес-вопрос в аналитическую задачу</td></tr>
-                        <tr><td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td><td>Руководство, финансовый директор</td><td>Объяснять сложные финансовые показатели простыми словами</td></tr>
-                        <tr><td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td><td>Продуктовая команда, CPO</td><td>Показывать связь между фичами и метриками</td></tr>
-                        <tr><td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td><td>Маркетинг, команда сайта</td><td>Объяснять, почему одни каналы работают лучше других</td></tr>
-                        <tr><td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td><td>Все подразделения</td><td>Собирать требования к отчётности и дашбордам</td></tr>
-                        <tr><td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td><td>Инженеры, бизнес</td><td>Объяснять сложные модели простыми словами</td></tr>
-                        <tr><td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td><td>Маркетинг, агентства</td><td>Показывать возврат на инвестиции в рекламу</td></tr>
-                        <tr><td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td><td>Заказчики, разработка</td><td>Находить общий язык между бизнесом и IT</td></tr>
-                        <tr><td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td><td>Бизнес, разработчики</td><td>Точность формулировок, уточняющие вопросы</td></tr>
-                        <tr><td><span class="role-emoji">🗃️</span> <strong>Аналитик 1С</strong></td><td>Бухгалтеры, IT</td><td>Говорить на языке бухгалтеров, понимать учёт</td></tr>
-                        <tr><td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td><td>Дизайнеры, пользователи</td><td>Эмпатия и умение слушать пользователей</td></tr>
+                        <tr>
+                            <td><strong class="col-sql">SQL</strong></td>
+                            <td>Декларативный язык запросов</td>
+                            <td>Извлечение, фильтрация, JOIN, агрегация, оконные функции</td>
+                            <td>Реляционные таблицы, DWH</td>
+                            <td>Скорость и масштаб на сервере</td>
+                        </tr>
+                        <tr>
+                            <td><strong class="col-py">Python</strong></td>
+                            <td>Универсальный язык программирования</td>
+                            <td>pandas-обработка, ML, автоматизация, визуализация</td>
+                            <td>Таблицы, текст, изображения, временные ряды</td>
+                            <td>Гибкость и широта экосистемы</td>
+                        </tr>
+                        <tr>
+                            <td><strong class="col-r">R</strong></td>
+                            <td>Язык статистических вычислений</td>
+                            <td>Статистика, проверка гипотез, ggplot2-графика</td>
+                            <td>Статистические таблицы, временные ряды</td>
+                            <td>Глубина статистики и качество графики</td>
+                        </tr>
+                        <tr>
+                            <td><strong class="col-m">M</strong></td>
+                            <td>Формульный язык преобразования данных</td>
+                            <td>ETL, очистка, объединение источников</td>
+                            <td>Таблицы из разнородных источников</td>
+                            <td>Воспроизводимая подготовка данных</td>
+                        </tr>
+                        <tr>
+                            <td><strong class="col-dax">DAX</strong></td>
+                            <td>Формульный язык вычислений</td>
+                            <td>Меры, KPI, Time Intelligence</td>
+                            <td>Табличная модель (звезда / снежинка)</td>
+                            <td>Динамические вычисления в контексте отчёта</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- CALL-OUT -->
-            <div class="callout ok">
-                <strong>💡 Главный вывод</strong>
-                <p>Хороший аналитик умеет не только считать. Он умеет <strong>задавать вопросы</strong>. Умеет <strong>слушать</strong>. Умеет <strong>объяснять</strong>. И умеет <strong>влиять на решения</strong>. Именно это отличает профессионала от любителя. Коммуникация — это профессиональный навык, а не «мягкий».</p>
+            <!-- ПОСЛЕДОВАТЕЛЬНОСТЬ ИЗУЧЕНИЯ -->
+            <div class="chart-box" style="background: #f0fff4; border-color: #9ae6b4;">
+                <strong style="color: #276749;">🔑 Рекомендуемая последовательность изучения</strong>
+                <p><strong>1. SQL</strong> — обязательный фундамент: без него не получить данные.<br>
+                <strong>2. M (Power Query)</strong> — воспроизводимая подготовка данных.<br>
+                <strong>3. DAX</strong> — вычисления в модели Power BI / Excel.<br>
+                <strong>4. Python</strong> — универсальное расширение для ML и автоматизации.<br>
+                <strong>5. R</strong> — по необходимости: глубокая статистика и академические исследования.</p>
+            </div>
+
+            <!-- 3 ВОПРОСА ДЛЯ ВЫБОРА ЯЗЫКА -->
+            <div class="chart-box" style="background: #faf5ff; border-color: #d6bcfa;">
+                <strong style="color: #553c9a;">🎯 Три вопроса перед выбором языка</strong>
+                <p><strong>1. Где живут данные?</strong> Если в СУБД — начинайте с SQL. Если в файлах — Power Query / pandas.<br>
+                <strong>2. Что нужно сделать?</strong> Извлечь, подготовить, посчитать меру, обучить модель или проверить гипотезу?<br>
+                <strong>3. Кто будет пользоваться результатом?</strong> Бизнес-пользователь в Power BI — DAX; исследователь — R или Python.</p>
+            </div>
+
+            <!-- КЛЮЧЕВЫЕ ВЫВОДЫ -->
+            <div class="highlight-box">
+                <strong>💡 Главные выводы лекции</strong>
+                <p>1. Языки анализа данных — это <strong>конвейер</strong>, а не конкурирующие инструменты.<br>
+                2. SQL извлекает, M готовит, DAX считает в модели, Python и R добавляют статистику и ML.<br>
+                3. История языка объясняет его специализацию: SQL — запросы, Python — универсальность, R — статистика, M — подготовка, DAX — вычисления в модели.<br>
+                4. Учить нужно в порядке движения данных: <strong>SQL → M → DAX → Python → R</strong>.<br>
+                5. Главный навык — понимание модели данных, а не заучивание синтаксиса.</p>
+            </div>
+
+            <!-- СЛОВАРЬ -->
+            <div style="font-size: 14px; color: #4a5568; line-height: 1.6;">
+                <strong style="color:#1a365d;">Ключевые термины:</strong>
+                <span class="tag">SQL</span>
+                <span class="tag">SEQUEL</span>
+                <span class="tag">Реляционная модель</span>
+                <span class="tag">Python</span>
+                <span class="tag">pandas</span>
+                <span class="tag">R</span>
+                <span class="tag">Язык S</span>
+                <span class="tag">ggplot2</span>
+                <span class="tag">M</span>
+                <span class="tag">Power Query</span>
+                <span class="tag">DAX</span>
+                <span class="tag">Мера</span>
+                <span class="tag">Контекст фильтрации</span>
+                <span class="tag">Time Intelligence</span>
+                <span class="tag">ETL</span>
             </div>
 
             <!-- ВИДЕОПЛЕЕР -->
@@ -549,24 +478,24 @@
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 19. Сбор требований</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 7. Языки программирования в анализе данных</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 19: «Сбор требований и коммуникация с бизнесом»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 7: «Языки программирования в анализе данных»
         </div>
     </div>
 
-    <!-- ПРАВАЯ ПАНЕЛЬ -->
-     <div class="speaker-notes">
+    <!-- ПРАВАЯ ПАНЕЛЬ (1/3): СКРИПТ ПРЕПОДАВАТЕЛЯ -->
+    <div class="speaker-notes">
         <!-- Фиксированная верхняя часть с плеером -->
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
                        <div class="notes-header" style="display: block; padding-bottom: 15px;">
                <audio id="lecture-audio" preload="auto" controls
-                      src="https://archive.org/download/03_20261110_20261110/11.mp3"
+                      src="https://archive.org/download/03_20261110_20261110/05.mp3"
                       style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
@@ -579,327 +508,184 @@
 
             <h3>📌 Введение</h3>
 
-            <p>Добрый день, коллеги. Мы начинаем одиннадцатую лекцию нашего курса. Это сбор требований и коммуникация с бизнесом.</p>
+            <p>Добрый день, коллеги. Мы продолжаем наш курс. Сегодняшняя лекция посвящена языкам программирования, которые используются в анализе данных. Это SQL, Python, R, M и DAX. Мы разберём историю каждого языка. Для каких задач он лучше подходит. С какими данными работает. И главное — в какой последовательности и сочетании их лучше изучать и использовать.</p>
 
-            <p>Почему эта тема так важна. Потому что аналитик работает не в вакууме. Он решает задачи бизнеса. И если он неправильно понял задачу, то даже самый лучший анализ окажется бесполезным. Представьте себе ситуацию. Аналитик две недели строил сложную модель. Он использовал нейронные сети. Он добился точности девяносто пять процентов. Он приносит результат руководителю. А руководитель говорит: «Это не то, что я просил». И всё. Две недели работы потрачены зря.</p>
+            <p>Давайте сразу обозначим главную мысль. Анализ данных — это не один язык. Это экосистема специализированных инструментов. Каждый язык решает свою задачу. SQL извлекает данные. Python и R выполняют статистическую обработку и моделирование. M готовит и очищает данные. DAX создаёт вычисления внутри аналитических моделей. Понимание происхождения каждого языка помогает увидеть, почему он устроен именно так и где его границы применимости.</p>
 
-            <p>Или другая ситуация. Аналитик сделал правильный анализ. Но объяснил его на языке цифр и формул. Руководитель не понял. И решение не было принято. Анализ остался на бумаге.</p>
+            <p>Обратите внимание на ещё одну важную вещь. Языки анализа данных не конкурируют между собой. Они образуют конвейер. Данные движутся от источника к решению. И на каждом этапе работает свой язык. Чем раньше вы увидите эту связку, тем быстрее перестанете учить инструменты по отдельности и начнёте решать задачи целиком.</p>
 
-            <p>Обе эти ситуации возникают из-за одной проблемы. Плохая коммуникация. Аналитик не умеет задавать вопросы. Не умеет переводить бизнес-задачу на язык анализа. Не умеет объяснять результаты. И не умеет спорить с бизнесом, когда данные противоречат интуиции.</p>
+            <h3>📌 SQL — язык, который «разговаривает» с данными</h3>
 
-            <p>Сегодня мы разберём несколько важных тем. Сначала поймём, как задавать вопросы бизнесу. Разберём метод пяти почему. И метод дерева проблем. Затем увидим, как перейти от бизнес-вопроса к аналитической задаче. Поговорим о требованиях к данным. О том, что нужно, где взять и как проверить. Разберём работу с заинтересованными сторонами. Увидим разницу между аналитиком, заказчиком и командой. Научимся презентовать результаты. От цифр к решениям. И обсудим, как объяснять ограничения и неопределённость. И как спорить с бизнесом, когда данные противоречат интуиции.</p>
+            <p>Начнём с SQL. Это первый и обязательный язык для любого аналитика. Без него невозможно получить данные из корпоративных баз.</p>
 
-            <p>Обратите внимание на важную мысль. Коммуникация — это не мягкий навык. Это профессиональный навык. Такой же важный, как знание статистики или языка программирования. Без него аналитик остаётся исполнителем. А с ним становится партнёром бизнеса.</p>
+            <p>История SQL начинается в 1970 году. Эдгар Кодд, сотрудник исследовательской лаборатории IBM в Сан-Хосе, предложил реляционную модель данных. Это способ организации данных в виде таблиц со строками и столбцами, связанных отношениями. Для работы с этой моделью требовался язык запросов. В 1974 году Рэй Бойс и Дон Чемберлин опубликовали описание языка SEQUEL — Structured English Query Language — в рамках проекта IBM System R. В 1977 году из-за юридических причин, связанных с торговой маркой, название сократили до SQL — Structured Query Language.</p>
 
-            <p>Я желаю вам продуктивной работы. И надеюсь, что после этой лекции вы сможете не только считать, но и объяснять. И не только объяснять, но и влиять на решения. Давайте начнём.</p>
+            <p>Коммерциализация началась в 1979 году. Компания Oracle выпустила первую коммерческую реализацию SQL. В 1980-х SQL был стандартизирован ANSI, а затем ISO. Это закрепило его как универсальный язык реляционных баз данных.</p>
 
-            <h3>📌 Блок 1. Как задавать вопросы бизнесу</h3>
+            <p>Для каких задач лучше подходит SQL. Во-первых, извлечение данных из реляционных СУБД: PostgreSQL, MySQL, SQL Server, Oracle. Во-вторых, фильтрация, сортировка, группировка и агрегация больших таблиц непосредственно на сервере — без выгрузки всех строк на локальную машину. В-третьих, соединение таблиц через JOIN и построение аналитических витрин. В-четвёртых, автоматизация пайплайнов: SQL-запросы встраиваются в ETL-процессы, BI-инструменты и скрипты Python или R.</p>
 
-            <p>Перейдём к первому вопросу. Как задавать вопросы бизнесу.</p>
+            <p>С какими данными работает SQL. Он ориентирован на структурированные табличные данные в реляционных и полу-структурированных хранилищах. Это транзакционные базы, хранилища данных, озёра данных с табличными форматами. SQL не предназначен для статистического моделирования или сложной визуализации. Его сила — в доступе к данным и их подготовке.</p>
 
-            <p>Начнём с главной мысли. Бизнес редко приходит к аналитику с готовой задачей. Чаще всего бизнес приходит с проблемой. Или с ощущением проблемы. Или с гипотезой. Задача аналитика — превратить это в конкретный вопрос, на который можно ответить данными.</p>
+            <p>Запомните главное. SQL — это фундамент. Он окупается в любой роли. Достаточно освоить SELECT, WHERE, JOIN, GROUP BY, подзапросы и оконные функции.</p>
 
-            <p>Приведём пример. Руководитель говорит: «Мне кажется, что клиенты стали чаще уходить». Это не задача. Это ощущение. Аналитик не может на это ответить. Потому что непонятно, что именно проверить. За какой период. Каких клиентов. И что считать уходом.</p>
+            <h3>📌 Python — универсальный язык для анализа и автоматизации</h3>
 
-            <p>Или другой пример. Руководитель говорит: «Надо увеличить продажи». Это не задача. Это цель. Аналитик не может на это ответить. Потому что непонятно, за счёт чего увеличивать. За счёт новых клиентов. Или за счёт повторных продаж. Или за счёт повышения среднего чека. Или за счёт снижения оттока. Каждое направление требует своего анализа.</p>
+            <p>Перейдём к Python. Это универсальный язык программирования, который стал основным инструментом анализа данных в 2010-х годах.</p>
 
-            <p>Отсюда важное правило. Прежде чем браться за анализ, нужно задать вопросы. И не один вопрос. А несколько. Пока не станет понятно, что именно нужно.</p>
+            <p>История Python начинается в конце 1980-х. Гвидо ван Россум начал работу над языком в декабре 1989 года. Первая публичная версия вышла в феврале 1991 года. Python задумывался как язык, который наследует сильные стороны учебного языка ABC — простой синтаксис, динамическую типизацию, интерактивность — но исправляет его недостатки. Изначально Python не проектировался специально для анализа данных. Его нишу в науке о данных сформировала экосистема библиотек, выросшая в 2000–2010-х годах.</p>
 
-            <h4>Метод пяти почему</h4>
+            <p>Для каких задач лучше подходит Python. Во-первых, манипуляция табличными данными с помощью pandas: чтение, очистка, фильтрация, группировка, соединение датасетов. Во-вторых, статистический анализ и машинное обучение: NumPy, SciPy, scikit-learn, statsmodels. В-третьих, визуализация: Matplotlib, Seaborn, Plotly. В-четвёртых, автоматизация повторяющихся задач, работа с API, веб-скрапинг, построение пайплайнов. В-пятых, глубокое обучение и NLP благодаря PyTorch, TensorFlow, transformers.</p>
 
-            <p>Первый метод, который помогает задавать вопросы. Он называется метод пяти почему. Его придумал Тайити Оно. Это японский инженер. Он работал в компании Тойота. И использовал этот метод для поиска корневых причин проблем.</p>
+            <p>С какими данными работает Python. Он универсален: работает с табличными данными (CSV, Excel, Parquet), текстовыми, временными рядами, изображениями, JSON и XML, данными из баз через драйверы. Однако для сверхбольших данных, хранящихся в СУБД, Python обычно комбинируют с SQL. SQL делает первичную выборку и агрегацию на сервере, Python — дообработку и моделирование.</p>
 
-            <p>Идея простая. Нужно задать вопрос «почему» пять раз подряд. Каждый раз углубляясь. И тогда вы доберётесь до корневой причины.</p>
+            <p>Запомните главное. Python — это универсальное расширение. Его подключают, когда возможностей SQL, M и DAX перестаёт хватать.</p>
 
-            <p>Поясним на примере. Руководитель говорит: «У нас упали продажи». Аналитик спрашивает: «Почему упали продажи?» Ответ: «Потому что стало меньше клиентов». Аналитик спрашивает: «Почему стало меньше клиентов?» Ответ: «Потому что вырос отток». Аналитик спрашивает: «Почему вырос отток?» Ответ: «Потому что клиенты недовольны доставкой». Аналитик спрашивает: «Почему клиенты недовольны доставкой?» Ответ: «Потому что сроки доставки увеличились». Аналитик спрашивает: «Почему сроки доставки увеличились?» Ответ: «Потому что сменился логистический партнёр».</p>
+            <h3>📌 R — язык статистики и исследовательского анализа</h3>
 
-            <p>Вот мы и добрались до корневой причины. Продажи упали не потому, что что-то не так с продуктом. А потому, что сменился логистический партнёр. И если бы аналитик сразу начал анализировать продажи, он бы не увидел эту причину. Он бы потратил время на анализ не того.</p>
+            <p>Теперь перейдём к R. Это язык статистических вычислений и исследовательского анализа.</p>
 
-            <p>Метод пяти почему — это простой инструмент. Но он работает. Главное — не останавливаться на первом ответе. И задавать вопрос «почему» до тех пор, пока не станет понятно, что нужно проверить.</p>
+            <p>История R начинается с языка S, созданного в Bell Labs в 1976 году для статистических вычислений и графики. В начале 1990-х годов Росс Ихака и Роберт Джентельман из Университета Окленда в Новой Зеландии написали экспериментальную реализацию, похожую на S. Она получила название R. Первая не-бета-версия R 1.0.0 вышла 29 февраля 2000 года. R распространяется под лицензией GNU GPL и развивается сообществом R Core Team.</p>
 
-            <h4>Метод дерева проблем</h4>
+            <p>Для каких задач лучше подходит R. Во-первых, статистический анализ в академическом и исследовательском смысле: проверка гипотез, регрессионные модели, дисперсионный анализ, временные ряды. Во-вторых, научная визуализация — ggplot2 считается одним из самых выразительных инструментов построения графиков. В-третьих, биоинформатика и геномика: большое количество специализированных пакетов Bioconductor. В-четвёртых, отчётность и воспроизводимые исследования: R Markdown, Quarto, knitr.</p>
 
-            <p>Второй метод. Он называется дерево проблем. Это визуальный инструмент. Он помогает разложить большую проблему на маленькие части.</p>
+            <p>С какими данными работает R. Он ориентирован прежде всего на статистические данные: таблицы с признаками, временные ряды, данные экспериментов и наблюдений. R хорошо подходит для наборов данных, которые помещаются в память компьютера, и для задач, где важна статистическая корректность и глубина анализа, а не скорость обработки миллиардов строк.</p>
 
-            <p>Идея простая. Мы рисуем дерево. В корне — главная проблема. От корня отходят ветви. Это подпроблемы. От каждой ветви — ещё ветви. Это ещё более мелкие подпроблемы. И так далее. Пока не дойдём до листьев. Листья — это конкретные вопросы, на которые можно ответить данными.</p>
+            <p>Обратите внимание на важный момент. R или Python — это не взаимоисключающий выбор. R сильнее в классической статистике и исследовательской визуализации. Python — в универсальности, автоматизации и машинном обучении. Многие аналитики используют R для статистики и Python для продакшн-пайплайнов.</p>
 
-            <p>Поясним на примере. Главная проблема — упала выручка. От корня отходят три ветви. Первая ветвь — упало количество заказов. Вторая ветвь — упал средний чек. Третья ветвь — упала конверсия.</p>
+            <h3>📌 M (Power Query) — язык подготовки данных</h3>
 
-            <p>От первой ветви отходят ещё две. Первая — стало меньше новых клиентов. Вторая — стало больше оттока. От второй ветви отходят ещё две. Первая — клиенты стали покупать меньше товаров. Вторая — клиенты стали покупать более дешёвые товары. От третьей ветви отходят ещё две. Первая — упала конверсия на сайте. Вторая — упала конверсия в приложении.</p>
+            <p>Перейдём к языку M. Это язык подготовки данных в Power Query.</p>
 
-            <p>И так далее. Пока не дойдём до конкретных вопросов. Например. Как изменилось количество новых клиентов за последний месяц по сравнению с прошлым. Как изменился средний чек по категориям товаров. Как изменилась конверсия по источникам трафика.</p>
+            <p>История M начинается в 2008 году. Язык M изначально разрабатывался Microsoft в рамках проекта «Oslo» как язык текстового моделирования данных. Билл Гейтс упомянул его на TechEd в 2008 году. Однако в 2015 году Microsoft выпустила существенно переработанную версию M в составе Power Query — инструмента для запросов и преобразования данных. В этом контексте M расшифровывается как mashup queries — запросы-«мешанины», объединяющие разнородные источники. Официально язык называется Power Query Formula Language.</p>
 
-            <p>Дерево проблем помогает увидеть всю картину. И не упустить важные детали. А также помогает объяснить бизнесу, какие данные нужны.</p>
+            <p>Для каких задач лучше подходит M. Во-первых, ETL-преобразования: извлечение данных из сотен источников — Excel, CSV, базы данных, веб-страницы, API — очистка, изменение формы, объединение. Во-вторых, очистка и стандартизация: обработка пропусков, ошибок, дубликатов, приведение типов, разбиение и объединение столбцов. В-третьих, повторяемые запросы: каждый шаг преобразования фиксируется в виде кода M, что обеспечивает воспроизводимость. В-четвёртых, подготовка данных для Power BI и Excel — M работает за кулисами Power Query.</p>
 
-            <h4>Ключевые вопросы, которые нужно задать</h4>
+            <p>С какими данными работает M. M работает с табличными данными, но, в отличие от SQL, не требует, чтобы источник был реляционной базой. Это язык над источниками: он может читать плоские файлы, JSON, XML, веб-таблицы, базы данных и так далее. M не предназначен для статистического моделирования или построения мер. Его задача заканчивается там, где данные уже очищены и загружены в модель.</p>
 
-            <p>Теперь перейдём к практике. Какие вопросы нужно задать бизнесу, прежде чем начинать анализ.</p>
+            <p>Запомните главное. M — это язык воспроизводимой подготовки данных. Он превращает разовую очистку в повторяемый сценарий.</p>
 
-            <p>Первый вопрос. Какую проблему мы решаем. Что именно не устраивает бизнес. И почему это важно сейчас.</p>
+            <h3>📌 DAX — язык вычислений в аналитических моделях</h3>
 
-            <p>Второй вопрос. Какое решение будет принято на основе анализа. Что бизнес сделает с результатом. Это помогает понять, какой уровень точности нужен. И какая форма результата будет полезной.</p>
+            <p>Перейдём к DAX. Это язык вычислений в аналитических моделях Power BI, Excel и SSAS.</p>
 
-            <p>Третий вопрос. Какие данные у нас есть. И какие данные нужны. Это помогает оценить выполнимость задачи.</p>
+            <p>История DAX начинается в 2009 году. DAX — Data Analysis Expressions — был разработан командой Microsoft SQL Server Analysis Services в рамках проекта Gemini. В 2010 году DAX вместе с табличной моделью данных был интегрирован в SSAS и в надстройку Power Pivot для Excel 2010. Синтаксис DAX сознательно проектировался похожим на формулы Excel, чтобы бизнес-пользователи могли освоить его быстрее. Сегодня DAX — основной язык мер и вычисляемых столбцов в Power BI и Excel Power Pivot.</p>
 
-            <p>Четвёртый вопрос. Какие сроки. Когда нужен результат. Это помогает выбрать метод. Быстрый и приблизительный. Или медленный и точный.</p>
+            <p>Для каких задач лучше подходит DAX. Во-первых, меры — динамические агрегаты, которые пересчитываются в контексте фильтрации отчёта: сумма продаж, средний чек, процент выполнения плана. Во-вторых, вычисляемые столбцы и вычисляемые таблицы в модели данных. В-третьих, Time Intelligence: сравнение с прошлым периодом, накопленный итог, скользящее среднее. В-четвёртых, сложная бизнес-логика внутри модели: условные вычисления, фильтрация внутри формул, работа с отношениями таблиц.</p>
 
-            <p>Пятый вопрос. Кто принимает решение. Кто будет смотреть результат. Это помогает выбрать формат презентации.</p>
+            <p>С какими данными работает DAX. DAX работает не с сырыми данными, а с табличной моделью данных — звезда или снежинка, — уже загруженной в Power BI, Excel или SSAS. DAX-выражения вычисляются в контексте отчёта: одна и та же мера даёт разные значения для разных срезов. Это принципиальное отличие от SQL. SQL извлекает данные, а DAX вычисляет показатели поверх уже подготовленной модели.</p>
 
-            <p>Эти пять вопросов — минимальный набор. Но часто их нужно больше. Главное — не стесняться задавать вопросы. Лучше потратить час на вопросы, чем две недели на неправильный анализ.</p>
+            <p>Запомните главное. DAX — это язык мер и контекста. Он отвечает на сложные аналитические вопросы, которые не под силу обычным формулам Excel.</p>
 
-            <h3>📌 Блок 2. От бизнес-вопроса к аналитической задаче</h3>
+            <h3>📌 Сравнительный анализ пяти языков</h3>
 
-            <p>Теперь перейдём ко второму вопросу. Как перейти от бизнес-вопроса к аналитической задаче.</p>
+            <p>Теперь давайте сведём всё вместе. Мы разобрали пять языков. Каждый из них устроен по-своему и решает свою задачу. Пришло время сравнить их между собой.</p>
 
-            <p>Начнём с главной мысли. Бизнес-вопрос и аналитическая задача — это не одно и то же. Бизнес-вопрос звучит на языке бизнеса. Аналитическая задача звучит на языке данных. И между ними нужно построить мост.</p>
+            <p>Начнём с типа языка. SQL — декларативный язык запросов. Python — универсальный язык программирования. R — язык статистических вычислений. M — формульный язык преобразования данных. DAX — формульный язык вычислений. Это различие принципиально. Оно определяет, как аналитик думает, когда работает с каждым языком.</p>
 
-            <p>Приведём пример. Бизнес-вопрос: «Почему клиенты уходят?» Это вопрос на языке бизнеса. Аналитик не может на него ответить напрямую. Ему нужно переформулировать.</p>
+            <p>Теперь посмотрим на основную задачу. SQL извлекает, фильтрует, соединяет и агрегирует данные. Python обрабатывает таблицы, строит модели машинного обучения, автоматизирует задачи. R проверяет гипотезы, строит статистические модели, визуализирует. M готовит данные: очищает, объединяет, приводит в порядок. DAX создаёт меры и KPI в модели данных.</p>
 
-            <p>Первое. Что такое уход. Нужно определить операционально. Уход — это когда клиент не совершил ни одной покупки за последние три месяца. Или когда клиент отписался от рассылки. Или когда клиент удалил приложение. Определение зависит от бизнеса.</p>
+            <p>Теперь посмотрим на тип данных. SQL работает с реляционными таблицами и хранилищами данных. Python — с таблицами, текстом, изображениями, временными рядами. R — со статистическими таблицами и временными рядами. M — с таблицами из разнородных источников: файлы, API, базы данных. DAX — с табличной моделью данных, уже загруженной в BI-платформу.</p>
 
-            <p>Второе. Каких клиентов мы рассматриваем. Всех. Или только новых. Или только платящих. Или только из определённого сегмента. Это влияет на анализ.</p>
+            <p>Теперь посмотрим на сильную сторону. SQL — скорость и масштаб на сервере. Python — гибкость и широта экосистемы. R — глубина статистики и качество графики. M — воспроизводимая подготовка данных. DAX — динамические вычисления в контексте отчёта.</p>
 
-            <p>Третье. За какой период. За последний месяц. За квартал. За год. Это влияет на объём данных и на выводы.</p>
+            <p>Давайте подведём итог. Ни один язык не заменяет остальные. Каждый язык занимает свою нишу. И выбор зависит от задачи.</p>
 
-            <p>Четвёртое. Какие факторы мы проверяем. Что могло повлиять на уход. Цена. Качество продукта. Доставка. Поддержка. Конкуренты. Это помогает выбрать метод анализа.</p>
+            <h3>📌 В какой последовательности и сочетании изучать языки</h3>
 
-            <p>Пятое. Что мы хотим получить в результате. Список причин. Или прогноз вероятности ухода для каждого клиента. Или рекомендации по удержанию. Это влияет на формат результата.</p>
+            <p>Теперь перейдём к самому важному. В какой последовательности изучать языки. И как их сочетать в реальной работе.</p>
 
-            <p>После ответов на эти вопросы бизнес-вопрос превращается в аналитическую задачу. Например, такая задача. «Определить, какие факторы статистически значимо связаны с уходом клиентов, пришедших в первом квартале, за период с января по июнь. Уход определяется как отсутствие покупок в течение трёх месяцев. Результат — список факторов с оценкой их влияния и рекомендации по удержанию».</p>
+            <p>Порядок освоения зависит от роли. Но существует рациональная базовая траектория, которая работает для большинства аналитических специальностей. Она основана на логике движения данных: извлечь, подготовить, вычислить, проанализировать, визуализировать.</p>
 
-            <p>Это уже конкретная задача. На неё можно ответить данными. И можно проверить, выполнена ли она.</p>
+            <p>Первый шаг — SQL. Это обязательный фундамент. Без SQL невозможно получить данные из корпоративных баз. Достаточно освоить SELECT, WHERE, JOIN, GROUP BY, подзапросы и оконные функции. Это окупается в любой роли.</p>
 
-            <h4>Типичные ошибки при переводе</h4>
+            <p>Второй шаг — M (Power Query). Он позволяет быстро очищать и объединять данные из файлов и баз. Знание M делает эти преобразования воспроизводимыми. Для многих аналитиков M становится первым языком программирования после SQL.</p>
 
-            <p>Теперь разберём типичные ошибки.</p>
+            <p>Третий шаг — DAX. Если вы работаете с Power BI или Excel Power Pivot, DAX необходим для создания мер и KPI. Его лучше изучать после того, как освоены основы подготовки данных. Потому что DAX работает поверх уже загруженной модели.</p>
 
-            <p>Первая ошибка. Слишком широкая задача. «Проанализировать всё». Это невозможно. Нужно сузить.</p>
+            <p>Четвёртый шаг — Python. Python подключают, когда возможностей SQL, M и DAX перестаёт хватать. Для статистического моделирования, машинного обучения, автоматизации и нестандартной обработки. Начинать с pandas и NumPy.</p>
 
-            <p>Вторая ошибка. Слишком узкая задача. «Посчитать средний чек за март». Это не анализ. Это одна цифра. Она не отвечает на бизнес-вопрос.</p>
+            <p>Пятый шаг — R. R изучают, если ваша предметная область требует глубокой статистики, биоинформатики или академических исследований. Он не обязателен для типовой бизнес-аналитики. Но даёт преимущество в статистической корректности и визуализации.</p>
 
-            <p>Третья ошибка. Задача, на которую нет данных. «Понять, почему клиенты уходят к конкурентам». Для этого нужны данные о конкурентах. А их обычно нет.</p>
+            <p>Обратите внимание на важный момент. Языки не конкурируют. Они образуют конвейер. SQL извлекает данные. M приводит их в порядок. DAX считает показатели в модели. Python и R добавляют статистику и машинное обучение. Чем раньше вы увидите эту связку, тем быстрее перестанете учить инструменты по отдельности и начнёте решать задачи целиком.</p>
 
-            <p>Четвёртая ошибка. Задача, которая не решает бизнес-проблему. «Построить модель прогноза ухода». А бизнес хотел понять причины ухода. Модель прогноза не даёт причин. Она даёт вероятность. Это разные вещи.</p>
+            <h3>📌 Как языки сочетаются в реальных проектах</h3>
 
-            <p>Отсюда важное правило. Прежде чем начинать анализ, убедитесь, что задача сформулирована правильно. И что бизнес с ней согласен.</p>
+            <p>Давайте посмотрим на типичные сценарии.</p>
 
-            <h3>📌 Блок 3. Требования к данным</h3>
+            <p>Первый сценарий — корпоративная отчётность в Power BI. Здесь используется связка SQL, M и DAX. SQL извлекает данные из хранилища. M очищает их в Power Query. DAX создаёт меры и KPI. Всё работает в единой модели.</p>
 
-            <p>Теперь перейдём к третьему вопросу. Требования к данным.</p>
+            <p>Второй сценарий — исследовательский анализ данных. Здесь используется SQL для выборки. Python с pandas или R для статистики и графики. Результат — отчёт или исследовательская работа.</p>
 
-            <p>Начнём с главной мысли. Данные — это фундамент анализа. Если данные плохие, то любой анализ будет ошибочным. Поэтому прежде чем анализировать, нужно проверить данные.</p>
+            <p>Третий сценарий — статистическое исследование в академии. Здесь основной инструмент — R. SQL используется для доступа к данным. Результат — научная публикация или отчёт.</p>
 
-            <h4>Что нужно</h4>
+            <p>Четвёртый сценарий — продакшн-пайплайн машинного обучения. Здесь SQL готовит витрины. Python строит модели и автоматизирует процесс. DAX используется, если результат нужен в Power BI.</p>
 
-            <p>Первое. Какие данные нужны. Это зависит от задачи. Если мы анализируем уход клиентов, нам нужны данные о клиентах. Их характеристики. История покупок. Обращения в поддержку. Данные о продукте.</p>
+            <p>Пятый сценарий — самообслуживание в Excel. Здесь M или Power Query загружает и очищает данные. DAX или Power Pivot строит модель и меры. Результат — сводные таблицы и дашборды в Excel.</p>
 
-            <p>Второе. За какой период. Если мы анализируем уход за последний год, нам нужны данные за последний год. И желательно за более ранний период. Чтобы сравнить.</p>
-
-            <p>Третье. В каком разрезе. По клиентам. По продуктам. По каналам. По регионам. Это влияет на структуру данных.</p>
-
-            <p>Четвёртое. Какие метрики нужны. Выручка. Количество покупок. Средний чек. Время между покупками. Это влияет на формат данных.</p>
-
-            <h4>Где взять</h4>
-
-            <p>Теперь перейдём к источникам данных.</p>
-
-            <p>Первый источник. Базы данных. Это основной источник. Там хранятся транзакции. Клиенты. Продукты.</p>
-
-            <p>Второй источник. Файлы. Выгрузки из систем. Отчёты. Логи.</p>
-
-            <p>Третий источник. Программные интерфейсы. Это способ получить данные из внешних сервисов. Например, из рекламных систем. Или из систем аналитики.</p>
-
-            <p>Четвёртый источник. Ручной сбор. Иногда данных нет в системах. Тогда их приходится собирать вручную. Например, через опросы.</p>
-
-            <h4>Как проверить</h4>
-
-            <p>Теперь перейдём к проверке данных.</p>
-
-            <p>Первое. Полнота. Все ли данные есть. Нет ли пропусков. Если есть пропуски, то сколько их. И как они распределены.</p>
-
-            <p>Второе. Точность. Соответствуют ли данные реальности. Нет ли ошибок. Нет ли дубликатов. Нет ли выбросов.</p>
-
-            <p>Третье. Согласованность. Совпадают ли данные из разных источников. Если в одном источнике выручка одна, а в другом другая — это проблема.</p>
-
-            <p>Четвёртое. Актуальность. Свежие ли данные. Если данные за прошлый год, а мы анализируем текущую ситуацию — это проблема.</p>
-
-            <p>Пятое. Достаточность. Хватает ли данных для анализа. Если данных мало, то выводы могут быть ненадёжными.</p>
-
-            <p>Отсюда важное правило. Прежде чем анализировать, проверьте данные. И если данные плохие — скажите об этом бизнесу. Не пытайтесь анализировать на плохих данных. Лучше честно сказать, что данных недостаточно.</p>
-
-            <h3>📌 Блок 4. Работа с заинтересованными сторонами</h3>
-
-            <p>Теперь перейдём к четвёртому вопросу. Работа с заинтересованными сторонами.</p>
-
-            <p>Начнём с главной мысли. У анализа есть несколько участников. И у каждого свои интересы. Аналитик должен это понимать.</p>
-
-            <h4>Аналитик</h4>
-
-            <p>Первый участник. Это аналитик. Его задача — провести анализ. И получить достоверный результат. Он отвечает за методологию. За качество данных. За интерпретацию результатов.</p>
-
-            <h4>Заказчик</h4>
-
-            <p>Второй участник. Это заказчик. Тот, кто поставил задачу. Его задача — получить результат. И принять решение на его основе. Он отвечает за бизнес-контекст. За цели. За приоритеты.</p>
-
-            <h4>Команда</h4>
-
-            <p>Третий участник. Это команда. Те, кто будет использовать результат. Или те, кто будет внедрять рекомендации. Это могут быть маркетологи. Продуктовые менеджеры. Разработчики. Их задача — применить результат на практике.</p>
-
-            <h4>Типичные конфликты</h4>
-
-            <p>Теперь разберём типичные конфликты.</p>
-
-            <p>Первый конфликт. Аналитик хочет сделать идеальный анализ. Заказчик хочет получить результат быстро. Это конфликт между качеством и скоростью.</p>
-
-            <p>Второй конфликт. Аналитик видит проблему в данных. Заказчик не хочет об этом слышать. Это конфликт между честностью и удобством.</p>
-
-            <p>Третий конфликт. Аналитик предлагает решение. Команда не хочет его внедрять. Это конфликт между рекомендацией и реальностью.</p>
-
-            <p>Четвёртый конфликт. Аналитик говорит на языке данных. Заказчик говорит на языке бизнеса. Это конфликт между языками.</p>
-
-            <h4>Как выстраивать коммуникацию</h4>
-
-            <p>Теперь перейдём к тому, как выстраивать коммуникацию.</p>
-
-            <p>Первое. Говорите на языке бизнеса. Не используйте термины, которые непонятны заказчику. Объясняйте сложные вещи простыми словами.</p>
-
-            <p>Второе. Слушайте. Не только говорите. Задавайте вопросы. Уточняйте. Это помогает понять реальную задачу.</p>
-
-            <p>Третье. Будьте честными. Если данных недостаточно — скажите. Если результат неоднозначный — скажите. Не подгоняйте результат под ожидания.</p>
-
-            <p>Четвёртое. Предлагайте решения. Не только описывайте проблему. Предлагайте, что можно сделать. Это повышает ценность аналитика.</p>
-
-            <p>Пятое. Управляйте ожиданиями. Объясняйте, что анализ может дать. И чего он не может дать. Это предотвращает разочарование.</p>
-
-            <h3>📌 Блок 5. Как презентовать результаты</h3>
-
-            <p>Теперь перейдём к пятому вопросу. Как презентовать результаты.</p>
-
-            <p>Начнём с главной мысли. Презентация — это не отчёт. Это история. История о том, что мы узнали. И что с этим делать.</p>
-
-            <h4>Структура презентации</h4>
-
-            <p>Первое. Контекст. Напомните, какую задачу вы решали. И почему это важно.</p>
-
-            <p>Второе. Что вы сделали. Кратко опишите метод. Не углубляйтесь в детали. Заказчику не нужны формулы. Ему нужен результат.</p>
-
-            <p>Третье. Что вы узнали. Это главная часть. Покажите ключевые цифры. И ключевые графики. Но не все. Только самые важные.</p>
-
-            <p>Четвёртое. Что это значит. Объясните, как результаты связаны с бизнес-проблемой. Что это меняет.</p>
-
-            <p>Пятое. Что делать. Предложите рекомендации. Конкретные. И выполнимые.</p>
-
-            <p>Шестое. Ограничения. Честно скажите, что анализ не учёл. И что нужно проверить дальше.</p>
-
-            <h4>Как говорить о цифрах</h4>
-
-            <p>Теперь перейдём к тому, как говорить о цифрах.</p>
-
-            <p>Первое. Не говорите «среднее значение». Говорите «в среднем». Не говорите «стандартное отклонение». Говорите «разброс». Не говорите «корреляция». Говорите «связь».</p>
-
-            <p>Второе. Округляйте. Не говорите «двадцать три целых семь десятых процента». Говорите «около двадцати четырёх процентов».</p>
-
-            <p>Третье. Сравнивайте. Не говорите «выручка один миллион». Говорите «выручка один миллион, это на десять процентов больше, чем в прошлом месяце».</p>
-
-            <p>Четвёртое. Показывайте на графиках. Не все цифры нужно произносить. Некоторые лучше показать.</p>
-
-            <h4>Как объяснять ограничения</h4>
-
-            <p>Теперь перейдём к тому, как объяснять ограничения.</p>
-
-            <p>Первое. Говорите о неопределённости. Не говорите «различие значимо». Говорите «различие статистически значимо, но эффект небольшой». Или «различие может быть случайным».</p>
-
-            <p>Второе. Говорите о допущениях. «Мы предполагали, что клиенты, не совершившие покупку за три месяца, ушли. Но некоторые могут вернуться».</p>
-
-            <p>Третье. Говорите о том, чего не хватает. «Для более точного анализа нужны данные о конкурентах. Но их у нас нет».</p>
-
-            <p>Четвёртое. Говорите о рисках. «Если мы внедрим эту рекомендацию, есть риск, что...»</p>
-
-            <h3>📌 Блок 6. Как спорить с бизнесом, когда данные противоречат интуиции</h3>
-
-            <p>Теперь перейдём к шестому вопросу. Как спорить с бизнесом, когда данные противоречат интуиции.</p>
-
-            <p>Начнём с главной мысли. Это самая сложная часть работы аналитика. Потому что здесь нужно не просто показать цифры. Нужно изменить мнение человека. А это требует такта и аргументов.</p>
-
-            <p>Приведём пример. Руководитель уверен, что новая рекламная кампания работает отлично. Он видит, что клики выросли. Но аналитик видит, что конверсия в покупку упала. И выручка не выросла. Данные противоречат интуиции руководителя.</p>
-
-            <h4>Как действовать</h4>
-
-            <p>Первое. Не говорите «вы неправы». Говорите «данные показывают другую картину». Это разные вещи.</p>
-
-            <p>Второе. Покажите данные. Не просто скажите «конверсия упала». Покажите график. Сравните с прошлым периодом. Покажите, что это не случайность.</p>
-
-            <p>Третье. Объясните, почему это могло произойти. Не просто констатируйте факт. Предложите гипотезу. «Возможно, кампания привлекает нецелевых пользователей. Они кликают, но не покупают».</p>
-
-            <p>Четвёртое. Предложите, что делать. Не оставляйте бизнес с проблемой. Предложите решение. «Можно сузить аудиторию. Или изменить креатив. Или проверить посадочную страницу».</p>
-
-            <p>Пятое. Признайте, что можете ошибаться. «Данные могут быть неполными. Давайте проверим ещё раз». Это повышает доверие.</p>
-
-            <h4>Как не спорить</h4>
-
-            <p>Теперь разберём, как не надо спорить.</p>
-
-            <p>Первое. Не переходите на личности. «Вы не понимаете данных». Это не аргумент.</p>
-
-            <p>Второе. Не используйте жаргон. «Корреляция не означает причинность». Это может звучать как упрёк.</p>
-
-            <p>Третье. Не настаивайте, если данных недостаточно. Если вы не уверены — скажите об этом.</p>
-
-            <p>Четвёртое. Не игнорируйте бизнес-контекст. Данные могут быть правильными. Но бизнес может знать что-то, чего не знаете вы.</p>
-
-            <h3>📌 Блок 7. Примеры применения по ролям</h3>
-
-            <p>Теперь приведём конкретные примеры. Какие аналитики и как работают с требованиями и коммуникацией.</p>
-
-            <p><strong>Аналитик данных</strong> чаще всего работает с внутренними заказчиками. Это продуктовые менеджеры. Или маркетологи. Или руководители. Он задаёт вопросы. Уточняет задачу. И презентует результаты. Его главный навык — переводить бизнес-вопрос в аналитическую задачу.</p>
-
-            <p><strong>Финансовый аналитик</strong> работает с руководством. И с финансовым директором. Он презентует результаты в виде отчётов. И рекомендаций по бюджету. Его главный навык — объяснять сложные финансовые показатели простыми словами.</p>
-
-            <p><strong>Продуктовый аналитик</strong> работает с продуктовой командой. И с руководителем продукта. Он презентует результаты сравнительных тестирований. И метрики продукта. Его главный навык — показывать связь между изменениями в продукте и метриками.</p>
-
-            <p><strong>Веб-аналитик</strong> работает с маркетингом. И с командой сайта. Он презентует результаты анализа трафика. И конверсии. Его главный навык — объяснять, почему одни каналы работают лучше других.</p>
-
-            <p><strong>Бизнес-аналитик</strong> работает с заказчиками. И с командой разработки. Он собирает требования. И описывает процессы. Его главный навык — находить общий язык между бизнесом и техническими специалистами.</p>
-
-            <p><strong>Системный аналитик</strong> работает с бизнесом. И с разработчиками. Он переводит бизнес-требования в технические. Его главный навык — точность формулировок. И умение задавать уточняющие вопросы.</p>
-
-            <p><strong>Специалист по анализу пользовательского опыта</strong> работает с дизайнерами. И с пользователями. Он презентует результаты исследований. И рекомендации по улучшению интерфейса. Его главный навык — эмпатия. И умение слушать пользователей.</p>
-
-            <p><strong>Маркетинговый аналитик</strong> работает с маркетинговой командой. И с рекламными агентствами. Он презентует результаты рекламных кампаний. И рекомендации по бюджету. Его главный навык — показывать возврат на инвестиции.</p>
-
-            <p><strong>Аналитик больших данных</strong> работает с инженерами. И с бизнесом. Он презентует результаты моделей. И рекомендации по внедрению. Его главный навык — объяснять сложные модели простыми словами.</p>
-
-            <p><strong>Аналитик учётной системы</strong> работает с бухгалтерами. И с техническими специалистами. Он собирает требования. И описывает процессы. Его главный навык — понимание учёта. И умение говорить на языке бухгалтеров.</p>
+            <p>Обратите внимание на важную вещь. Реальная работа редко ограничивается одним языком. Чаще всего аналитик использует несколько языков одновременно. И это нормально. Главное — понимать, где заканчивается один язык и начинается другой. И как передать результат из одного языка в другой без потери логики.</p>
 
             <h3>📌 Заключение</h3>
 
-            <p>Мы подошли к завершению лекции. Давайте соберём всё вместе.</p>
+            <p>Мы подошли к завершению лекции. Давайте вспомним, что мы разобрали. И сформулируем главные выводы.</p>
 
-            <p>Мы разобрали, как задавать вопросы бизнесу. Метод пяти почему. И метод дерева проблем. Мы увидели, как перейти от бизнес-вопроса к аналитической задаче. Разобрали требования к данным. Что нужно, где взять, как проверить. Поговорили о работе с заинтересованными сторонами. О типичных конфликтах. И о том, как их избежать. Научились презентовать результаты. От цифр к решениям. И обсудили, как спорить с бизнесом, когда данные противоречат интуиции.</p>
+            <p>Мы начали с определения. Языки анализа данных — это не конкурирующие инструменты. Это экосистема специализированных языков. Каждый язык решает свою задачу. И все они образуют конвейер.</p>
 
-            <p>Запомните главное. Коммуникация — это не мягкий навык. Это профессиональный навык. Такой же важный, как знание статистики или языка программирования. Без него аналитик остаётся исполнителем. А с ним становится партнёром бизнеса.</p>
+            <p>Мы разобрали историю каждого языка. SQL родился из потребности описать запрос к данным. Python — как универсальный язык. R — как язык статистиков. M — как язык подготовки данных. DAX — как язык вычислений в модели. История объясняет специализацию.</p>
 
-            <p>Хороший аналитик умеет не только считать. Он умеет задавать вопросы. Умеет слушать. Умеет объяснять. И умеет влиять на решения. Именно это отличает профессионала от любителя.</p>
+            <p>Мы сравнили языки по трём критериям. Это тип языка, основная задача и тип данных. И увидели, что у каждого языка своя сильная сторона. И своё ограничение.</p>
 
-            <p>В следующей лекции мы поговорим о том, как внедрять модели в бизнес-процессы. И как следить за их качеством после внедрения. Это будет логическим продолжением всего курса.</p>
+            <p>Мы сформулировали рекомендуемую последовательность изучения. SQL, затем M, затем DAX, затем Python, затем R. Такая последовательность соответствует движению данных от источника к решению. И позволяет осваивать каждый следующий язык на прочном фундаменте предыдущего.</p>
 
-            <p>А сейчас — спасибо за внимание. Я готов ответить на ваши вопросы.</p>
+            <p>Мы разобрали типичные сценарии сочетания языков. Корпоративная отчётность, исследовательский анализ, академическое исследование, продакшн-пайплайн машинного обучения, самообслуживание в Excel. В каждом сценарии используется своя связка языков.</p>
 
-            <!-- СЛОВАРЬ -->
+            <p>Теперь давайте вспомним, что вы уносите с этой лекции. Вы уносите понимание того, что языки анализа данных — это конвейер. Вы уносите знание истории каждого языка. Вы уносите умение сравнивать языки по трём критериям. Вы уносите рекомендуемую последовательность изучения. И вы уносите главное. Языки — это средство. А не цель. Цель — качественная аналитика. И качественные решения на основе данных.</p>
+
+            <p>На этом наша лекция завершена. Спасибо за внимание. Я готов ответить на ваши вопросы.</p>
+
+            <!-- СЛОВАРЬ ТЕРМИНОВ -->
             <div class="dark-block">
-                <div class="dark-block-title">📖 Словарь терминов</div>
+                <div class="dark-block-title">📖 Словарь терминов и аббревиатур</div>
                 <table class="dark-table">
-                    <thead><tr><th style="width:24%;">Термин</th><th style="width:26%;">По-английски</th><th>Пояснение</th></tr></thead>
+                    <thead>
+                        <tr><th style="width:18%;">Термин</th><th style="width:34%;">Расшифровка</th><th>Пояснение</th></tr>
+                    </thead>
                     <tbody>
-                        <tr><td class="term">Метод 5 почему</td><td>5 Whys</td><td>5 последовательных вопросов для поиска корневой причины</td></tr>
-                        <tr><td class="term">Дерево проблем</td><td>Problem tree</td><td>Декомпозиция проблемы до конкретных вопросов</td></tr>
-                        <tr><td class="term">Стейкхолдер</td><td>Stakeholder</td><td>Заинтересованная сторона проекта</td></tr>
-                        <tr><td class="term">Требования</td><td>Requirements</td><td>Что должна делать система или анализ</td></tr>
-                        <tr><td class="term">Валидация данных</td><td>Data validation</td><td>Проверка полноты, точности, согласованности</td></tr>
-                        <tr><td class="term">A/B-тест</td><td>A/B test</td><td>Сравнительное тестирование двух вариантов</td></tr>
-                        <tr><td class="term">Неопределённость</td><td>Uncertainty</td><td>Границы применимости результата</td></tr>
+                        <tr><td class="term">SQL</td><td>Structured Query Language</td><td>Язык запросов к реляционным базам данных</td></tr>
+                        <tr><td class="term">SEQUEL</td><td>Structured English Query Language</td><td>Первоначальное название SQL (1974)</td></tr>
+                        <tr><td class="term">Реляционная модель</td><td>Relational model</td><td>Модель данных в виде таблиц, предложенная Э. Коддом (1970)</td></tr>
+                        <tr><td class="term">Python</td><td>Python</td><td>Универсальный язык программирования (1991)</td></tr>
+                        <tr><td class="term">pandas</td><td>pandas</td><td>Библиотека Python для работы с табличными данными</td></tr>
+                        <tr><td class="term">R</td><td>R</td><td>Язык статистических вычислений и графики (2000)</td></tr>
+                        <tr><td class="term">Язык S</td><td>S language</td><td>Предшественник R, создан в Bell Labs (1976)</td></tr>
+                        <tr><td class="term">ggplot2</td><td>ggplot2</td><td>Пакет R для построения графиков</td></tr>
+                        <tr><td class="term">M</td><td>Power Query Formula Language</td><td>Язык преобразования данных в Power Query</td></tr>
+                        <tr><td class="term">Power Query</td><td>Power Query</td><td>Инструмент подготовки данных в Excel и Power BI</td></tr>
+                        <tr><td class="term">DAX</td><td>Data Analysis Expressions</td><td>Язык выражений для анализа данных в Power BI, Excel, SSAS</td></tr>
+                        <tr><td class="term">Мера</td><td>Measure</td><td>Вычисление, пересчитываемое в зависимости от контекста фильтрации</td></tr>
+                        <tr><td class="term">Контекст фильтрации</td><td>Filter context</td><td>Набор фильтров, влияющих на результат вычисления меры</td></tr>
+                        <tr><td class="term">Time Intelligence</td><td>Time Intelligence</td><td>Функции DAX для сравнения периодов и накопленных итогов</td></tr>
+                        <tr><td class="term">ETL</td><td>Extract, Transform, Load</td><td>Извлечение, преобразование и загрузка данных</td></tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- ИСТОЧНИКИ -->
+            <div class="dark-block">
+                <div class="dark-block-title">📚 Источники и литература</div>
+                <div class="src-group">📊 Исторические и технические источники</div>
+                <ol>
+                    <li>E. F. Codd. A Relational Model of Data for Large Shared Data Banks (1970).</li>
+                    <li>D. D. Chamberlin, R. F. Boyce. SEQUEL: A Structured English Query Language (1974).</li>
+                    <li>Документация Python Software Foundation: история языка Python.</li>
+                    <li>R Foundation: история языка R и языка S.</li>
+                    <li>Microsoft Learn: Power Query, язык M, Power Pivot, DAX.</li>
+                </ol>
+                <div class="src-group">📖 Учебная литература и обзоры</div>
+                <ol start="6">
+                    <li>Практические руководства по SQL, pandas, ggplot2, DAX.</li>
+                    <li>Обзоры рынка аналитических инструментов: TAdviser, CNews.</li>
+                    <li>Статьи и кейсы по сочетанию языков в аналитических пайплайнах.</li>
+                </ol>
             </div>
 
         </div>
@@ -911,8 +697,8 @@
         }
     </script>
 
-    <!-- НАВИГАЦИЯ -->
-   <nav class="lecture-nav" id="lectureNav">
+    <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
+<nav class="lecture-nav" id="lectureNav">
     <div class="nav-progress" id="navProgress" style="width: 0%;"></div>
     <a href="Лекция (N-1).html" class="nav-btn-arrow" id="prevBtn">
         <span class="arrow-icon">←</span>
@@ -922,7 +708,7 @@
         </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
@@ -934,140 +720,262 @@
     </a>
 </nav>
 
-    
 
-    <script>
-    (function () {
-        'use strict';
-        const TOTAL_LECTURES = 25;
-        const totalDurationMs = (26 * 60) * 1000;
-        const autoNextDelayMs = 2000;
-        const AUTOSTART_PARAM = 'autostart';
 
-        const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-        let currentLecture = 3;
-        const match = fileName.match(/Лекция\s*(\d+)\.html/i);
-        if (match) currentLecture = parseInt(match[1], 10);
-        else { const el = document.getElementById('currentNum'); if (el) currentLecture = parseInt(el.textContent, 10) || 19; }
-        if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
-        if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
+<script>
+(function () {
+    'use strict';
 
-        const prev = currentLecture > 1 ? currentLecture - 1 : null;
-        const next = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+    // =========================================================
+    // НАСТРОЙКИ
+    // =========================================================
+    const TOTAL_LECTURES = 26;                         // всего лекций в курсе
+    const totalDurationMs = (77 * 60 + 30) * 1000;     // длительность автопрокрутки
+    const autoNextDelayMs = 2000;                      // задержка автоперехода
+    const AUTOSTART_PARAM = 'autostart';
 
-        const currentNumEl = document.getElementById('currentNum');
-        if (currentNumEl) currentNumEl.textContent = currentLecture;
-        const navProgress = document.getElementById('navProgress');
-        if (navProgress) navProgress.style.width = (currentLecture / TOTAL_LECTURES * 100) + '%';
+    // =========================================================
+    // ОПРЕДЕЛЕНИЕ НОМЕРА ТЕКУЩЕЙ ЛЕКЦИИ
+    // =========================================================
+    const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
+    let currentLecture = 7;
 
-        const prevBtn = document.getElementById('prevBtn');
-        if (prevBtn) {
-            if (prev) { prevBtn.href = 'Лекция ' + prev + '.html'; document.getElementById('prevTitle').textContent = 'Лекция ' + prev; prevBtn.style.opacity = '1'; prevBtn.onclick = null; }
-            else { prevBtn.removeAttribute('href'); prevBtn.style.opacity = '0.35'; prevBtn.style.cursor = 'not-allowed'; prevBtn.onclick = (e) => e.preventDefault(); document.getElementById('prevTitle').textContent = 'Это первая лекция'; }
+    // 1) Пытаемся извлечь номер из имени файла "Лекция 7.html"
+    const match = fileName.match(/Лекция\s*(\d+)\.html/i);
+    if (match) {
+        currentLecture = parseInt(match[1], 10);
+    } else {
+        // 2) Fallback: берём из HTML-счётчика
+        const el = document.getElementById('currentNum');
+        if (el) currentLecture = parseInt(el.textContent, 10) || 1;
+    }
+
+    // Ограничиваем допустимым диапазоном
+    if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
+    if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
+
+    // =========================================================
+    // ОПРЕДЕЛЕНИЕ СОСЕДНИХ ЛЕКЦИЙ
+    // =========================================================
+    const prev = currentLecture > 1 ? currentLecture - 1 : null;
+    const next = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+
+    // =========================================================
+    // ОБНОВЛЕНИЕ СЧЁТЧИКА И ПРОГРЕСС-БАРА
+    // =========================================================
+    const currentNumEl = document.getElementById('currentNum');
+    if (currentNumEl) currentNumEl.textContent = currentLecture;
+
+    const navProgress = document.getElementById('navProgress');
+    if (navProgress) {
+        navProgress.style.width = (currentLecture / TOTAL_LECTURES * 100) + '%';
+    }
+
+    // =========================================================
+    // НАСТРОЙКА КНОПКИ "НАЗАД"
+    // =========================================================
+    const prevBtn = document.getElementById('prevBtn');
+    if (prevBtn) {
+        if (prev) {
+            prevBtn.href = 'Лекция ' + prev + '.html';
+            const t = document.getElementById('prevTitle');
+            if (t) t.textContent = 'Лекция ' + prev;
+            prevBtn.style.opacity = '1';
+            prevBtn.style.cursor = 'pointer';
+            prevBtn.onclick = null;
+        } else {
+            prevBtn.removeAttribute('href');
+            prevBtn.style.opacity = '0.35';
+            prevBtn.style.cursor = 'not-allowed';
+            prevBtn.onclick = (e) => e.preventDefault();
+            const t = document.getElementById('prevTitle');
+            if (t) t.textContent = 'Это первая лекция';
         }
-        const nextBtn = document.getElementById('nextBtn');
-        if (nextBtn) {
-            if (next) { nextBtn.href = 'Лекция ' + next + '.html'; document.getElementById('nextTitle').textContent = 'Лекция ' + next; nextBtn.style.opacity = '1'; nextBtn.onclick = null; }
-            else { nextBtn.removeAttribute('href'); nextBtn.style.opacity = '0.35'; nextBtn.style.cursor = 'not-allowed'; nextBtn.onclick = (e) => e.preventDefault(); document.getElementById('nextTitle').textContent = 'Это последняя лекция'; }
+    }
+
+    // =========================================================
+    // НАСТРОЙКА КНОПКИ "ВПЕРЁД"
+    // =========================================================
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) {
+        if (next) {
+            nextBtn.href = 'Лекция ' + next + '.html';
+            const t = document.getElementById('nextTitle');
+            if (t) t.textContent = 'Лекция ' + next;
+            nextBtn.style.opacity = '1';
+            nextBtn.style.cursor = 'pointer';
+            nextBtn.onclick = null;
+        } else {
+            nextBtn.removeAttribute('href');
+            nextBtn.style.opacity = '0.35';
+            nextBtn.style.cursor = 'not-allowed';
+            nextBtn.onclick = (e) => e.preventDefault();
+            const t = document.getElementById('nextTitle');
+            if (t) t.textContent = 'Это последняя лекция';
+        }
+    }
+
+    // =========================================================
+    // КЛАВИАТУРНАЯ НАВИГАЦИЯ
+    // =========================================================
+    document.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'ArrowLeft' && prev) {
+            window.location.href = 'Лекция ' + prev + '.html';
+        } else if (e.key === 'ArrowRight' && next) {
+            window.location.href = 'Лекция ' + next + '.html';
+        } else if (e.key === 'Home') {
+            window.location.href = 'index.html';
+        }
+    });
+
+    // =========================================================
+    // АВТОПРОКРУТКА И СИНХРОНИЗАЦИЯ ПАНЕЛЕЙ
+    // =========================================================
+    function initScroll() {
+        const studentBlock = document.querySelector('.student-view');
+        const speakerBlock = document.querySelector('.speaker-notes');
+        const badge = document.getElementById('scroll-status-badge');
+        const audio = document.getElementById('lecture-audio');
+        if (!studentBlock || !speakerBlock) return;
+
+        const studentBehavior = studentBlock.style.scrollBehavior;
+        const speakerBehavior = speakerBlock.style.scrollBehavior;
+        let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
+        let startS = 0, startP = 0, maxS = 0, maxP = 0;
+
+        function setBadge(text, color) {
+            if (!badge) return;
+            badge.style.display = 'block';
+            badge.textContent = text;
+            badge.style.borderColor = color;
+        }
+        function measure() {
+            maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0);
+            maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0);
+        }
+        function fmt(ms) {
+            const m = Math.floor(ms / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            return m + ':' + String(s).padStart(2, '0');
+        }
+        function playAudio() {
+            if (!audio) return;
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(err => {
+                    console.warn('[AutoAudio]', err.message);
+                    setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308');
+                });
+            }
+        }
+        function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
+        function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
+
+        function animate() {
+            if (!isRunning) return;
+            const elapsed = pausedElapsed + (performance.now() - startedAt);
+            const fraction = Math.min(elapsed / totalDurationMs, 1);
+            measure();
+            studentBlock.scrollTop = startS + (maxS - startS) * fraction;
+            speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
+            if (badge) {
+                badge.textContent = '▶ ' + fmt(elapsed) + ' / 25:00';
+                badge.style.borderColor = '#16a34a';
+            }
+            if (fraction >= 1) { finish(); return; }
+            rafId = requestAnimationFrame(animate);
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-            if (e.key === 'ArrowLeft' && prev) window.location.href = 'Лекция ' + prev + '.html';
-            else if (e.key === 'ArrowRight' && next) window.location.href = 'Лекция ' + next + '.html';
-            else if (e.key === 'Home') window.location.href = 'index.html';
-        });
-
-        function initScroll() {
-            const studentBlock = document.querySelector('.student-view');
-            const speakerBlock = document.querySelector('.speaker-notes');
-            const badge = document.getElementById('scroll-status-badge');
-            const audio = document.getElementById('lecture-audio');
-            if (!studentBlock || !speakerBlock) return;
-
-            const studentBehavior = studentBlock.style.scrollBehavior;
-            const speakerBehavior = speakerBlock.style.scrollBehavior;
-            let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
-            let startS = 0, startP = 0, maxS = 0, maxP = 0;
-
-            function setBadge(text, color) { if (!badge) return; badge.style.display = 'block'; badge.textContent = text; badge.style.borderColor = color; }
-            function measure() { maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0); maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0); }
-            function fmt(ms) { const m = Math.floor(ms / 60000); const s = Math.floor((ms % 60000) / 1000); return m + ':' + String(s).padStart(2, '0'); }
-            function playAudio() { if (!audio) return; const p = audio.play(); if (p && typeof p.catch === 'function') { p.catch(err => { console.warn('[AutoAudio]', err.message); setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308'); }); } }
-            function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
-            function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
-
-            function animate() {
-                if (!isRunning) return;
-                const elapsed = pausedElapsed + (performance.now() - startedAt);
-                const fraction = Math.min(elapsed / totalDurationMs, 1);
-                measure();
-                studentBlock.scrollTop = startS + (maxS - startS) * fraction;
-                speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
-                if (badge) { badge.textContent = '▶ ' + fmt(elapsed) + ' / 27:00'; badge.style.borderColor = '#16a34a'; }
-                if (fraction >= 1) { finish(); return; }
-                rafId = requestAnimationFrame(animate);
+        function startOrResume() {
+            if (completed) {
+                pausedElapsed = 0; completed = false;
+                studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0;
+                resetAudio();
             }
+            measure();
+            startS = studentBlock.scrollTop;
+            startP = speakerBlock.scrollTop;
+            startedAt = performance.now();
+            isRunning = true;
+            studentBlock.style.scrollBehavior = 'auto';
+            speakerBlock.style.scrollBehavior = 'auto';
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(animate);
+            playAudio();
+        }
+        function pause() {
+            if (isRunning) pausedElapsed += performance.now() - startedAt;
+            isRunning = false;
+            cancelAnimationFrame(rafId);
+            setBadge('⏸ ПАУЗА ' + fmt(pausedElapsed), '#dc2626');
+            studentBlock.style.scrollBehavior = studentBehavior;
+            speakerBlock.style.scrollBehavior = speakerBehavior;
+            pauseAudio();
+        }
+        function finish() {
+            isRunning = false; completed = true;
+            cancelAnimationFrame(rafId);
+            measure();
+            studentBlock.scrollTop = maxS;
+            speakerBlock.scrollTop = maxP;
+            studentBlock.style.scrollBehavior = studentBehavior;
+            speakerBlock.style.scrollBehavior = speakerBehavior;
 
-            function startOrResume() {
-                if (completed) { pausedElapsed = 0; completed = false; studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0; resetAudio(); }
-                measure(); startS = studentBlock.scrollTop; startP = speakerBlock.scrollTop;
-                startedAt = performance.now(); isRunning = true;
-                studentBlock.style.scrollBehavior = 'auto'; speakerBlock.style.scrollBehavior = 'auto';
-                cancelAnimationFrame(rafId); rafId = requestAnimationFrame(animate);
-                playAudio();
-            }
-            function pause() {
-                if (isRunning) pausedElapsed += performance.now() - startedAt;
-                isRunning = false; cancelAnimationFrame(rafId);
-                setBadge('⏸ ПАУЗА ' + fmt(pausedElapsed), '#dc2626');
-                studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior;
+            const nextLec = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+            if (nextLec) {
+                setBadge('✅ ГОТОВО → Лекция ' + nextLec, '#16a34a');
+                setTimeout(() => {
+                    location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1';
+                }, autoNextDelayMs);
+            } else {
+                setBadge('✅ КУРС ЗАВЕРШЕН', '#16a34a');
                 pauseAudio();
             }
-            function finish() {
-                isRunning = false; completed = true; cancelAnimationFrame(rafId);
-                measure(); studentBlock.scrollTop = maxS; speakerBlock.scrollTop = maxP;
-                studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior;
-                const nextLec = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
-                if (nextLec) {
-                    setBadge('✅ ГОТОВО → Лекция ' + nextLec, '#16a34a');
-                    setTimeout(() => { location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1'; }, autoNextDelayMs);
-                } else {
-                    setBadge('✅ КУРС ЗАВЕРШЕН', '#16a34a');
-                    pauseAudio();
-                }
-            }
-            function toggle() { isRunning ? pause() : startOrResume(); }
-
-            window.addEventListener('keydown', (e) => {
-                if (e.repeat) return;
-                const t = e.target; const tag = t && t.tagName;
-                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-                if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggle(); }
-            }, true);
-
-            if (badge) badge.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
-            [studentBlock, speakerBlock].forEach(el => {
-                el.addEventListener('click', (e) => {
-                    if (e.target.closest('a,button,iframe,input,textarea,select,video,audio')) return;
-                    if (window.getSelection().toString().length > 0) return;
-                    toggle();
-                });
-            });
-
-            const params = new URLSearchParams(location.search);
-            if (params.get(AUTOSTART_PARAM) === '1') {
-                params.delete(AUTOSTART_PARAM);
-                const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
-                history.replaceState(null, '', clean);
-                setTimeout(startOrResume, 500);
-            } else { setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568'); }
         }
+        function toggle() { isRunning ? pause() : startOrResume(); }
 
-        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initScroll, { once: true }); }
-        else { initScroll(); }
-    })();
-    </script>
+        // Пробел — старт/пауза
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const t = e.target; const tag = t && t.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+            }
+        }, true);
+
+        if (badge) badge.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        [studentBlock, speakerBlock].forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (e.target.closest('a,button,iframe,input,textarea,select,video,audio')) return;
+                if (window.getSelection().toString().length > 0) return;
+                toggle();
+            });
+        });
+
+        // Автостарт при переходе с предыдущей лекции
+        const params = new URLSearchParams(location.search);
+        if (params.get(AUTOSTART_PARAM) === '1') {
+            params.delete(AUTOSTART_PARAM);
+            const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+            history.replaceState(null, '', clean);
+            setTimeout(startOrResume, 500);
+        } else {
+            setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568');
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScroll, { once: true });
+    } else {
+        initScroll();
+    }
+})();
+</script>
 
 </body>
 </html>

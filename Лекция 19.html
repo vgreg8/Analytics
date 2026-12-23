@@ -3,61 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 19. Оценка качества моделей и выбор алгоритма</title>
+    <title>Лекция 19. Ансамбли: случайный лес и градиентный бустинг</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
+
         .student-view { width: 66.66%; height: 100vh; background: #ffffff; padding: 35px 40px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px solid #e2e8f0; overflow-y: auto; scroll-behavior: smooth; }
         .speaker-notes { width: 33.34%; height: 100%; background: #1a202c; color: #edf2f7; padding: 30px; overflow-y: auto; }
+
         .slide-header { font-size: 26px; color: #0f172a; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #2563eb; padding-bottom: 12px; }
         .slide-body { flex-grow: 1; display: flex; flex-direction: column; gap: 18px; padding: 5px 0; }
         .slide-footer { font-size: 13px; color: #64748b; text-align: right; margin-top: 12px; }
+
         .chart-box { background: #f8fafc; border: 2.5px dashed #94a3b8; padding: 20px; border-radius: 12px; }
         .chart-box strong { font-size: 17px; display: block; margin-bottom: 8px; color: #0f172a; }
         .chart-box p { font-size: 14px; color: #1e293b; line-height: 1.5; }
+
         .viz-card { background: #ffffff; border: 2px solid #cbd5e0; border-radius: 12px; padding: 18px; box-shadow: 0 4px 10px rgba(15,23,42,0.06); }
         .viz-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
         .viz-caption { font-size: 13px; color: #1e293b; margin-top: 10px; line-height: 1.6; }
         .viz-caption strong { color: #0f172a; font-weight: 700; }
+
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
         .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .stat-box { border-radius: 10px; padding: 14px; text-align: center; border: 2px solid; }
         .stat-box .stat-icon { font-size: 26px; }
         .stat-box .stat-number { font-size: 15px; font-weight: 900; margin-top: 4px; }
         .stat-box .stat-label { font-size: 11.5px; color: #334155; margin-top: 4px; line-height: 1.35; font-weight: 600; }
-        .stat-box.cv { background: #eff6ff; border-color: #93c5fd; }
-        .stat-box.cv .stat-number { color: #1e40af; }
-        .stat-box.strat { background: #f0fdf4; border-color: #86efac; }
-        .stat-box.strat .stat-number { color: #166534; }
-        .stat-box.ts { background: #fffbeb; border-color: #fcd34d; }
-        .stat-box.ts .stat-number { color: #92400e; }
+        .stat-box.bag { background: #eff6ff; border-color: #93c5fd; }
+        .stat-box.bag .stat-number { color: #1e40af; }
+        .stat-box.boost { background: #fffbeb; border-color: #fcd34d; }
+        .stat-box.boost .stat-number { color: #92400e; }
+        .stat-box.combo { background: #f0fdf4; border-color: #86efac; }
+        .stat-box.combo .stat-number { color: #166534; }
+
         .formula-box { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f1f5f9; padding: 18px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 14px rgba(15,23,42,0.3); }
         .formula-main { font-family: 'Courier New', monospace; font-size: 16px; letter-spacing: 0.5px; color: #93c5fd; font-weight: 700; }
         .formula-example { font-size: 13px; color: #e2e8f0; margin-top: 8px; line-height: 1.5; }
+
         .tag { display: inline-block; background: #eff6ff; color: #1e40af; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin: 2px 2px 2px 0; font-weight: 600; }
         .tag.green { background: #f0fdf4; color: #166534; }
         .tag.red { background: #fef2f2; color: #991b1b; }
         .tag.orange { background: #fffbeb; color: #92400e; }
         .tag.purple { background: #faf5ff; color: #6b21a8; }
+
         .callout { background: #fffbeb; border-left: 5px solid #d97706; padding: 14px 18px; border-radius: 6px; }
         .callout strong { color: #78350f; font-size: 14px; }
         .callout p { font-size: 13px; color: #451a03; margin-top: 4px; line-height: 1.5; }
-        .callout.warn { background: #fef2f2; border-left-color: #dc2626; }
-        .callout.warn strong { color: #991b1b; }
-        .callout.warn p { color: #7f1d1d; }
         .callout.ok { background: #f0fdf4; border-left-color: #16a34a; }
         .callout.ok strong { color: #166534; }
         .callout.ok p { color: #14532d; }
+
         .role-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         .role-table th { background: #0f172a; color: white; padding: 10px 12px; text-align: left; font-weight: 700; }
         .role-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; line-height: 1.45; }
         .role-table tr:nth-child(even) td { background: #f8fafc; }
         .role-table .role-emoji { font-size: 16px; }
+
         .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .compare-table th { background: #0f172a; color: white; padding: 10px 12px; text-align: left; font-weight: 700; }
         .compare-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; line-height: 1.45; }
         .compare-table tr:nth-child(even) td { background: #f8fafc; }
+        .compare-table .winner td { background: #f0fdf4 !important; font-weight: 700; }
+        .compare-table .winner td:first-child { color: #166534; }
+
+        /* SVG styles — контрастные и крупные */
         .axis { stroke: #334155; stroke-width: 2; }
         .grid-line { stroke: #cbd5e0; stroke-width: 1; }
         .label { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #1e293b; font-weight: 600; }
@@ -65,6 +77,7 @@
         .label-small { font-family: 'Segoe UI', sans-serif; font-size: 12px; fill: #475569; font-weight: 600; }
         .label-white { font-family: 'Segoe UI', sans-serif; font-size: 13px; fill: #ffffff; font-weight: 700; }
         .label-white-sm { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #ffffff; opacity: 0.95; font-weight: 600; }
+
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
         .links-hub { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -74,6 +87,7 @@
         .rt-btn:hover { background: #008f65; }
         .stop-btn { background: #dc2626; }
         .stop-btn:hover { background: #b91c1c; }
+
         .notes-header { font-size: 17px; color: #63b3ed; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4a5568; padding-bottom: 10px; }
         .lecture-text { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; text-align: justify; }
         .lecture-text p { margin-bottom: 14px; }
@@ -81,6 +95,7 @@
         .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
+
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
         .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
         .dark-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
@@ -88,6 +103,7 @@
         .dark-table td { padding: 6px 9px; border-bottom: 1px solid #2d3748; color: #cbd5e0; vertical-align: top; line-height: 1.4; }
         .dark-table tr:nth-child(even) td { background: #2a3242; }
         .dark-table .term { font-weight: bold; color: #90cdf4; white-space: nowrap; }
+
         .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); }
         .lecture-nav .nav-progress { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); border-radius: 0 3px 3px 0; }
         .lecture-nav .nav-btn-arrow { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
@@ -109,495 +125,523 @@
             .lecture-nav .nav-btn-arrow .arrow-label .arrow-title { max-width: 90px; font-size: 11px; }
             .grid-2, .grid-3, .stat-grid { grid-template-columns: 1fr; }
         }
+
+        @keyframes pulseBag {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .pulse-bag { animation: pulseBag 2s ease-in-out infinite; }
+
+        @keyframes flowBoost {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+        .flow-boost { animation: flowBoost 1.5s ease-in-out infinite alternate; }
     </style>
 </head>
 <body>
 
     <div class="student-view">
         <div class="slide-header">
-            Лекция 19. Оценка качества моделей и выбор алгоритма
+            Лекция 19. Ансамбли: случайный лес и градиентный бустинг
         </div>
 
         <div class="slide-body">
 
             <!-- HERO -->
             <div class="chart-box" style="background: #faf5ff; border-color: #d8b4fe;">
-                <strong style="color: #6b21a8;">🎯 Главная идея</strong>
-                <p>Построить модель — это только <strong>половина задачи</strong>. Вторая половина — понять, насколько она хороша и как обобщает на новые данные. Оценка качества — это <strong>защита от самообмана</strong>: красивые цифры на обучении не значат ничего, если модель плохо работает в реальности. Главный инструмент — <strong>перекрёстная проверка</strong>.</p>
+                <strong style="color: #6b21a8;">🌲 Главная идея ансамблей</strong>
+                <p>Ансамбль — это <strong>комбинация нескольких моделей</strong>. Несколько моделей вместе работают лучше, чем каждая по отдельности. Это как <strong>мудрость толпы</strong>: один ошибается, но если опросить многих и усреднить — ошибка снижается. Главное условие: модели должны быть <strong>разными</strong>, и их ошибки не должны коррелировать.</p>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 1 -->
+            <!-- ВИЗУАЛИЗАЦИЯ 1: БЭГГИНГ vs БУСТИНГ -->
+                       <!-- ВИЗУАЛИЗАЦИЯ 1: БЭГГИНГ vs БУСТИНГ -->
             <div class="viz-card">
-                <div class="viz-title">⚠️ Почему одной метрики недостаточно</div>
-                <svg viewBox="0 0 540 240" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="240" fill="#ffffff"/>
-                    <text x="90"  y="30" text-anchor="middle" class="label-strong">Модель A</text>
-                    <text x="270" y="30" text-anchor="middle" class="label-strong">Модель B</text>
-                    <text x="450" y="30" text-anchor="middle" class="label-strong">Модель C</text>
+                <div class="viz-title">⚖️ Два подхода: бэггинг (параллельно) vs бустинг (последовательно)</div>
+                <div class="grid-2">
+                    <!-- Bagging -->
+                    <div>
+                        <div style="font-size: 14px; font-weight: 700; color: #1e40af; margin-bottom: 8px; text-align: center;">Бэггинг: параллельно и независимо</div>
+                        <svg viewBox="0 0 260 300" width="100%">
+                            <rect x="0" y="0" width="260" height="300" fill="#ffffff"/>
+                            
+                            <!-- Data source -->
+                            <rect x="80" y="10" width="100" height="34" rx="6" fill="#1e40af"/>
+                            <text x="130" y="32" text-anchor="middle" class="label-white">Все данные</text>
+                            
+                            <!-- Lines to 3 samples (Fixed) -->
+                            <line x1="130" y1="44" x2="50" y2="74" stroke="#3b82f6" stroke-width="2"/>
+                            <line x1="130" y1="44" x2="115" y2="74" stroke="#3b82f6" stroke-width="2"/>
+                            <line x1="130" y1="44" x2="180" y2="74" stroke="#3b82f6" stroke-width="2"/>
 
-                    <!-- Model A -->
-                    <rect x="20" y="45" width="140" height="170" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
-                    <text x="35" y="75" class="label-small">Точность:</text>
-                    <rect x="120" y="63" width="30" height="14" fill="#16a34a" rx="2"/>
-                    <text x="155" y="75" class="label-small" fill="#166534">95%</text>
-                    <text x="35" y="110" class="label-small">Полнота:</text>
-                    <rect x="120" y="98" width="5" height="14" fill="#dc2626" rx="2"/>
-                    <text x="130" y="110" class="label-small" fill="#991b1b">12%</text>
-                    <text x="35" y="145" class="label-small">F-мера:</text>
-                    <rect x="120" y="133" width="10" height="14" fill="#dc2626" rx="2"/>
-                    <text x="135" y="145" class="label-small" fill="#991b1b">21%</text>
-                    <text x="90" y="200" text-anchor="middle" class="label-small" fill="#991b1b">«Всегда большинство»</text>
+                            <!-- 3 random samples -->
+                            <rect x="20" y="74" width="60" height="30" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="50" y="93" text-anchor="middle" class="label-small">выборка 1</text>
+                            
+                            <rect x="85" y="74" width="60" height="30" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="115" y="93" text-anchor="middle" class="label-small">выборка 2</text>
+                            
+                            <rect x="150" y="74" width="60" height="30" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+                            <text x="180" y="93" text-anchor="middle" class="label-small">выборка 3</text>
 
-                    <!-- Model B -->
-                    <rect x="200" y="45" width="140" height="170" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
-                    <text x="215" y="75" class="label-small">Точность:</text>
-                    <rect x="300" y="63" width="20" height="14" fill="#16a34a" rx="2"/>
-                    <text x="325" y="75" class="label-small" fill="#166534">78%</text>
-                    <text x="215" y="110" class="label-small">Полнота:</text>
-                    <rect x="300" y="98" width="5" height="14" fill="#dc2626" rx="2"/>
-                    <text x="310" y="110" class="label-small" fill="#991b1b">15%</text>
-                    <text x="215" y="145" class="label-small">F-мера:</text>
-                    <rect x="300" y="133" width="12" height="14" fill="#dc2626" rx="2"/>
-                    <text x="317" y="145" class="label-small" fill="#991b1b">25%</text>
-                    <text x="270" y="200" text-anchor="middle" class="label-small" fill="#991b1b">Осторожная</text>
+                            <!-- Lines to Trees -->
+                            <line x1="50"  y1="104" x2="50"  y2="130" stroke="#3b82f6" stroke-width="2"/>
+                            <line x1="115" y1="104" x2="115" y2="130" stroke="#3b82f6" stroke-width="2"/>
+                            <line x1="180" y1="104" x2="180" y2="130" stroke="#3b82f6" stroke-width="2"/>
 
-                    <!-- Model C -->
-                    <rect x="380" y="45" width="140" height="170" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-                    <text x="395" y="75" class="label-small">Точность:</text>
-                    <rect x="480" y="63" width="25" height="14" fill="#16a34a" rx="2"/>
-                    <text x="510" y="75" class="label-small" fill="#166534">82%</text>
-                    <text x="395" y="110" class="label-small">Полнота:</text>
-                    <rect x="480" y="98" width="26" height="14" fill="#16a34a" rx="2"/>
-                    <text x="510" y="110" class="label-small" fill="#166534">84%</text>
-                    <text x="395" y="145" class="label-small">F-мера:</text>
-                    <rect x="480" y="133" width="26" height="14" fill="#16a34a" rx="2"/>
-                    <text x="510" y="145" class="label-small" fill="#166534">83%</text>
-                    <text x="450" y="200" text-anchor="middle" class="label-small" fill="#166534">✓ Лучшая</text>
+                            <!-- Trees -->
+                            <rect x="15" y="130" width="70" height="60" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="2.5" class="pulse-bag"/>
+                            <text x="50" y="155" text-anchor="middle" class="label-small" fill="#166534">дерево 1</text>
+                            <text x="50" y="172" text-anchor="middle" class="label-small" fill="#166534">(своя выборка)</text>
+                            
+                            <rect x="80" y="130" width="70" height="60" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="2.5" class="pulse-bag" style="animation-delay: 0.5s;"/>
+                            <text x="115" y="155" text-anchor="middle" class="label-small" fill="#166534">дерево 2</text>
+                            <text x="115" y="172" text-anchor="middle" class="label-small" fill="#166534">(своя выборка)</text>
+                            
+                            <rect x="145" y="130" width="70" height="60" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="2.5" class="pulse-bag" style="animation-delay: 1s;"/>
+                            <text x="180" y="155" text-anchor="middle" class="label-small" fill="#166534">дерево 3</text>
+                            <text x="180" y="172" text-anchor="middle" class="label-small" fill="#166534">(своя выборка)</text>
+
+                            <!-- Aggregation -->
+                            <line x1="50"  y1="190" x2="130" y2="215" stroke="#1e40af" stroke-width="2"/>
+                            <line x1="115" y1="190" x2="130" y2="215" stroke="#1e40af" stroke-width="2"/>
+                            <line x1="180" y1="190" x2="130" y2="215" stroke="#1e40af" stroke-width="2"/>
+
+                            <rect x="50" y="215" width="160" height="38" rx="8" fill="#2563eb"/>
+                            <text x="130" y="234" text-anchor="middle" class="label-white">Голосование / усреднение</text>
+                            <text x="130" y="248" text-anchor="middle" class="label-white-sm">агрегирование</text>
+
+                            <text x="130" y="274" text-anchor="middle" class="label-small" fill="#166534">Ошибки случайны → ↓ разброс</text>
+                            <text x="130" y="290" text-anchor="middle" class="label-small" fill="#166534">(уменьшает variance)</text>
+                        </svg>
+                    </div>
+
+                    <!-- Boosting -->
+                    <div>
+                        <div style="font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 8px; text-align: center;">Бустинг: последовательно, на ошибках</div>
+                        <svg viewBox="0 0 260 300" width="100%">
+                            <rect x="0" y="0" width="260" height="300" fill="#ffffff"/>
+
+                            <!-- Data source -->
+                            <rect x="80" y="10" width="100" height="34" rx="6" fill="#92400e"/>
+                            <text x="130" y="32" text-anchor="middle" class="label-white">Все данные</text>
+
+                            <!-- Tree 1 -->
+                            <line x1="130" y1="44" x2="130" y2="64" stroke="#d97706" stroke-width="2"/>
+                            <rect x="80" y="64" width="100" height="44" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2.5" class="flow-boost"/>
+                            <text x="130" y="82" text-anchor="middle" class="label-small" fill="#92400e">Дерево 1</text>
+                            <text x="130" y="98" text-anchor="middle" class="label-small" fill="#92400e">базовое</text>
+
+                            <!-- Residual -->
+                            <text x="195" y="86" class="label-small" fill="#991b1b">остатки</text>
+                            <line x1="180" y1="84" x2="195" y2="84" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="130" y1="108" x2="130" y2="124" stroke="#d97706" stroke-width="2"/>
+
+                            <!-- Tree 2 -->
+                            <rect x="80" y="124" width="100" height="44" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2.5" class="flow-boost" style="animation-delay: 0.3s;"/>
+                            <text x="130" y="142" text-anchor="middle" class="label-small" fill="#92400e">Дерево 2</text>
+                            <text x="130" y="158" text-anchor="middle" class="label-small" fill="#92400e">исправляет остатки</text>
+
+                            <text x="195" y="146" class="label-small" fill="#991b1b">остатки</text>
+                            <line x1="180" y1="144" x2="195" y2="144" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="130" y1="168" x2="130" y2="184" stroke="#d97706" stroke-width="2"/>
+
+                            <!-- Tree 3 -->
+                            <rect x="80" y="184" width="100" height="44" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2.5" class="flow-boost" style="animation-delay: 0.6s;"/>
+                            <text x="130" y="202" text-anchor="middle" class="label-small" fill="#92400e">Дерево 3</text>
+                            <text x="130" y="218" text-anchor="middle" class="label-small" fill="#92400e">исправляет остатки</text>
+
+                            <!-- Sum -->
+                            <line x1="130" y1="228" x2="130" y2="244" stroke="#92400e" stroke-width="2"/>
+                            <rect x="50" y="244" width="160" height="38" rx="8" fill="#d97706"/>
+                            <text x="130" y="263" text-anchor="middle" class="label-white">Взвешенная сумма</text>
+                            <text x="130" y="277" text-anchor="middle" class="label-white-sm">итоговое предсказание</text>
+
+                            <text x="130" y="295" text-anchor="middle" class="label-small" fill="#991b1b">Ошибки исправляются → ↓ смещение</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="viz-caption">
+                    <strong>Бэггинг</strong> — параллельное обучение на случайных подвыборках. Уменьшает <strong>разброс</strong> (variance). <strong>Бустинг</strong> — последовательное обучение, каждое дерево исправляет остатки предыдущего. Уменьшает <strong>смещение</strong> (bias). Это два разных способа улучшить модель.
+                </div>
+            
+            </div>
+
+            <!-- ВИЗУАЛИЗАЦИЯ 2: RANDOM FOREST -->
+            <div class="viz-card">
+                <div class="viz-title">🌲 Случайный лес: много деревьев голосуют</div>
+                <svg viewBox="0 0 540 310" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="540" height="310" fill="#ffffff"/>
+
+                    <!-- 5 trees in a row -->
+                    <g>
+                        <!-- Tree 1 -->
+                        <rect x="20" y="30" width="80" height="110" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="60" cy="55" r="8" fill="#2563eb"/>
+                        <line x1="60" y1="55" x2="40" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="60" y1="55" x2="80" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="40" cy="80" r="6" fill="#3b82f6"/>
+                        <circle cx="80" cy="80" r="6" fill="#3b82f6"/>
+                        <line x1="40" y1="80" x2="30" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="40" y1="80" x2="50" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="80" y1="80" x2="70" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="80" y1="80" x2="90" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="30" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="50" cy="110" r="5" fill="#dc2626"/>
+                        <circle cx="70" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="90" cy="110" r="5" fill="#dc2626"/>
+                        <text x="60" y="158" text-anchor="middle" class="label-strong" fill="#0f172a">Дерево 1</text>
+
+                        <!-- Tree 2 -->
+                        <rect x="120" y="30" width="80" height="110" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="160" cy="55" r="8" fill="#2563eb"/>
+                        <line x1="160" y1="55" x2="140" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="160" y1="55" x2="180" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="140" cy="80" r="6" fill="#3b82f6"/>
+                        <circle cx="180" cy="80" r="6" fill="#3b82f6"/>
+                        <line x1="140" y1="80" x2="130" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="140" y1="80" x2="150" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="180" y1="80" x2="170" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="180" y1="80" x2="190" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="130" cy="110" r="5" fill="#dc2626"/>
+                        <circle cx="150" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="170" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="190" cy="110" r="5" fill="#16a34a"/>
+                        <text x="160" y="158" text-anchor="middle" class="label-strong" fill="#0f172a">Дерево 2</text>
+
+                        <!-- Tree 3 -->
+                        <rect x="220" y="30" width="80" height="110" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="260" cy="55" r="8" fill="#2563eb"/>
+                        <line x1="260" y1="55" x2="240" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="260" y1="55" x2="280" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="240" cy="80" r="6" fill="#3b82f6"/>
+                        <circle cx="280" cy="80" r="6" fill="#3b82f6"/>
+                        <line x1="240" y1="80" x2="230" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="240" y1="80" x2="250" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="280" y1="80" x2="270" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="280" y1="80" x2="290" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="230" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="250" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="270" cy="110" r="5" fill="#dc2626"/>
+                        <circle cx="290" cy="110" r="5" fill="#16a34a"/>
+                        <text x="260" y="158" text-anchor="middle" class="label-strong" fill="#0f172a">Дерево 3</text>
+
+                        <!-- Tree 4 -->
+                        <rect x="320" y="30" width="80" height="110" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="360" cy="55" r="8" fill="#2563eb"/>
+                        <line x1="360" y1="55" x2="340" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="360" y1="55" x2="380" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="340" cy="80" r="6" fill="#3b82f6"/>
+                        <circle cx="380" cy="80" r="6" fill="#3b82f6"/>
+                        <line x1="340" y1="80" x2="330" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="340" y1="80" x2="350" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="380" y1="80" x2="370" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="380" y1="80" x2="390" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="330" cy="110" r="5" fill="#dc2626"/>
+                        <circle cx="350" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="370" cy="110" r="5" fill="#dc2626"/>
+                        <circle cx="390" cy="110" r="5" fill="#16a34a"/>
+                        <text x="360" y="158" text-anchor="middle" class="label-strong" fill="#0f172a">Дерево 4</text>
+
+                        <!-- Tree 5 -->
+                        <rect x="420" y="30" width="80" height="110" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="460" cy="55" r="8" fill="#2563eb"/>
+                        <line x1="460" y1="55" x2="440" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="460" y1="55" x2="480" y2="80" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="440" cy="80" r="6" fill="#3b82f6"/>
+                        <circle cx="480" cy="80" r="6" fill="#3b82f6"/>
+                        <line x1="440" y1="80" x2="430" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="440" y1="80" x2="450" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="480" y1="80" x2="470" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <line x1="480" y1="80" x2="490" y2="110" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="430" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="450" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="470" cy="110" r="5" fill="#16a34a"/>
+                        <circle cx="490" cy="110" r="5" fill="#16a34a"/>
+                        <text x="460" y="158" text-anchor="middle" class="label-strong" fill="#0f172a">Дерево 5</text>
+                    </g>
+
+                    <!-- Arrows to voting -->
+                    <line x1="60"  y1="170" x2="270" y2="230" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="160" y1="170" x2="270" y2="230" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="260" y1="170" x2="270" y2="230" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="360" y1="170" x2="270" y2="230" stroke="#2563eb" stroke-width="2"/>
+                    <line x1="460" y1="170" x2="270" y2="230" stroke="#2563eb" stroke-width="2"/>
+
+                    <!-- Voting box -->
+                    <rect x="130" y="230" width="280" height="55" rx="10" fill="#2563eb"/>
+                    <text x="270" y="254" text-anchor="middle" class="label-white" style="font-size: 16px;">Голосование деревьев</text>
+                    <text x="270" y="272" text-anchor="middle" class="label-white-sm">4 голоса «да» vs 1 голос «нет» → предсказание «да»</text>
+
+                    <!-- Result -->
+                    <text x="270" y="302" text-anchor="middle" class="label-strong" fill="#166534" style="font-size: 15px;">Итог: класс «да»</text>
                 </svg>
                 <div class="viz-caption">
-                    Модель A — «всегда большинство»: <strong>высокая точность, но почти нулевая полнота</strong>. Она угадывает частый класс, но не находит редкий. Модель B — осторожная: тоже плохо находит «да». Модель C — <strong>сбалансированная</strong> по всем метрикам. Если смотреть только на точность — A победит. Но это иллюзия. Нужны <strong>несколько метрик</strong> одновременно.
+                    Случайный лес строит <strong>много деревьев</strong>. Каждое дерево обучено на своей случайной подвыборке данных и на случайном подмножестве признаков. Итоговое предсказание — это <strong>голосование</strong> (для классификации) или <strong>усреднение</strong> (для регрессии). Здесь 4 дерева из 5 проголосовали за «да» — это и есть ответ.
                 </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 2: CV -->
+            <!-- ВИЗУАЛИЗАЦИЯ 3: GRADIENT BOOSTING -->
             <div class="viz-card">
-                <div class="viz-title">🔄 Как работает перекрёстная проверка (5 блоков)</div>
-                <svg viewBox="0 0 540 340" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="340" fill="#ffffff"/>
-                    <text x="20" y="25" class="label-strong">Итерация</text>
-                    <text x="120" y="25" class="label-strong">Блок 1</text>
-                    <text x="200" y="25" class="label-strong">Блок 2</text>
-                    <text x="280" y="25" class="label-strong">Блок 3</text>
-                    <text x="360" y="25" class="label-strong">Блок 4</text>
-                    <text x="440" y="25" class="label-strong">Блок 5</text>
-                    <text x="510" y="25" text-anchor="middle" class="label-strong">Качество</text>
+                <div class="viz-title">📈 Градиентный бустинг: каждое дерево исправляет остатки</div>
+                <svg viewBox="0 0 540 310" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="540" height="310" fill="#ffffff"/>
 
-                    <!-- Row 1 -->
-                    <text x="50" y="60" class="label-small">1-я</text>
-                    <rect x="110" y="42" width="70" height="30" fill="#2563eb" rx="3"/><text x="145" y="61" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="190" y="42" width="70" height="30" fill="#2563eb" rx="3"/><text x="225" y="61" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="270" y="42" width="70" height="30" fill="#2563eb" rx="3"/><text x="305" y="61" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="350" y="42" width="70" height="30" fill="#2563eb" rx="3"/><text x="385" y="61" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="430" y="42" width="70" height="30" fill="#dc2626" rx="3"/><text x="465" y="61" text-anchor="middle" class="label-white">тест</text>
-                    <text x="510" y="61" text-anchor="middle" class="label-small">0.85</text>
+                    <!-- Data (target values) -->
+                    <text x="270" y="20" text-anchor="middle" class="label-strong">Исходные данные: y_true</text>
+                    <circle cx="80"  cy="60" r="5" fill="#334155"/>
+                    <circle cx="160" cy="45" r="5" fill="#334155"/>
+                    <circle cx="240" cy="55" r="5" fill="#334155"/>
+                    <circle cx="320" cy="40" r="5" fill="#334155"/>
+                    <circle cx="400" cy="65" r="5" fill="#334155"/>
+                    <circle cx="480" cy="50" r="5" fill="#334155"/>
 
-                    <!-- Row 2 -->
-                    <text x="50" y="105" class="label-small">2-я</text>
-                    <rect x="110" y="87" width="70" height="30" fill="#2563eb" rx="3"/><text x="145" y="106" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="190" y="87" width="70" height="30" fill="#2563eb" rx="3"/><text x="225" y="106" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="270" y="87" width="70" height="30" fill="#2563eb" rx="3"/><text x="305" y="106" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="350" y="87" width="70" height="30" fill="#dc2626" rx="3"/><text x="385" y="106" text-anchor="middle" class="label-white">тест</text>
-                    <rect x="430" y="87" width="70" height="30" fill="#2563eb" rx="3"/><text x="465" y="106" text-anchor="middle" class="label-white">обучение</text>
-                    <text x="510" y="106" text-anchor="middle" class="label-small">0.82</text>
+                    <!-- Baseline -->
+                    <line x1="60" y1="75" x2="500" y2="75" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+                    <text x="505" y="80" class="label-small">базовое</text>
 
-                    <!-- Row 3 -->
-                    <text x="50" y="150" class="label-small">3-я</text>
-                    <rect x="110" y="132" width="70" height="30" fill="#2563eb" rx="3"/><text x="145" y="151" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="190" y="132" width="70" height="30" fill="#2563eb" rx="3"/><text x="225" y="151" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="270" y="132" width="70" height="30" fill="#dc2626" rx="3"/><text x="305" y="151" text-anchor="middle" class="label-white">тест</text>
-                    <rect x="350" y="132" width="70" height="30" fill="#2563eb" rx="3"/><text x="385" y="151" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="430" y="132" width="70" height="30" fill="#2563eb" rx="3"/><text x="465" y="151" text-anchor="middle" class="label-white">обучение</text>
-                    <text x="510" y="151" text-anchor="middle" class="label-small">0.88</text>
+                    <!-- Tree 1 prediction line -->
+                    <line x1="60" y1="85" x2="500" y2="95" stroke="#2563eb" stroke-width="3.5"/>
+                    <text x="505" y="102" class="label-strong" fill="#1e40af">T₁</text>
 
-                    <!-- Row 4 -->
-                    <text x="50" y="195" class="label-small">4-я</text>
-                    <rect x="110" y="177" width="70" height="30" fill="#2563eb" rx="3"/><text x="145" y="196" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="190" y="177" width="70" height="30" fill="#dc2626" rx="3"/><text x="225" y="196" text-anchor="middle" class="label-white">тест</text>
-                    <rect x="270" y="177" width="70" height="30" fill="#2563eb" rx="3"/><text x="305" y="196" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="350" y="177" width="70" height="30" fill="#2563eb" rx="3"/><text x="385" y="196" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="430" y="177" width="70" height="30" fill="#2563eb" rx="3"/><text x="465" y="196" text-anchor="middle" class="label-white">обучение</text>
-                    <text x="510" y="196" text-anchor="middle" class="label-small">0.84</text>
+                    <!-- Residual 1 (vertical lines) -->
+                    <line x1="80"  y1="60" x2="80"  y2="86" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
+                    <line x1="160" y1="45" x2="160" y2="88" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
+                    <line x1="240" y1="55" x2="240" y2="90" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
+                    <line x1="320" y1="40" x2="320" y2="92" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
+                    <line x1="400" y1="65" x2="400" y2="94" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
+                    <line x1="480" y1="50" x2="480" y2="94" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>
 
-                    <!-- Row 5 -->
-                    <text x="50" y="240" class="label-small">5-я</text>
-                    <rect x="110" y="222" width="70" height="30" fill="#dc2626" rx="3"/><text x="145" y="241" text-anchor="middle" class="label-white">тест</text>
-                    <rect x="190" y="222" width="70" height="30" fill="#2563eb" rx="3"/><text x="225" y="241" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="270" y="222" width="70" height="30" fill="#2563eb" rx="3"/><text x="305" y="241" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="350" y="222" width="70" height="30" fill="#2563eb" rx="3"/><text x="385" y="241" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="430" y="222" width="70" height="30" fill="#2563eb" rx="3"/><text x="465" y="241" text-anchor="middle" class="label-white">обучение</text>
-                    <text x="510" y="241" text-anchor="middle" class="label-small">0.86</text>
+                    <!-- Annotation -->
+                    <text x="270" y="115" text-anchor="middle" class="label-small" fill="#991b1b">остатки = y_true − T₁</text>
 
-                    <rect x="20" y="270" width="480" height="40" rx="8" fill="#16a34a"/>
-                    <text x="260" y="290" text-anchor="middle" class="label-white" style="font-size: 13px;">Среднее = (0.85 + 0.82 + 0.88 + 0.84 + 0.86) / 5 = 0.85</text>
-                    <text x="260" y="304" text-anchor="middle" class="label-white-sm">стабильная и честная оценка</text>
+                    <!-- Tree 2 line -->
+                    <line x1="60" y1="130" x2="500" y2="135" stroke="#d97706" stroke-width="3.5"/>
+                    <text x="505" y="140" class="label-strong" fill="#92400e">T₂</text>
+                    <text x="270" y="155" text-anchor="middle" class="label-small" fill="#92400e">T₂ учится предсказывать остатки T₁</text>
 
-                    <rect x="30"  y="322" width="14" height="10" fill="#2563eb" rx="2"/><text x="50"  y="330" class="label-small">обучение</text>
-                    <rect x="130" y="322" width="14" height="10" fill="#dc2626" rx="2"/><text x="150" y="330" class="label-small">тест</text>
+                    <!-- Tree 3 line -->
+                    <line x1="60" y1="175" x2="500" y2="172" stroke="#16a34a" stroke-width="3.5"/>
+                    <text x="505" y="177" class="label-strong" fill="#166534">T₃</text>
+
+                    <!-- Final prediction line -->
+                    <line x1="60" y1="210" x2="500" y2="200" stroke="#6b21a8" stroke-width="4"/>
+                    <text x="505" y="205" class="label-strong" fill="#6b21a8">∑</text>
+                    <text x="270" y="230" text-anchor="middle" class="label-small" fill="#6b21a8">Итог = T₁ + T₂ + T₃ (взвешенная сумма)</text>
+
+                    <!-- Comparison -->
+                    <rect x="60" y="245" width="480" height="55" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+                    <text x="270" y="265" text-anchor="middle" class="label-strong" fill="#166534">Результат: линия всё ближе к точкам</text>
+                    <text x="270" y="285" text-anchor="middle" class="label-small" fill="#166534">Каждое дерево уменьшает ошибку → ошибка → 0</text>
                 </svg>
                 <div class="viz-caption">
-                    Данные делятся на <strong>5 блоков</strong>. На каждой итерации один блок становится <strong>тестовым</strong> (красный), остальные — <strong>обучающими</strong> (синие). Модель обучается 5 раз, каждый раз на новой комбинации. Итоговая оценка — <strong>среднее по 5 итерациям</strong>. Это даёт стабильную и честную оценку качества.
+                    Сначала обучается <strong>базовая модель</strong> (T₁) — обычно простое дерево. Затем вычисляются <strong>остатки</strong> — разница между истиной и предсказанием. Следующее дерево (T₂) учится <strong>предсказывать остатки</strong>, а не исходную цель. Затем T₃ исправляет остатки T₁ и T₂. Итоговое предсказание — это <strong>взвешенная сумма</strong> всех деревьев.
                 </div>
             </div>
 
-            <!-- ТРИ ВИДА ПРОВЕРОК -->
+            <!-- ВИЗУАЛИЗАЦИЯ 4: ПОЧЕМУ ЭТО РАБОТАЕТ -->
+            <div class="viz-card">
+                <div class="viz-title">🎯 Почему ансамбль лучше одного дерева</div>
+                <div class="grid-2">
+                    <div>
+                        <div style="font-size: 14px; font-weight: 700; color: #991b1b; margin-bottom: 8px; text-align: center;">❌ Одно дерево</div>
+                        <svg viewBox="0 0 260 230" width="100%">
+                            <rect x="0" y="0" width="260" height="230" fill="#ffffff"/>
+                            <line x1="20" y1="200" x2="240" y2="200" class="axis"/>
+                            <line x1="20" y1="20" x2="20" y2="200" class="axis"/>
+                            <circle cx="60" cy="170" r="5" fill="#3b82f6"/>
+                            <circle cx="90" cy="130" r="5" fill="#3b82f6"/>
+                            <circle cx="120" cy="100" r="5" fill="#3b82f6"/>
+                            <circle cx="150" cy="120" r="5" fill="#3b82f6"/>
+                            <circle cx="180" cy="60" r="5" fill="#3b82f6"/>
+                            <circle cx="210" cy="80" r="5" fill="#3b82f6"/>
+                            <circle cx="70" cy="140" r="5" fill="#3b82f6"/>
+                            <circle cx="130" cy="75" r="5" fill="#3b82f6"/>
+                            <path d="M 20 180 Q 70 175 70 140 Q 90 130 100 120 Q 120 100 130 75 Q 150 120 165 100 Q 180 60 210 80 Q 230 90 240 50"
+                                  fill="none" stroke="#dc2626" stroke-width="3"/>
+                            <text x="130" y="225" text-anchor="middle" class="label-small" fill="#991b1b">Нестабильно: ловит шум, не обобщает</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 14px; font-weight: 700; color: #166534; margin-bottom: 8px; text-align: center;">✅ Ансамбль</div>
+                        <svg viewBox="0 0 260 230" width="100%">
+                            <rect x="0" y="0" width="260" height="230" fill="#ffffff"/>
+                            <line x1="20" y1="200" x2="240" y2="200" class="axis"/>
+                            <line x1="20" y1="20" x2="20" y2="200" class="axis"/>
+                            <circle cx="60" cy="170" r="5" fill="#3b82f6"/>
+                            <circle cx="90" cy="130" r="5" fill="#3b82f6"/>
+                            <circle cx="120" cy="100" r="5" fill="#3b82f6"/>
+                            <circle cx="150" cy="120" r="5" fill="#3b82f6"/>
+                            <circle cx="180" cy="60" r="5" fill="#3b82f6"/>
+                            <circle cx="210" cy="80" r="5" fill="#3b82f6"/>
+                            <circle cx="70" cy="140" r="5" fill="#3b82f6"/>
+                            <circle cx="130" cy="75" r="5" fill="#3b82f6"/>
+                            <path d="M 20 195 Q 100 130 240 35" fill="none" stroke="#16a34a" stroke-width="4"/>
+                            <text x="130" y="225" text-anchor="middle" class="label-small" fill="#166534">Стабильно: гладкая линия, обобщает</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="viz-caption">
+                    Одно дерево <strong>нестабильно</strong>: небольшое изменение данных — и структура меняется. Оно ловит шум. Ансамбль деревьев <strong>усредняет</strong> эти ошибки: разные деревья ошибаются по-разному, а вместе дают гладкую, устойчивую границу. Это и есть «мудрость толпы» в действии.
+                </div>
+            </div>
+
+            <!-- ГИПЕРПАРАМЕТРЫ СЛУЧАЙНОГО ЛЕСА -->
             <div>
-                <div class="viz-title" style="margin-bottom: 10px;">🎯 Три вида перекрёстной проверки</div>
-                <div class="stat-grid">
-                    <div class="stat-box cv"><div class="stat-icon">🔄</div><div class="stat-number">K-Fold</div><div class="stat-label">классическая, 5 или 10 блоков</div></div>
-                    <div class="stat-box strat"><div class="stat-icon">⚖️</div><div class="stat-number">Stratified</div><div class="stat-label">с сохранением пропорции классов</div></div>
-                    <div class="stat-box ts"><div class="stat-icon">📅</div><div class="stat-number">Time Series</div><div class="stat-label">с расширяющимся окном (для временных рядов)</div></div>
-                </div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 3: STRATIFIED CV (исправлено) -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ Стратифицированная проверка: сохраняем пропорцию классов</div>
-                <div class="grid-2">
-                    <!-- Обычная CV -->
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 8px; text-align: center;">❌ Обычная CV — пропорции разные</div>
-                        <svg viewBox="0 0 260 220" width="100%">
-                            <rect x="0" y="0" width="260" height="220" fill="#ffffff"/>
-                            <!-- Block 1: 90/10 -->
-                            <text x="20" y="30" class="label-small">Блок 1</text>
-                            <rect x="80" y="18" width="117" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="197" y="18" width="13" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="32" text-anchor="middle" class="label-white-sm">90% A / 10% B</text>
-
-                            <!-- Block 2: 45/55 -->
-                            <text x="20" y="60" class="label-small">Блок 2</text>
-                            <rect x="80" y="48" width="59" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="139" y="48" width="71" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="62" text-anchor="middle" class="label-white-sm">45% A / 55% B</text>
-
-                            <!-- Block 3: 100/0 -->
-                            <text x="20" y="90" class="label-small">Блок 3</text>
-                            <rect x="80" y="78" width="130" height="20" fill="#2563eb" rx="2"/>
-                            <text x="145" y="92" text-anchor="middle" class="label-white-sm">100% A</text>
-
-                            <!-- Block 4: 10/90 -->
-                            <text x="20" y="120" class="label-small">Блок 4</text>
-                            <rect x="80" y="108" width="13" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="93" y="108" width="117" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="122" text-anchor="middle" class="label-white-sm">10% A / 90% B</text>
-
-                            <!-- Block 5: 75/25 -->
-                            <text x="20" y="150" class="label-small">Блок 5</text>
-                            <rect x="80" y="138" width="98" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="178" y="138" width="32" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="152" text-anchor="middle" class="label-white-sm">75% A / 25% B</text>
-
-                            <text x="130" y="195" text-anchor="middle" class="label-small" fill="#991b1b">Оценки нестабильны</text>
-                        </svg>
+                <div class="viz-title" style="margin-bottom: 10px;">⚙️ Гиперпараметры случайного леса</div>
+                <div class="grid-3">
+                    <div class="viz-card" style="padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 6px;">Число деревьев</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.4;">Чем больше — тем стабильнее. Обычно от 100 до нескольких сотен. Дальше качество не растёт.</div>
+                        <div style="font-size: 11px; color: #1e40af; margin-top: 6px; font-weight: bold;">n_estimators</div>
                     </div>
-                    <!-- Stratified CV -->
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 8px; text-align: center;">✅ Стратифицированная — везде 90/10</div>
-                        <svg viewBox="0 0 260 220" width="100%">
-                            <rect x="0" y="0" width="260" height="220" fill="#ffffff"/>
-
-                            <text x="20" y="30" class="label-small">Блок 1</text>
-                            <rect x="80" y="18" width="117" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="197" y="18" width="13" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="32" text-anchor="middle" class="label-white-sm">90% A / 10% B</text>
-
-                            <text x="20" y="60" class="label-small">Блок 2</text>
-                            <rect x="80" y="48" width="117" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="197" y="48" width="13" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="62" text-anchor="middle" class="label-white-sm">90% A / 10% B</text>
-
-                            <text x="20" y="90" class="label-small">Блок 3</text>
-                            <rect x="80" y="78" width="117" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="197" y="78" width="13" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="92" text-anchor="middle" class="label-white-sm">90% A / 10% B</text>
-
-                            <text x="20" y="120" class="label-small">Блок 4</text>
-                            <rect x="80" y="108" width="117" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="197" y="108" width="13" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="122" text-anchor="middle" class="label-white-sm">90% A / 10% B</text>
-
-                            <text x="20" y="150" class="label-small">Блок 5</text>
-                            <rect x="80" y="138" width="117" height="20" fill="#2563eb" rx="2"/>
-                            <rect x="197" y="138" width="13" height="20" fill="#ea580c" rx="2"/>
-                            <text x="145" y="152" text-anchor="middle" class="label-white-sm">90% A / 10% B</text>
-
-                            <text x="130" y="195" text-anchor="middle" class="label-small" fill="#166534">Стабильная оценка</text>
-                        </svg>
+                    <div class="viz-card" style="padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 6px;">Глубина деревьев</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.4;">Средняя глубина. Слишком глубокие — переобучение, слишком мелкие — недообучение.</div>
+                        <div style="font-size: 11px; color: #92400e; margin-top: 6px; font-weight: bold;">max_depth</div>
+                    </div>
+                    <div class="viz-card" style="padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 6px;">Число признаков</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.4;">Сколько признаков смотреть при каждом разделении. Меньше — больше разнообразия.</div>
+                        <div style="font-size: 11px; color: #166534; margin-top: 6px; font-weight: bold;">max_features</div>
                     </div>
                 </div>
-                <div class="viz-caption">
-                    При <strong>дисбалансе классов</strong> обычная CV может дать блоки с разными пропорциями. В одном блоке может оказаться 100% класса A, в другом — 90% класса B. Оценки будут сильно различаться. <strong>Стратифицированная CV</strong> сохраняет пропорцию классов в каждом блоке. Оценка становится стабильной.
-                </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 4: TIME SERIES CV -->
-            <div class="viz-card">
-                <div class="viz-title">📅 Перекрёстная проверка для временных рядов</div>
-                <svg viewBox="0 0 540 280" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="280" fill="#ffffff"/>
-                    <text x="270" y="20" text-anchor="middle" class="label-strong">Время →</text>
-
-                    <text x="50" y="60" class="label-small">1-я</text>
-                    <rect x="90" y="45" width="150" height="30" fill="#2563eb" rx="3"/><text x="165" y="64" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="240" y="45" width="50" height="30" fill="#dc2626" rx="3"/><text x="265" y="64" text-anchor="middle" class="label-white">тест</text>
-                    <text x="500" y="64" class="label-small">прошлое → будущее</text>
-
-                    <text x="50" y="105" class="label-small">2-я</text>
-                    <rect x="90" y="90" width="200" height="30" fill="#2563eb" rx="3"/><text x="190" y="109" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="290" y="90" width="50" height="30" fill="#dc2626" rx="3"/><text x="315" y="109" text-anchor="middle" class="label-white">тест</text>
-
-                    <text x="50" y="150" class="label-small">3-я</text>
-                    <rect x="90" y="135" width="250" height="30" fill="#2563eb" rx="3"/><text x="215" y="154" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="340" y="135" width="50" height="30" fill="#dc2626" rx="3"/><text x="365" y="154" text-anchor="middle" class="label-white">тест</text>
-
-                    <text x="50" y="195" class="label-small">4-я</text>
-                    <rect x="90" y="180" width="300" height="30" fill="#2563eb" rx="3"/><text x="240" y="199" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="390" y="180" width="50" height="30" fill="#dc2626" rx="3"/><text x="415" y="199" text-anchor="middle" class="label-white">тест</text>
-
-                    <text x="50" y="240" class="label-small">5-я</text>
-                    <rect x="90" y="225" width="350" height="30" fill="#2563eb" rx="3"/><text x="265" y="244" text-anchor="middle" class="label-white">обучение</text>
-                    <rect x="440" y="225" width="50" height="30" fill="#dc2626" rx="3"/><text x="465" y="244" text-anchor="middle" class="label-white">тест</text>
-
-                    <text x="270" y="272" text-anchor="middle" class="label-small" fill="#991b1b">«Расширяющееся окно»: обучение всегда на прошлом, тест — на будущем</text>
-                </svg>
-                <div class="viz-caption">
-                    Для <strong>временных рядов</strong> обычная CV не подходит: она может использовать будущее для предсказания прошлого. Вместо этого применяют <strong>расширяющееся окно</strong>: модель обучается только на прошлом, а проверяется на следующем периоде. Постепенно окно обучения растёт. Это имитирует реальную задачу прогнозирования.
-                </div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 5: КРИВЫЕ ОБУЧЕНИЯ -->
-            <div class="viz-card">
-                <div class="viz-title">📉 Кривые обучения: как распознать переобучение и недообучение</div>
-                <div class="grid-2">
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 8px; text-align: center;">Переобучение</div>
-                        <svg viewBox="0 0 260 200" width="100%">
-                            <rect x="0" y="0" width="260" height="200" fill="#ffffff"/>
-                            <line x1="40" y1="170" x2="240" y2="170" class="axis"/>
-                            <line x1="40" y1="20" x2="40" y2="170" class="axis"/>
-                            <path d="M 50 30 Q 100 25 240 22" fill="none" stroke="#2563eb" stroke-width="3"/>
-                            <text x="180" y="35" class="label-small" fill="#1e40af">обучение</text>
-                            <path d="M 50 100 Q 100 80 240 90" fill="none" stroke="#dc2626" stroke-width="3"/>
-                            <text x="180" y="110" class="label-small" fill="#991b1b">валидация</text>
-                            <text x="130" y="145" text-anchor="middle" class="label-strong" fill="#991b1b">большой разрыв</text>
-                            <text x="140" y="190" text-anchor="middle" class="label-small">размер данных →</text>
-                            <text x="22" y="95" text-anchor="middle" class="label-small" transform="rotate(-90 22 95)">ошибка</text>
-                        </svg>
-                    </div>
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 8px; text-align: center;">Недообучение</div>
-                        <svg viewBox="0 0 260 200" width="100%">
-                            <rect x="0" y="0" width="260" height="200" fill="#ffffff"/>
-                            <line x1="40" y1="170" x2="240" y2="170" class="axis"/>
-                            <line x1="40" y1="20" x2="40" y2="170" class="axis"/>
-                            <path d="M 50 100 Q 100 90 240 80" fill="none" stroke="#2563eb" stroke-width="3"/>
-                            <text x="180" y="90" class="label-small" fill="#1e40af">обучение</text>
-                            <path d="M 50 105 Q 100 95 240 85" fill="none" stroke="#dc2626" stroke-width="3"/>
-                            <text x="180" y="115" class="label-small" fill="#991b1b">валидация</text>
-                            <text x="130" y="145" text-anchor="middle" class="label-strong" fill="#92400e">обе ошибки высоки</text>
-                            <text x="140" y="190" text-anchor="middle" class="label-small">размер данных →</text>
-                            <text x="22" y="95" text-anchor="middle" class="label-small" transform="rotate(-90 22 95)">ошибка</text>
-                        </svg>
-                    </div>
-                </div>
-                <div class="viz-caption">
-                    <strong>Переобучение</strong>: обучающая ошибка маленькая, валидационная большая — большой разрыв. Модель запомнила данные. <strong>Недообучение</strong>: обе ошибки высоки и близки — модель слишком простая. <strong>Хорошая модель</strong>: обе кривые сходятся к низкому значению.
-                </div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 6: КРИВЫЕ ВАЛИДАЦИИ -->
-            <div class="viz-card">
-                <div class="viz-title">📈 Кривые валидации: как найти оптимальный гиперпараметр</div>
-                <svg viewBox="0 0 540 280" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="280" fill="#ffffff"/>
-                    <line x1="60" y1="230" x2="500" y2="230" class="axis"/>
-                    <line x1="60" y1="20"  x2="60"  y2="230" class="axis"/>
-                    <line x1="60" y1="177" x2="500" y2="177" class="grid-line"/>
-                    <line x1="60" y1="125" x2="500" y2="125" class="grid-line"/>
-                    <line x1="60" y1="72"  x2="500" y2="72"  class="grid-line"/>
-                    <line x1="170" y1="20" x2="170" y2="230" class="grid-line"/>
-                    <line x1="280" y1="20" x2="280" y2="230" class="grid-line"/>
-                    <line x1="390" y1="20" x2="390" y2="230" class="grid-line"/>
-
-                    <path d="M 70 60 Q 170 80 280 140 Q 390 200 490 225" fill="none" stroke="#2563eb" stroke-width="3"/>
-                    <text x="430" y="220" class="label-small" fill="#1e40af">обучение</text>
-                    <path d="M 70 200 Q 170 130 280 100 Q 390 130 490 210" fill="none" stroke="#dc2626" stroke-width="3.5"/>
-                    <text x="430" y="205" class="label-small" fill="#991b1b">валидация</text>
-
-                    <circle cx="280" cy="100" r="9" fill="#16a34a" stroke="#ffffff" stroke-width="2.5"/>
-                    <line x1="280" y1="100" x2="280" y2="230" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
-                    <text x="280" y="252" text-anchor="middle" class="label-strong" fill="#166534">оптимум</text>
-
-                    <text x="130" y="40" text-anchor="middle" class="label-small" fill="#991b1b">← недообучение</text>
-                    <text x="400" y="40" text-anchor="middle" class="label-small" fill="#991b1b">переобучение →</text>
-
-                    <text x="280" y="272" text-anchor="middle" class="label-strong">Значение гиперпараметра (например, max_depth)</text>
-                    <text x="25" y="125" text-anchor="middle" class="label-strong" transform="rotate(-90 25 125)">Ошибка</text>
-
-                    <text x="70"  y="225" text-anchor="middle" class="label-small">1</text>
-                    <text x="170" y="225" text-anchor="middle" class="label-small">3</text>
-                    <text x="280" y="225" text-anchor="middle" class="label-small">5</text>
-                    <text x="390" y="225" text-anchor="middle" class="label-small">7</text>
-                    <text x="490" y="225" text-anchor="middle" class="label-small">10+</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>Кривая валидации</strong> показывает, как ошибка зависит от гиперпараметра. Обучающая ошибка монотонно падает. Валидационная имеет <strong>U-образную форму</strong>. Минимум — это и есть оптимальное значение гиперпараметра. Здесь — глубина дерева около 5.
-                </div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 7: GRID vs RANDOM SEARCH -->
-            <div class="viz-card">
-                <div class="viz-title">🎯 Подбор гиперпараметров: Grid Search vs Random Search</div>
-                <div class="grid-2">
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 8px; text-align: center;">Grid Search: перебираем всё</div>
-                        <svg viewBox="0 0 260 220" width="100%">
-                            <rect x="0" y="0" width="260" height="220" fill="#ffffff"/>
-                            <circle cx="40" cy="40" r="5" fill="#94a3b8"/><circle cx="80" cy="40" r="5" fill="#94a3b8"/><circle cx="120" cy="40" r="5" fill="#16a34a"/><circle cx="160" cy="40" r="5" fill="#94a3b8"/><circle cx="200" cy="40" r="5" fill="#94a3b8"/>
-                            <circle cx="40" cy="80" r="5" fill="#94a3b8"/><circle cx="80" cy="80" r="5" fill="#94a3b8"/><circle cx="120" cy="80" r="5" fill="#94a3b8"/><circle cx="160" cy="80" r="5" fill="#94a3b8"/><circle cx="200" cy="80" r="5" fill="#94a3b8"/>
-                            <circle cx="40" cy="120" r="5" fill="#16a34a"/><circle cx="80" cy="120" r="5" fill="#94a3b8"/><circle cx="120" cy="120" r="5" fill="#94a3b8"/><circle cx="160" cy="120" r="5" fill="#94a3b8"/><circle cx="200" cy="120" r="5" fill="#94a3b8"/>
-                            <circle cx="40" cy="160" r="5" fill="#94a3b8"/><circle cx="80" cy="160" r="5" fill="#94a3b8"/><circle cx="120" cy="160" r="5" fill="#94a3b8"/><circle cx="160" cy="160" r="5" fill="#94a3b8"/><circle cx="200" cy="160" r="5" fill="#94a3b8"/>
-                            <circle cx="40" cy="200" r="5" fill="#94a3b8"/><circle cx="80" cy="200" r="5" fill="#94a3b8"/><circle cx="120" cy="200" r="5" fill="#94a3b8"/><circle cx="160" cy="200" r="5" fill="#94a3b8"/><circle cx="200" cy="200" r="5" fill="#94a3b8"/>
-                            <text x="130" y="218" text-anchor="middle" class="label-small" fill="#1e40af">25 испытаний — все комбинации</text>
-                        </svg>
-                    </div>
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 8px; text-align: center;">Random Search: случайные точки</div>
-                        <svg viewBox="0 0 260 220" width="100%">
-                            <rect x="0" y="0" width="260" height="220" fill="#ffffff"/>
-                            <circle cx="35"  cy="50"  r="5" fill="#94a3b8"/>
-                            <circle cx="95"  cy="30"  r="5" fill="#16a34a"/>
-                            <circle cx="160" cy="65"  r="5" fill="#94a3b8"/>
-                            <circle cx="60"  cy="95"  r="5" fill="#16a34a"/>
-                            <circle cx="140" cy="105" r="5" fill="#94a3b8"/>
-                            <circle cx="210" cy="40"  r="5" fill="#94a3b8"/>
-                            <circle cx="40"  cy="150" r="5" fill="#16a34a"/>
-                            <circle cx="105" cy="155" r="5" fill="#94a3b8"/>
-                            <circle cx="180" cy="135" r="5" fill="#94a3b8"/>
-                            <circle cx="220" cy="170" r="5" fill="#16a34a"/>
-                            <circle cx="70"  cy="195" r="5" fill="#94a3b8"/>
-                            <circle cx="150" cy="190" r="5" fill="#16a34a"/>
-                            <text x="130" y="218" text-anchor="middle" class="label-small" fill="#166534">12 испытаний — покрытие лучше</text>
-                        </svg>
-                    </div>
-                </div>
-                <div class="viz-caption">
-                    <strong>Grid Search</strong> перебирает все комбинации — это дорого. <strong>Random Search</strong> пробует случайные точки — часто <strong>эффективнее</strong>: в реальных задачах важны лишь несколько гиперпараметров, и случайный поиск чаще «попадает» в хорошие значения. Зелёные точки — найденные хорошие комбинации.
-                </div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 8: УТЕЧКА ДАННЫХ -->
-            <div class="viz-card">
-                <div class="viz-title">⚠️ Утечка данных: главная ловушка оценки</div>
-                <svg viewBox="0 0 540 240" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="240" fill="#ffffff"/>
-                    <text x="270" y="25" text-anchor="middle" class="label-strong">❌ Утечка: используем информацию из будущего</text>
-
-                    <rect x="20" y="45" width="100" height="50" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-                    <text x="70" y="68" text-anchor="middle" class="label-small">Признаки</text>
-                    <text x="70" y="84" text-anchor="middle" class="label-small">(x)</text>
-
-                    <rect x="150" y="45" width="100" height="50" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-                    <text x="200" y="65" text-anchor="middle" class="label-small" fill="#991b1b">Признак-утечка</text>
-                    <text x="200" y="82" text-anchor="middle" class="label-small" fill="#991b1b">«дата ухода»</text>
-
-                    <rect x="280" y="45" width="100" height="50" rx="6" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
-                    <text x="330" y="68" text-anchor="middle" class="label-small">Модель</text>
-                    <text x="330" y="84" text-anchor="middle" class="label-small">учится</text>
-
-                    <rect x="410" y="45" width="100" height="50" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-                    <text x="460" y="65" text-anchor="middle" class="label-small">Результат</text>
-                    <text x="460" y="84" text-anchor="middle" class="label-small" fill="#166534">95% точности!</text>
-
-                    <line x1="120" y1="70" x2="150" y2="70" stroke="#3b82f6" stroke-width="2.5"/>
-                    <line x1="250" y1="70" x2="280" y2="70" stroke="#dc2626" stroke-width="2.5"/>
-                    <line x1="380" y1="70" x2="410" y2="70" stroke="#3b82f6" stroke-width="2.5"/>
-
-                    <rect x="20" y="120" width="490" height="55" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-                    <text x="265" y="145" text-anchor="middle" class="label-strong" fill="#991b1b">Но в реальности этого признака НЕ БУДЕТ в момент предсказания!</text>
-                    <text x="265" y="163" text-anchor="middle" class="label-small" fill="#7f1d1d">Модель выглядит идеальной на тесте, но провалится в продакшене</text>
-
-                    <rect x="20" y="190" width="490" height="40" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-                    <text x="265" y="215" text-anchor="middle" class="label-strong" fill="#166534">✅ Решение: тщательно проверять признаки, удалять содержащие будущее</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>Утечка данных</strong> — это признак, который содержит информацию о будущем. Например, «дата ухода клиента» в задаче прогноза ухода. На обучении модель будет идеальной, но в реальности — бесполезной. Все преобразования (масштабирование, кодирование) должны выполняться <strong>только на обучающей выборке</strong>.
-                </div>
-            </div>
-
-            <!-- СРАВНЕНИЕ МЕТОДОВ ПОДБОРА -->
+            <!-- ГИПЕРПАРАМЕТРЫ БУСТИНГА -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">⚖️ Методы подбора гиперпараметров: сравнение</div>
+                <div class="viz-title" style="margin-bottom: 10px;">⚙️ Гиперпараметры градиентного бустинга</div>
+                <div class="grid-3">
+                    <div class="viz-card" style="padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 700; color: #6b21a8; margin-bottom: 6px;">Число деревьев</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.4;">От 100 до нескольких тысяч. Останавливаются, когда качество на валидации перестаёт расти.</div>
+                        <div style="font-size: 11px; color: #6b21a8; margin-top: 6px; font-weight: bold;">n_estimators</div>
+                    </div>
+                    <div class="viz-card" style="padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 6px;">Скорость обучения</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.4;">Маленькая (0.1) → медленно, но точно. Большая → быстро, но менее точно.</div>
+                        <div style="font-size: 11px; color: #991b1b; margin-top: 6px; font-weight: bold;">learning_rate</div>
+                    </div>
+                    <div class="viz-card" style="padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 6px;">Глубина деревьев</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.4;">Небольшая: 3–5. Каждое дерево «слабое», исправляет лишь часть ошибки.</div>
+                        <div style="font-size: 11px; color: #166534; margin-top: 6px; font-weight: bold;">max_depth</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВИЗУАЛИЗАЦИЯ 5: ВАЖНОСТЬ ПРИЗНАКОВ -->
+            <div class="viz-card">
+                <div class="viz-title">📊 Важность признаков: что показал случайный лес</div>
+                <svg viewBox="0 0 540 260" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="540" height="260" fill="#ffffff"/>
+
+                    <!-- Bars -->
+                    <text x="130" y="30" text-anchor="end" class="label-strong" fill="#0f172a">Доход</text>
+                    <rect x="140" y="15" width="350" height="26" rx="4" fill="#16a34a"/>
+                    <text x="495" y="33" class="label-strong" fill="#ffffff">0.32</text>
+
+                    <text x="130" y="70" text-anchor="end" class="label-strong" fill="#0f172a">Стаж</text>
+                    <rect x="140" y="55" width="270" height="26" rx="4" fill="#2563eb"/>
+                    <text x="415" y="73" class="label-strong" fill="#ffffff">0.24</text>
+
+                    <text x="130" y="110" text-anchor="end" class="label-strong" fill="#0f172a">Обращения</text>
+                    <rect x="140" y="95" width="200" height="26" rx="4" fill="#d97706"/>
+                    <text x="345" y="113" class="label-strong" fill="#ffffff">0.18</text>
+
+                    <text x="130" y="150" text-anchor="end" class="label-strong" fill="#0f172a">Возраст</text>
+                    <rect x="140" y="135" width="140" height="26" rx="4" fill="#7c3aed"/>
+                    <text x="285" y="153" class="label-strong" fill="#ffffff">0.12</text>
+
+                    <text x="130" y="190" text-anchor="end" class="label-strong" fill="#0f172a">Регион</text>
+                    <rect x="140" y="175" width="80" height="26" rx="4" fill="#64748b"/>
+                    <text x="225" y="193" class="label-strong" fill="#ffffff">0.08</text>
+
+                    <text x="130" y="230" text-anchor="end" class="label-strong" fill="#0f172a">Пол</text>
+                    <rect x="140" y="215" width="60" height="26" rx="4" fill="#64748b"/>
+                    <text x="205" y="233" class="label-strong" fill="#ffffff">0.06</text>
+
+                    <!-- Axis -->
+                    <line x1="140" y1="250" x2="510" y2="250" class="axis"/>
+                    <text x="325" y="265" text-anchor="middle" class="label-strong" fill="#0f172a">Важность признака</text>
+                </svg>
+                <div class="viz-caption">
+                    Случайный лес показывает, <strong>какие признаки сильнее всего влияют</strong> на предсказание. Обычно это суммарное уменьшение неопределённости, которое дал признак во всех деревьях. Это ценно для бизнеса: можно понять, на что обращать внимание. Например, «Доход» и «Стаж» — самые важные. А «Пол» почти не влияет.
+                </div>
+            </div>
+
+            <!-- СРАВНЕНИЕ RF vs GB -->
+            <div>
+                <div class="viz-title" style="margin-bottom: 8px;">⚖️ Случайный лес vs Градиентный бустинг: что выбрать</div>
                 <table class="compare-table">
-                    <thead><tr><th>Метод</th><th>Как работает</th><th>Плюсы</th><th>Минусы</th></tr></thead>
+                    <thead>
+                        <tr><th>Критерий</th><th>Случайный лес</th><th>Градиентный бустинг</th></tr>
+                    </thead>
                     <tbody>
-                        <tr><td><strong>Grid Search</strong></td><td>Все комбинации</td><td>Гарантированный результат</td><td>Очень медленный</td></tr>
-                        <tr><td><strong>Random Search</strong></td><td>Случайные точки</td><td>Быстрее, часто эффективнее</td><td>Не гарантирует лучший</td></tr>
-                        <tr><td><strong>Bayesian</strong></td><td>Учится на испытаниях</td><td>Минимум испытаний, хороший результат</td><td>Сложнее, требует библиотек</td></tr>
+                        <tr><td><strong>Качество</strong></td><td>Высокое</td><td class="winner">Очень высокое — часто лучше</td></tr>
+                        <tr><td><strong>Скорость обучения</strong></td><td class="winner">Быстрое (параллельно)</td><td>Медленное (последовательно)</td></tr>
+                        <tr><td><strong>Скорость предсказания</strong></td><td>Средняя</td><td class="winner">Быстрая</td></tr>
+                        <tr><td><strong>Устойчивость к переобучению</strong></td><td class="winner">Хорошая</td><td>Требует настройки</td></tr>
+                        <tr><td><strong>Интерпретируемость</strong></td><td>Средняя (важность признаков)</td><td>Средняя</td></tr>
+                        <tr><td><strong>Простота настройки</strong></td><td class="winner">Хорошо «из коробки»</td><td>Требует опыта</td></tr>
+                        <tr><td><strong>Работа с категориями</strong></td><td>Хорошая</td><td class="winner">Отличная (CatBoost)</td></tr>
+                        <tr><td><strong>Что уменьшает</strong></td><td>Разброс (variance)</td><td class="winner">Смещение (bias)</td></tr>
                     </tbody>
                 </table>
-                <div class="callout" style="margin-top: 8px;">
+                <div class="callout ok" style="margin-top: 8px;">
                     <strong>💡 Правило выбора</strong>
-                    <p>Grid Search — когда гиперпараметров мало (2–3). Random Search — когда их много. Bayesian — когда каждое обучение модели дорого.</p>
+                    <p>Нужна <strong>простота и скорость</strong> — случайный лес. Нужно <strong>максимальное качество</strong> и есть время на настройку — градиентный бустинг.</p>
                 </div>
             </div>
 
-            <!-- ПРАВИЛА ОЦЕНКИ -->
-            <div class="viz-card">
-                <div class="viz-title">📋 Четыре правила честной оценки</div>
-                <div class="grid-2" style="grid-template-columns: 1fr 1fr;">
-                    <div class="callout ok">
-                        <strong>1. Не смотреть на тест во время обучения</strong>
-                        <p>Тестовая выборка — «слепая». Смотрим на неё только один раз, в самом конце. Настройка — на валидации.</p>
+            <!-- 3 РЕАЛИЗАЦИИ БУСТИНГА -->
+            <div>
+                <div class="viz-title" style="margin-bottom: 10px;">🏆 Три популярные реализации градиентного бустинга</div>
+                <div class="grid-3">
+                    <div class="viz-card" style="padding: 14px; border-color: #86efac; background: #f0fdf4;">
+                        <div style="font-size: 14px; font-weight: 700; color: #166534; margin-bottom: 6px;">XGBoost</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.45;">Классика соревнований. Быстрый, точный, хорошо настраивается.</div>
+                        <span class="tag green" style="margin-top:6px;">проверенный</span>
                     </div>
-                    <div class="callout ok">
-                        <strong>2. Все преобразования — только на train</strong>
-                        <p>Масштабирование, кодирование, заполнение пропусков — всё настраивается на обучающей выборке, потом применяется.</p>
+                    <div class="viz-card" style="padding: 14px; border-color: #93c5fd; background: #eff6ff;">
+                        <div style="font-size: 14px; font-weight: 700; color: #1e40af; margin-bottom: 6px;">LightGBM</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.45;">От Microsoft. Очень быстрый на больших данных. Экономит память.</div>
+                        <span class="tag" style="margin-top:6px;">скорость</span>
                     </div>
-                    <div class="callout ok">
-                        <strong>3. Начинать с простого baseline</strong>
-                        <p>Сначала линейная регрессия или дерево. Потом сложное. Если сложное не лучше — оно не нужно.</p>
-                    </div>
-                    <div class="callout ok">
-                        <strong>4. Несколько метрик сразу</strong>
-                        <p>Точность — не единственная метрика. Смотрим на полноту, F-меру, AUC — в зависимости от задачи.</p>
+                    <div class="viz-card" style="padding: 14px; border-color: #fcd34d; background: #fffbeb;">
+                        <div style="font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 6px;">CatBoost</div>
+                        <div style="font-size: 12px; color: #1e293b; line-height: 1.45;">От Яндекса. Отличная работа с категориями, устойчив к переобучению.</div>
+                        <span class="tag orange" style="margin-top:6px;">категории</span>
                     </div>
                 </div>
             </div>
 
             <!-- ПРИМЕНЕНИЕ ПО РОЛЯМ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">👥 Как разные аналитики используют оценку качества</div>
+                <div class="viz-title" style="margin-bottom: 8px;">👥 Кто и для каких задач использует ансамбли</div>
                 <table class="role-table">
-                    <thead><tr><th style="width: 30%;">Роль аналитика</th><th>Как использует оценку качества</th></tr></thead>
+                    <thead>
+                        <tr><th style="width: 32%;">Роль аналитика</th><th>Типичные задачи</th></tr>
+                    </thead>
                     <tbody>
-                        <tr><td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td><td>Сравнивает модели через CV, выбирает простую, если качество не хуже</td></tr>
-                        <tr><td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td><td>Стратифицированная CV, полнота и AUC, проверка устойчивости на разных выборках</td></tr>
-                        <tr><td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td><td>Оценка стабильности во времени, сравнение простых и сложных моделей</td></tr>
-                        <tr><td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td><td>AUC для ранжирования, проверка утечек, оценка на разных каналах</td></tr>
-                        <tr><td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td><td>Стабильность прогнозов на разных периодах для дашбордов</td></tr>
-                        <tr><td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td><td>Random Search, CV для десятков моделей, кривые обучения для контроля переобучения</td></tr>
-                        <tr><td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td><td>AUC + бизнес-эффект, оценка на разных сегментах аудитории</td></tr>
-                        <tr><td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td><td>Анализ ошибок модели, обоснование выбора перед руководством</td></tr>
-                        <tr><td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td><td>Метрика полноты для нахождения сбоев, проверка на разных типах</td></tr>
-                        <tr><td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td><td>Анализ важности признаков, проверка справедливости на группах</td></tr>
+                        <tr><td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td><td>Прогноз оттока, покупки, конверсии; оценка важности признаков для бизнеса</td></tr>
+                        <tr><td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td><td>Кредитный скоринг (GB), выявление мошенничества, прогноз финансовых показателей</td></tr>
+                        <tr><td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td><td>Прогноз удержания, ARPU; сегментация пользователей по поведению</td></tr>
+                        <tr><td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td><td>Прогноз конверсии, клика; атрибуция каналов привлечения</td></tr>
+                        <tr><td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td><td>Прогнозные дашборды с высокой точностью; поиск аномалий в отчётности</td></tr>
+                        <tr><td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td><td>Основной инструмент для табличных данных; отбор признаков через важность</td></tr>
+                        <tr><td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td><td>Таргетинг рекламы, предсказание отклика, оценка эффективности каналов</td></tr>
+                        <tr><td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td><td>Прогноз успеха проекта, оценка рисков, приоритизация инициатив</td></tr>
+                        <tr><td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td><td>Прогноз сбоев системы, классификация инцидентов, диагностика</td></tr>
+                        <tr><td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td><td>Прогноз удовлетворённости, оттока пользователей; приоритизация улучшений</td></tr>
                     </tbody>
                 </table>
             </div>
 
-            <div class="callout warn">
-                <strong>⚠️ Главный вывод</strong>
-                <p>Оценка качества — это <strong>не формальность</strong>, а защита от самообмана. Хорошая модель — не та, что даёт красивые цифры на обучении, а та, что <strong>честно работает на новых данных</strong>. И выбор финальной модели — это компромисс между качеством, скоростью, интерпретируемостью и стоимостью.</p>
+            <!-- CALL-OUT -->
+            <div class="callout">
+                <strong>💡 Главный вывод</strong>
+                <p>Ансамбли — это не «много деревьев», а <strong>принципиально другой подход</strong>. Один алгоритм учится на данных, ансамбль — на ошибках друг друга. Это даёт качество, недостижимое для одной модели. Но цена — <strong>меньшая интерпретируемость</strong>. Ансамбли — основной инструмент для табличных данных. Владение ими обязательно для специалиста по данным.</p>
             </div>
 
             <!-- ВИДЕОПЛЕЕР -->
@@ -607,144 +651,222 @@
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 19. Оценка качества моделей</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 18. Ансамбли</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 19: «Оценка качества моделей и выбор алгоритма»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 18: «Ансамбли: случайный лес и градиентный бустинг»
         </div>
     </div>
 
     <!-- ПРАВАЯ ПАНЕЛЬ (1/3): СКРИПТ ПРЕПОДАВАТЕЛЯ -->
-      <div class="speaker-notes">
+     <div class="speaker-notes">
+        <!-- Фиксированная верхняя часть с плеером -->
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
                        <div class="notes-header" style="display: block; padding-bottom: 15px;">
                <audio id="lecture-audio" preload="auto" controls
-                      src="https://archive.org/download/03_20261110_20261110/18.mp3"
+                      src="https://archive.org/download/03_20261110_20261110/17.mp3"
                       style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
              <iframe id="right-lecture-player" src="https://archive.org/embed/20261020_20261020_0955?autoplay=true&loop=true&muted=true"  allow="clipboard-write; autoplay" width="100%" height="100%" frameborder="0" allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen style="border: none;"></iframe>
+
                            </div>
         </div>
 
         <div class="lecture-text" style="margin-top: 20px;">
 
-            <h3>📌 Оценка качества моделей и выбор алгоритма</h3>
+            <h3>📌 Ансамбли: случайный лес и градиентный бустинг</h3>
 
-            <p>Мы разобрали шесть главных алгоритмов машинного обучения. Линейную регрессию. Метод к-ближайших соседей. Логистическую регрессию. Дерево решений. Кластеризацию. И ансамбли деревьев. Но построить модель — это только половина задачи. Вторая половина — понять, насколько она хороша. И как её улучшить. Этим мы и займёмся. Тема этого блока — оценка качества моделей и выбор алгоритма.</p>
+            <p>В шестнадцатой лекции мы разобрали дерево решений. И увидели его слабость. Одно дерево нестабильно. Одно дерево склонно к переобучению. Одно дерево редко даёт лучшее качество. И вот здесь на помощь приходят ансамбли. Это одна из самых мощных идей в машинном обучении. Давайте разберёмся, как она работает.</p>
 
-            <h4>Определение и основная идея</h4>
-            <p>Начнём с определения. Оценка качества модели — это процесс измерения того, насколько хорошо модель решает поставленную задачу. И насколько её результаты можно обобщить на новые данные. Это не просто «посчитать одну цифру». Это целая методология. Она включает выбор метрик. Выбор способа проверки. И выбор финальной модели.</p>
-            <p>Поясним на примере. Представьте, что вы построили модель прогноза оттока клиентов. Она показывает точность девяносто пять процентов на обучающих данных. Можно ли ей доверять. Оказывается, нет. Потому что модель могла просто запомнить обучающие данные. И на новых данных её точность окажется гораздо ниже. Это называется переобучением. И именно поэтому нужна честная оценка.</p>
-            <p>Обратите внимание на важную мысль. Оценка качества — это не формальность. Это защита от самообмана. Специалист по данным часто хочет верить, что его модель хороша. И легко находит подтверждение этому. Но бизнесу нужны реальные результаты. А не красивые цифры на обучении. Поэтому оценка должна быть честной и независимой.</p>
+            <h4>Определение и основная идея ансамблей</h4>
 
-            <h4>Почему одной метрики недостаточно</h4>
-            <p>Теперь разберём первую проблему. Многие начинающие специалисты смотрят только на одну метрику. Чаще всего на точность. Но одной метрики почти всегда недостаточно. И вот почему.</p>
-            <p>Во-первых, разные метрики отражают разные аспекты качества. Мы уже говорили об этом в блоке про логистическую регрессию. Точность, полнота и эф-мера измеряют разные вещи. Модель может быть точной, но не полной. Или полной, но неточной. И одна метрика не покажет эту разницу.</p>
-            <p>Во-вторых, метрика зависит от задачи. В задачах регрессии используют одни метрики. В задачах классификации — другие. И нельзя сравнивать модели из разных задач по одной метрике. Это бессмысленно.</p>
-            <p>В-третьих, метрика может быть обманчива при дисбалансе классов. Мы уже говорили об этом. Модель, которая всегда предсказывает частый класс, даёт девяносто девять процентов точности. Но она бесполезна. Поэтому нужны метрики, устойчивые к дисбалансу. Например, эф-мера или площадь под рок-кривой.</p>
-            <p>Отсюда следует важный вывод. Специалист по данным должен смотреть на несколько метрик сразу. И выбирать финальную модель по совокупности. А не по одной цифре. Это требует понимания задачи. И понимания того, что важно для бизнеса.</p>
+            <p>Начнём с определения. Ансамбль — это комбинация нескольких моделей машинного обучения. Идея в том, что несколько моделей вместе работают лучше, чем каждая по отдельности. Это похоже на мудрость толпы. Один человек может ошибиться. Но если опросить многих и усреднить их мнения — ошибка снижается.</p>
 
-            <h4>Перекрёстная проверка: главный инструмент оценки</h4>
-            <p>Теперь перейдём к главному инструменту оценки. Он называется перекрёстная проверка. По-английски это кросс-валидация. Мы уже упоминали её в предыдущих блоках. Но теперь разберём подробно.</p>
-            <p>Дадим определение. Перекрёстная проверка — это способ оценки качества модели. При котором данные разбиваются на несколько частей. Модель обучается на одних частях. И проверяется на других. Затем процедура повторяется с другим разбиением. И результаты усредняются.</p>
-            <p>Поясним на примере. Представьте, что у нас есть тысяча объектов. Мы делим их на пять частей по двести объектов. Затем обучаем модель на первых четырёх частях. И проверяем на пятой. Затем обучаем на частях один, два, три и пять. И проверяем на четвёртой. И так далее. Пять раз. Каждый раз модель проверяется на новой части. И мы получаем пять оценок качества. Затем усредняем их. Это и есть перекрёстная проверка с пятью блоками.</p>
-            <p><strong>Зачем это нужно.</strong> Простое разбиение на обучающую и тестовую выборку имеет проблему. Результат зависит от того, как именно мы разбили данные. Если разбиение случайное и удачное — оценка будет хорошей. Если неудачное — плохой. Это создаёт неопределённость.</p>
-            <p>Перекрёстная проверка решает эту проблему. Она усредняет результат по нескольким разбиениям. И даёт более стабильную оценку. Кроме того, она использует все данные. Каждый объект хотя бы раз попадает в тестовую часть. Это особенно важно на малых данных. Где каждый объект на счету.</p>
-            <p><strong>Сколько блоков использовать.</strong> Стандартные значения — это пять или десять. Пять блоков — это компромисс между скоростью и стабильностью. Десять блоков дают более точную оценку. Но требуют больше времени на обучение. Потому что модель обучается десять раз. А не пять.</p>
-            <p>На практике чаще используют пять блоков. Особенно на больших данных. Потому что десять блоков могут занять слишком много времени. И выигрыш в точности оценки невелик. На малых данных лучше использовать десять блоков. Или даже больше.</p>
-            <p><strong>Стратифицированная перекрёстная проверка.</strong> Теперь разберём важную модификацию. Она называется стратифицированная перекрёстная проверка. Дадим определение. Стратифицированная проверка — это перекрёстная проверка, при которой сохраняется пропорция классов в каждом блоке.</p>
-            <p>Поясним на примере. Представьте, что у нас есть данные с дисбалансом классов. Девяносто процентов клиентов лояльны. И десять процентов нелояльны. Если мы разобьём данные случайно — в каком-то блоке может оказаться только лояльные клиенты. И тогда оценка на этом блоке будет бессмысленной.</p>
-            <p>Стратифицированная проверка решает эту проблему. В каждом блоке сохраняется та же пропорция. Девяносто процентов лояльных. И десять процентов нелояльных. Это делает оценку более надёжной.</p>
-            <p>На практике стратифицированная проверка используется почти всегда. Особенно при дисбалансе классов. И особенно для задач классификации. Потому что она даёт более честную оценку.</p>
-            <p><strong>Перекрёстная проверка для временных рядов.</strong> Теперь разберём особый случай. Он называется перекрёстная проверка для временных рядов. Обычная перекрёстная проверка плохо работает с временными данными. Почему. Потому что она может использовать будущее для предсказания прошлого.</p>
-            <p>Поясним на примере. Представьте, что мы прогнозируем продажи по месяцам. Обычная перекрёстная проверка может обучить модель на декабре. И проверить на ноябре. Это некорректно. Потому что в реальной задаче мы прогнозируем будущее по прошлому. А не наоборот.</p>
-            <p>Для временных рядов используется другой подход. Он называется проверка с расширяющимся окном. Или проверка на будущее. Идея в том, что модель обучается только на прошлом. И проверяется только на будущем. Причём с сохранением порядка времени.</p>
-            <p>Например, обучаем на первых двух годах. Проверяем на третьем. Затем обучаем на первых трёх годах. Проверяем на четвёртом. И так далее. Это имитирует реальную задачу прогнозирования. И даёт честную оценку.</p>
+            <p>Поясним на примере. Представьте, что вам нужно угадать, сколько конфет в банке. Один человек ошибётся на десять процентов. Другой — на пятнадцать. Третий — на двадцать. Но если опросить сто человек и взять среднее — ошибка будет гораздо меньше. Потому что случайные ошибки компенсируют друг друга. А систематическая ошибка остаётся, но она тоже снижается.</p>
 
-            <h4>Подбор гиперпараметров: как найти лучшую модель</h4>
-            <p>Теперь перейдём к подбору гиперпараметров. Мы уже говорили о гиперпараметрах в каждом блоке. Теперь разберём общий подход.</p>
-            <p>Дадим определение. Подбор гиперпараметров — это процесс поиска таких значений гиперпараметров, при которых модель показывает лучшее качество. Напомним, что гиперпараметры — это параметры, которые задаются человеком. А не настраиваются моделью. Примеры — глубина дерева, число деревьев, скорость обучения.</p>
-            <p>Проблема в том, что гиперпараметров много. И их комбинаций — ещё больше. Перебрать их все вручную невозможно. Поэтому существуют автоматические методы. Разберём три главных.</p>
-            <p><strong>Поиск по сетке.</strong> Первый метод называется поиск по сетке. По-английски это грид-сёрч. Дадим определение. Поиск по сетке — это метод, при котором задаётся список значений для каждого гиперпараметра. И перебираются все возможные комбинации.</p>
-            <p>Поясним на примере. Представьте, что мы настраиваем случайный лес. Мы задаём число деревьев: сто, двести, триста. И глубину: пять, десять, пятнадцать. Всего девять комбинаций. Для каждой комбинации обучаем модель. И оцениваем качество с помощью перекрёстной проверки. Затем выбираем лучшую.</p>
-            <p>Поиск по сетке — это простой и понятный метод. Но у него есть недостаток. Если гиперпараметров много — число комбинаций растёт очень быстро. Например, если у нас пять гиперпараметров по десять значений — это сто тысяч комбинаций. Перебрать их все невозможно. Поэтому поиск по сетке хорошо работает только с небольшим числом гиперпараметров.</p>
-            <p><strong>Случайный поиск.</strong> Второй метод называется случайный поиск. По-английски это рэндом-сёрч. Дадим определение. Случайный поиск — это метод, при котором значения гиперпараметров выбираются случайно из заданных диапазонов. А не перебираются все комбинации.</p>
-            <p>Поясним на примере. Вместо того чтобы перебирать все комбинации, мы случайно выбираем сто наборов гиперпараметров. И для каждого обучаем модель. Затем выбираем лучший. Это гораздо быстрее, чем поиск по сетке. И часто даёт не худший результат.</p>
-            <p>Интересно, что случайный поиск часто эффективнее поиска по сетке. Это может показаться странным. Но это доказано на практике. Причина в том, что в реальных задачах только несколько гиперпараметров действительно важны. А остальные мало влияют. Случайный поиск чаще «попадает» в хорошие значения важных параметров. И реже тратит время на перебор неважных.</p>
-            <p><strong>Байесовская оптимизация.</strong> Третий метод называется байесовская оптимизация. Это более сложный и более эффективный метод. Дадим определение. Байесовская оптимизация — это метод, при котором алгоритм использует результаты предыдущих испытаний для выбора следующих значений гиперпараметров.</p>
-            <p>Поясним на примере. Сначала мы пробуем несколько случайных наборов. Затем алгоритм строит модель зависимости качества от гиперпараметров. И на основе этой модели выбирает следующий набор. Тот, который с наибольшей вероятностью даст лучшее качество. И так далее. Постепенно алгоритм фокусируется на перспективных областях.</p>
-            <p>Байесовская оптимизация обычно требует меньше испытаний, чем случайный поиск. И даёт лучшее качество. Но она сложнее в реализации. И требует специальных библиотек. Поэтому её используют, когда качество модели критично. И когда время на настройку ограничено.</p>
+            <p>С ансамблями машинного обучения происходит то же самое. Каждая модель делает свои ошибки. Если ошибки случайны и не коррелируют — ансамбль в среднем ошибается меньше. Это главный принцип. Ансамбль работает лучше одной модели, если модели разные и их ошибки не связаны между собой.</p>
 
-            <h4>Переобучение и недообучение: как их распознать</h4>
-            <p>Теперь вернёмся к важной теме. Мы уже говорили о переобучении и недообучении. Но теперь разберём, как их распознать на практике.</p>
-            <p>Дадим определения. Переобучение — это ситуация, когда модель хорошо работает на обучающих данных. Но плохо — на новых. Недообучение — это ситуация, когда модель плохо работает и на обучающих, и на новых данных.</p>
-            <p>Как их распознать. Есть простой способ. Нужно сравнить качество на обучающей выборке и на валидационной. Если качество на обучении высокое, а на валидации низкое — это переобучение. Если качество низкое и там, и там — это недообучение.</p>
-            <p><strong>Кривые обучения.</strong> Теперь разберём специальный инструмент для диагностики. Он называется кривые обучения. По-английски это лёрнинг-кёрвз. Дадим определение. Кривая обучения — это график зависимости качества модели от размера обучающей выборки.</p>
-            <p>Поясним на примере. Мы обучаем модель на подвыборках разного размера. Например, на десяти процентах данных. На двадцати процентах. На тридцати. И так далее. И для каждого размера измеряем качество на обучении и на валидации. Затем строим два графика. Один для обучающей выборки. Другой для валидационной.</p>
-            <p>Если кривые сходятся — модель хорошая. Обучающая и валидационная ошибки близки. Если кривые не сходятся — есть проблема. Если обучающая ошибка маленькая, а валидационная большая — переобучение. Если обе ошибки большие — недообучение.</p>
-            <p><strong>Кривые валидации.</strong> Теперь разберём второй инструмент. Он называется кривые валидации. По-английски это вэлидэйшн-кёрвз. Дадим определение. Кривая валидации — это график зависимости качества модели от значения одного гиперпараметра.</p>
-            <p>Поясним на примере. Представьте, что мы настраиваем глубину дерева. Обучаем деревья с разной глубиной. От одного до двадцати. И для каждой глубины измеряем качество на обучении и на валидации. Затем строим два графика. Обучающая ошибка будет монотонно падать с ростом глубины. А валидационная ошибка будет иметь минимум. Этот минимум и есть оптимальная глубина.</p>
-            <p>Кривые валидации очень полезны на практике. Они позволяют увидеть компромисс между сложностью модели и её обобщающей способностью. И выбрать правильное значение гиперпараметра.</p>
+            <h4>Два главных вида ансамблей</h4>
 
-            <h4>Утечка данных: главная ловушка оценки</h4>
-            <p>Теперь разберём важную проблему. Она называется утечка данных. По-английски это дэйта-ликидж. Дадим определение. Утечка данных — это ситуация, когда в процессе обучения модели используется информация, которая не должна быть доступна. И это приводит к завышенной оценке качества.</p>
-            <p>Приведём пример. Представьте, что мы предсказываем уход клиента. И в данных есть признак «дата ухода клиента». Этот признак содержит информацию о будущем. Если он попадёт в модель — она будет идеально предсказывать уход. Потому что уже знает ответ. Но на новых данных этого признака не будет. И модель станет бесполезной.</p>
-            <p>Утечка данных — это очень коварная проблема. Она может дать красивые цифры на обучении. И полный провал в реальной работе. Поэтому специалист должен тщательно проверять признаки. И удалять те, которые содержат информацию о будущем.</p>
-            <p><strong>Как избежать утечки.</strong> Есть несколько правил. Первое правило — все преобразования данных должны выполняться только на обучающей выборке. А затем применяться к валидационной и тестовой. Не наоборот.</p>
-            <p>Поясним на примере. Представьте, что мы стандартизируем признаки. Нельзя вычислять среднее и стандартное отклонение на всех данных. Потому что это включает информацию из тестовой выборки. Нужно вычислить их только на обучающей. И использовать для преобразования всех выборок.</p>
-            <p>Второе правило — нельзя смотреть на тестовую выборку во время обучения. Даже для настройки гиперпараметров. Для настройки используется валидационная выборка. А тестовая остаётся «слепой» до самого конца.</p>
-            <p>Третье правило — нужно тщательно проверять признаки на наличие информации о будущем. Особенно при работе с временными данными. Любой признак, который появляется после целевого события, — это потенциальная утечка.</p>
+            <p>Теперь разберём два главных подхода к построению ансамблей. Они называются бэггинг и бустинг. Разберём каждый.</p>
 
-            <h4>Как выбрать финальную модель</h4>
-            <p>Теперь перейдём к главному вопросу. Как выбрать финальную модель из нескольких кандидатов. Мы разберём основные принципы.</p>
-            <p>Первое правило — начинайте с простых моделей. Линейная регрессия, логистическая регрессия, одно дерево — это базовая линия. Сначала постройте их. Затем переходите к более сложным. Сравнивайте сложные модели с базовой линией. Если сложная модель не лучше — она не нужна.</p>
-            <p>Второе правило — смотрите на несколько метрик. Не выбирайте модель по одной цифре. Сравнивайте по совокупности метрик. И по их поведению на разных выборках.</p>
-            <p>Третье правило — учитывайте требования бизнеса. Иногда важна не только точность. Но и скорость предсказания. Или интерпретируемость. Или стоимость обучения. Модель, которая немного точнее, но в десять раз медленнее — не всегда лучший выбор.</p>
-            <p>Четвёртое правило — проверяйте стабильность. Модель должна показывать стабильное качество на разных разбиениях данных. Если качество сильно колеблется — это плохой знак. Особенно на малых данных.</p>
+            <p><strong>Бэггинг.</strong> Дадим определение. Бэггинг — это подход, при котором модели обучаются параллельно и независимо друг от друга. Каждая модель видит свою часть данных. Затем их предсказания объединяются. Для классификации — голосованием. Для регрессии — усреднением.</p>
+
+            <p>Поясним на примере. Представьте, что у нас есть тысяча объектов. Мы случайно выбираем из них восемьсот с возвращением. То есть некоторые объекты могут попасть в выборку несколько раз. А некоторые не попасть вовсе. На этой выборке обучаем первое дерево. Затем берём другую случайную выборку. Обучаем второе дерево. И так далее. Получаем много деревьев, каждое обучено на своей выборке. А затем объединяем их предсказания.</p>
+
+            <p>Название «бэггинг» происходит от слов «bootstrap aggregating» — то есть «бутстрэп-агрегирование». Бутстрэп — это случайная выборка с возвращением. Агрегирование — это объединение результатов. Идея в том, что каждое дерево видит «свою» картину данных. И их ошибки становятся разными.</p>
+
+            <p><strong>Бустинг.</strong> Теперь перейдём ко второму подходу. Он называется бустинг. Дадим определение. Бустинг — это подход, при котором модели обучаются последовательно. Каждая следующая модель учится исправлять ошибки предыдущих. Итоговое предсказание — это взвешенная сумма предсказаний всех моделей.</p>
+
+            <p>Поясним на примере. Сначала обучаем первое дерево. Оно делает предсказания. Для каждого объекта вычисляем ошибку. Затем обучаем второе дерево. Но не на исходной задаче. А на ошибках первого дерева. То есть второе дерево пытается исправить ошибки первого. Затем третье дерево исправляет ошибки первых двух. И так далее.</p>
+
+            <p>Идея бустинга в том, что каждое новое дерево «фокусируется» на тех объектах, где предыдущие модели ошиблись. Постепенно ансамбль становится всё точнее. Это более сложный подход, чем бэггинг. Но и более мощный. Часто бустинг даёт лучшее качество, чем бэггинг.</p>
+
+            <p>Обратите внимание на важную мысль. Бэггинг — это параллельное обучение. Бустинг — это последовательное обучение. Бэггинг уменьшает разброс. Бустинг уменьшает смещение. Это разные способы улучшить модель. И они решают разные проблемы.</p>
+
+            <h4>Случайный лес: главный представитель бэггинга</h4>
+
+            <p>Теперь разберём первый из двух главных ансамблей. Он называется случайный лес. По-английски это звучит как Random Forest. Это самый популярный алгоритм на основе бэггинга.</p>
+
+            <p><strong>Определение и основная идея.</strong> Дадим определение. Случайный лес — это ансамбль деревьев решений. При котором каждое дерево обучается на случайной подвыборке данных. И на случайном подмножестве признаков. А итоговое предсказание — это голосование или усреднение предсказаний всех деревьев.</p>
+
+            <p>Поясним на примере. Представьте, что у нас есть тысяча объектов и двадцать признаков. Мы строим сто деревьев. Для каждого дерева случайно выбираем восемьсот объектов с возвращением. И случайно выбираем, например, пять признаков из двадцати. На этой подвыборке и этом подмножестве признаков обучаем дерево. Затем повторяем для следующего дерева. И так сто раз. Затем объединяем предсказания всех ста деревьев.</p>
+
+            <p><strong>Почему это работает.</strong> Теперь разберёмся, почему такой подход работает. Каждое дерево видит разные данные и разные признаки. Значит, каждое дерево строит свою структуру. И делает свои ошибки. Эти ошибки разные. И они не коррелируют друг с другом. А значит, при усреднении они компенсируют друг друга. Итоговый результат получается более стабильным и точным.</p>
+
+            <p>Приведём аналогию. Представьте, что мы хотим предсказать погоду. Один синоптик смотрит на облака. Другой — на давление. Третий — на ветер. Четвёртый — на температуру. Каждый ошибается по-своему. Но если мы усредним их прогнозы — получим более точный результат. Чем прогноз каждого по отдельности.</p>
+
+            <p><strong>Ключевые гиперпараметры.</strong> Первый гиперпараметр — это число деревьев. Чем больше деревьев — тем стабильнее ансамбль. Но и тем дольше обучение. На практике обычно используют от ста до нескольких сотен деревьев. После определённого числа добавление новых деревьев уже не улучшает качество. Оно просто увеличивает время.</p>
+
+            <p>Второй гиперпараметр — это максимальная глубина каждого дерева. Если деревья глубокие — каждое из них переобучается. Но ансамбль компенсирует это. Если деревья мелкие — каждое из них недообучается. И ансамбль тоже будет слабым. Обычно выбирают среднюю глубину. Или не ограничивают её вовсе.</p>
+
+            <p>Третий гиперпараметр — это число признаков, рассматриваемых при каждом разделении. Если признаков много — можно рассматривать их все. Если признаков мало — стоит выбрать меньше. Это уменьшает корреляцию между деревьями. И улучшает качество ансамбля.</p>
+
+            <p><strong>Преимущества случайного леса.</strong> Первое преимущество — это устойчивость к переобучению. В отличие от одного дерева, случайный лес гораздо реже переобучается. Потому что ансамбль компенсирует ошибки отдельных деревьев.</p>
+
+            <p>Второе преимущество — это отсутствие необходимости в масштабировании признаков. Как и дерево решений, случайный лес не использует расстояния. Поэтому масштаб признаков не важен.</p>
+
+            <p>Третье преимущество — это работа с категориальными признаками. Случайный лес может напрямую работать с признаками, которые принимают значения из ограниченного списка. Без преобразования в числа.</p>
+
+            <p>Четвёртое преимущество — это оценка важности признаков. Случайный лес позволяет узнать, какие признаки наиболее важны для предсказания. Это очень полезно для бизнеса. И для понимания данных.</p>
+
+            <p>Пятое преимущество — это хорошее качество «из коробки». Случайный лес часто показывает хорошее качество без сложной настройки гиперпараметров. Это его главное достоинство для начинающих.</p>
+
+            <p><strong>Ограничения случайного леса.</strong> Первое ограничение — это меньшая интерпретируемость. В отличие от одного дерева, случайный лес — это сотня деревьев. Его нельзя нарисовать. И нельзя объяснить простыми словами. Хотя можно оценить важность признаков. Но конкретные правила извлечь сложно.</p>
+
+            <p>Второе ограничение — это требовательность к памяти. Сотня деревьев занимает много памяти. Особенно если деревья глубокие. Это может быть проблемой на больших данных.</p>
+
+            <p>Третье ограничение — это медленное предсказание. Каждое предсказание требует обхода всех деревьев. Если деревьев много — предсказание может быть медленным. Хотя это обычно не проблема на практике.</p>
+
+            <p>Четвёртое ограничение — это плохая работа на разреженных данных. Если признаки сильно разрежены (много нулей), случайный лес работает хуже. В таких случаях лучше подходят другие алгоритмы. Например, линейные модели с регуляризацией.</p>
+
+            <h4>Градиентный бустинг: главный представитель бустинга</h4>
+
+            <p>Теперь разберём второй из двух главных ансамблей. Он называется градиентный бустинг. Это самый мощный алгоритм для табличных данных на сегодня.</p>
+
+            <p><strong>Определение и основная идея.</strong> Дадим определение. Градиентный бустинг — это ансамбль деревьев решений. При котором деревья обучаются последовательно. Каждое следующее дерево учится исправлять ошибки предыдущих. Итоговое предсказание — это взвешенная сумма предсказаний всех деревьев.</p>
+
+            <p>Поясним на примере. Представьте, что мы предсказываем цену квартиры. Сначала обучаем первое дерево. Оно делает предсказания. Для каждой квартиры вычисляем разницу между предсказанием и реальной ценой. Эта разница называется остатком. Затем обучаем второе дерево. Но не на исходной задаче предсказания цены. А на остатках первого дерева. То есть второе дерево пытается предсказать, насколько первое дерево ошиблось. Затем третье дерево исправляет ошибки первых двух. И так далее.</p>
+
+            <p>Идея в том, что каждое новое дерево «добавляет» к предсказанию то, что было упущено предыдущими. Постепенно ансамбль становится всё точнее.</p>
+
+            <p><strong>Почему это работает.</strong> Теперь разберёмся, почему градиентный бустинг работает так хорошо. Ключевая идея — это градиентный спуск. Мы уже говорили о нём, когда разбирали линейную регрессию. Там мы двигались по функции ошибки в сторону минимума. Здесь происходит то же самое. Но каждое дерево — это шаг в сторону минимума ошибки.</p>
+
+            <p>Поясним на примере. Представьте, что вы стоите на склоне горы. И хотите спуститься в долину. На каждом шаге вы двигаетесь в сторону самого крутого спуска. В градиентном бустинге роль такого шага играет очередное дерево. Оно «указывает» направление, в котором нужно изменить предсказание, чтобы ошибка уменьшилась.</p>
+
+            <p><strong>Ключевые гиперпараметры.</strong> Первый гиперпараметр — это число деревьев. Чем больше деревьев — тем точнее модель. Но и тем больше риск переобучения. Обычно используют от ста до нескольких тысяч деревьев. И останавливаются, когда качество на валидации перестаёт улучшаться.</p>
+
+            <p>Второй гиперпараметр — это скорость обучения. Он определяет, насколько сильно каждое дерево влияет на итоговое предсказание. Маленькая скорость обучения — это медленное, но точное обучение. Большая скорость — быстрое, но менее точное. Обычно используют маленькие скорости. Например, ноль целых одна десятая. И компенсируют это большим числом деревьев.</p>
+
+            <p>Третий гиперпараметр — это максимальная глубина каждого дерева. В градиентном бустинге деревья обычно неглубокие. Глубина три-пять — это типичное значение. Потому что каждое дерево исправляет лишь небольшую часть ошибки. И не должно переобучаться.</p>
+
+            <p>Четвёртый гиперпараметр — это подвыборка данных для каждого дерева. Можно обучать каждое дерево не на всех данных, а на случайной части. Это уменьшает корреляцию между деревьями. И улучшает качество.</p>
+
+            <p><strong>Популярные реализации.</strong> Первая реализация — это XGBoost. По-русски это звучит как экс-джи-буст. Это одна из самых популярных библиотек. Она известна своей скоростью и качеством. И часто используется в соревнованиях по машинному обучению.</p>
+
+            <p>Вторая реализация — это LightGBM. По-русски это звучит как лайт-джи-би-эм. Она создана компанией Майкрософт. И отличается высокой скоростью обучения. Особенно на больших данных.</p>
+
+            <p>Третья реализация — это CatBoost. По-русски это звучит как кэт-буст. Она создана компанией Яндекс. И отличается хорошей работой с категориальными признаками. А также устойчивостью к переобучению.</p>
+
+            <p>Все три реализации очень мощные. И выбор между ними часто зависит от задачи и от предпочтений команды.</p>
+
+            <p><strong>Преимущества градиентного бустинга.</strong> Первое преимущество — это очень высокое качество. Градиентный бустинг часто показывает лучшее качество на табличных данных. Он превосходит и линейные модели, и случайный лес, и даже нейронные сети в задачах табличного анализа.</p>
+
+            <p>Второе преимущество — это гибкость настройки. Градиентный бустинг имеет много гиперпараметров. И их можно тонко настраивать под конкретную задачу. Это позволяет достичь очень высокого качества.</p>
+
+            <p>Третье преимущество — это работа с разными типами данных. Градиентный бустинг хорошо работает и с числовыми, и с категориальными признаками. Некоторые реализации умеют напрямую обрабатывать категории.</p>
+
+            <p>Четвёртое преимущество — это обработка пропусков. Многие реализации градиентного бустинга умеют работать с пропущенными значениями. Без предварительного заполнения.</p>
+
+            <p><strong>Ограничения градиентного бустинга.</strong> Первое ограничение — это склонность к переобучению. Без аккуратной настройки гиперпараметров градиентный бустинг может переобучиться. Особенно если деревьев много. А скорость обучения большая.</p>
+
+            <p>Второе ограничение — это долгое обучение. Градиентный бустинг требует последовательного обучения. Каждое дерево зависит от предыдущих. Поэтому обучение занимает больше времени, чем у случайного леса.</p>
+
+            <p>Третье ограничение — это меньшая интерпретируемость. Как и случайный лес, градиентный бустинг — это ансамбль деревьев. Его нельзя нарисовать. И сложно объяснить.</p>
+
+            <p>Четвёртое ограничение — это чувствительность к гиперпараметрам. Качество градиентного бустинга сильно зависит от настройки. Неправильная настройка может дать плохой результат. Это требует опыта.</p>
+
+            <h4>Сравнение случайного леса и градиентного бустинга</h4>
+
+            <p>По качеству градиентный бустинг обычно лучше. Он часто показывает более высокую точность. Особенно на сложных задачах. Случайный лес немного уступает.</p>
+
+            <p>По скорости обучения случайный лес быстрее. Он обучается параллельно. А градиентный бустинг — последовательно. Поэтому на больших данных случайный лес часто быстрее.</p>
+
+            <p>По устойчивости к переобучению случайный лес лучше. Он реже переобучается. Градиентный бустинг требует аккуратной настройки.</p>
+
+            <p>По интерпретируемости оба алгоритма уступают одному дереву. Но у случайного леса проще оценить важность признаков. У градиентного бустинга это сложнее.</p>
+
+            <p>По требованиям к настройке случайный лес проще. Он часто даёт хорошее качество «из коробки». Градиентный бустинг требует опыта настройки.</p>
+
+            <p>Отсюда следует практический вывод. Если нужна простота и скорость — выбирайте случайный лес. Если нужно максимальное качество и есть время на настройку — выбирайте градиентный бустинг.</p>
+
+            <h4>Когда ансамбли работают хорошо</h4>
+
+            <p>Первое условие — задача сложная и нелинейная. Ансамбли хорошо справляются со сложными зависимостями. Особенно если есть взаимодействия между признаками.</p>
+
+            <p>Второе условие — данных достаточно. Ансамбли требуют много данных. Если данных мало — они могут переобучиться. Простые модели часто лучше работают на малых данных.</p>
+
+            <p>Третье условие — табличные данные. Ансамбли особенно хорошо работают именно на табличных данных. Для изображений и текстов лучше подходят нейронные сети.</p>
+
+            <p>Четвёртое условие — нужна точность, а не интерпретируемость. Ансамбли менее интерпретируемы, чем одно дерево. Если заказчику важно объяснить решение — лучше выбрать простое дерево.</p>
 
             <h4>Примеры применения по ролям аналитиков</h4>
-            <p><strong>Аналитик данных</strong> использует перекрёстную проверку для сравнения нескольких моделей. Типичная задача — выбрать лучшую модель для прогноза оттока. Он строит три модели. Простую, среднюю и сложную. И сравнивает их с помощью перекрёстной проверки. Затем выбирает ту, которая показывает лучшее качество и при этом проще. Кроме того, аналитик данных использует кривые валидации для настройки гиперпараметров.</p>
-            <p><strong>Финансовый аналитик</strong> использует оценку качества моделей для кредитного скоринга. Типичная задача — проверить, насколько модель устойчива на разных выборках. Он применяет стратифицированную перекрёстную проверку. И смотрит на несколько метрик. Особенно на полноту и площадь под рок-кривой. Кроме того, финансовый аналитик использует кривые обучения для проверки, хватает ли данных.</p>
-            <p><strong>Продуктовый аналитик</strong> использует оценку качества для прогноза удержания. Типичная задача — выбрать между простой и сложной моделью. Он сравнивает их по перекрёстной проверке. И учитывает требования бизнеса. Если разница в качестве небольшая — выбирает простую. Кроме того, продуктовый аналитик использует оценку качества для проверки стабильности модели во времени.</p>
-            <p><strong>Веб-аналитик</strong> использует оценку качества для прогноза конверсии. Типичная задача — сравнить несколько моделей. Он использует перекрёстную проверку. И смотрит на площадь под рок-кривой. Потому что эта метрика не зависит от порога. Кроме того, веб-аналитик использует оценку качества для проверки утечек данных.</p>
-            <p><strong>Специалист по аналитике бизнес-данных</strong> использует оценку качества для выбора модели для дашбордов. Типичная задача — обеспечить стабильность прогнозов. Он использует перекрёстную проверку и проверку на разных периодах. И выбирает модель с самым стабильным качеством. Кроме того, такой специалист использует оценку качества для проверки аномалий.</p>
-            <p><strong>Аналитик больших данных</strong> использует оценку качества для выбора модели из нескольких кандидатов. Типичная задача — сравнить десятки моделей. Он использует случайный поиск для настройки гиперпараметров. И перекрёстную проверку для оценки. Кроме того, аналитик больших данных использует оценку качества для контроля переобучения.</p>
-            <p><strong>Маркетинговый аналитик</strong> использует оценку качества для выбора модели таргетинга. Типичная задача — выбрать модель, которая лучше всего ранжирует клиентов по вероятности покупки. Он использует площадь под рок-кривой. И оценивает не только качество, но и бизнес-эффект. Кроме того, маркетинговый аналитик использует оценку качества для проверки на разных сегментах.</p>
-            <p><strong>Бизнес-аналитик</strong> использует оценку качества для прогноза успеха проектов. Типичная задача — выбрать модель, которая даёт понятные и обоснованные прогнозы. Он использует не только метрики, но и анализ ошибок. Кроме того, бизнес-аналитик использует оценку качества для обоснования решений.</p>
-            <p><strong>Системный аналитик</strong> использует оценку качества для прогноза сбоев. Типичная задача — выбрать модель с высокой полнотой. Потому что пропустить сбой дороже, чем допустить ложную тревогу. Он использует метрику полноты и площадь под рок-кривой. Кроме того, системный аналитик использует оценку качества для проверки на разных типах сбоев.</p>
-            <p><strong>Специалист по анализу пользовательского опыта</strong> использует оценку качества для прогноза удовлетворённости. Типичная задача — выбрать модель, которая хорошо объясняет поведение пользователей. Он использует не только метрики, но и анализ важности признаков. Кроме того, такой специалист использует оценку качества для проверки на разных группах пользователей.</p>
+
+            <p><strong>Аналитик данных</strong> использует ансамбли для задач, где нужно максимальное качество. Типичная задача — прогнозирование оттока клиентов. Случайный лес или градиентный бустинг показывают здесь лучшее качество. Ещё одна задача — прогнозирование покупки. Или предсказание конверсии. Кроме того, аналитик данных использует ансамбли для оценки важности признаков.</p>
+
+            <p><strong>Финансовый аналитик</strong> использует ансамбли для кредитного скоринга. Градиентный бустинг показывает здесь лучшее качество. И банки активно его используют. Ещё одна задача — выявление мошенничества. Кроме того, финансовый аналитик применяет ансамбли для прогнозирования финансовых показателей.</p>
+
+            <p><strong>Продуктовый аналитик</strong> использует ансамбли для прогнозирования продуктовых метрик. Типичная задача — прогноз удержания пользователей. Или прогноз среднего дохода на пользователя. Ещё одна задача — сегментация пользователей. Случайный лес помогает найти группы пользователей со схожим поведением.</p>
+
+            <p><strong>Веб-аналитик</strong> использует ансамбли для прогнозирования конверсии. Типичная задача — предсказание, совершит ли пользователь покупку. Или кликнет ли он по рекламе. Ещё одна задача — атрибуция. Ансамбли помогают определить, какие каналы привлечения наиболее важны.</p>
+
+            <p><strong>Специалист по аналитике бизнес-данных</strong> использует ансамбли для построения прогнозных дашбордов. Типичная задача — прогноз ключевых показателей. Ещё одна задача — поиск аномалий в отчётности. Случайный лес хорошо справляется с выявлением подозрительных значений.</p>
+
+            <p><strong>Аналитик больших данных</strong> использует ансамбли очень часто. Это его основной инструмент для табличных данных. Типичная задача — построение прогнозных моделей на больших данных. Кроме того, аналитик больших данных применяет ансамбли для отбора признаков.</p>
+
+            <p><strong>Маркетинговый аналитик</strong> использует ансамбли для таргетинга рекламы. Типичная задача — предсказание отклика на рекламу. Или вероятности покупки. Ещё одна задача — оценка эффективности каналов.</p>
+
+            <p><strong>Бизнес-аналитик</strong> использует ансамбли для прогнозирования успеха проектов. Типичная задача — предсказание вероятности успешного завершения проекта. Ещё одна задача — оценка рисков.</p>
+
+            <p><strong>Системный аналитик</strong> использует ансамбли для прогнозирования сбоев системы. Типичная задача — предсказание вероятности сбоя. Ещё одна задача — классификация инцидентов.</p>
+
+            <p><strong>Специалист по анализу пользовательского опыта</strong> использует ансамбли для прогнозирования удовлетворённости. Типичная задача — предсказание оценки или отзыва. Ещё одна задача — анализ поведения пользователей.</p>
 
             <h4>Подведём итог блока</h4>
-            <p>Давайте соберём всё вместе. Мы разобрали оценку качества моделей и выбор алгоритма. Мы увидели, почему одной метрики недостаточно. Мы разобрали перекрёстную проверку. Это главный инструмент оценки. Она даёт стабильную и честную оценку качества. Мы разобрали стратифицированную проверку и проверку для временных рядов. Мы разобрали подбор гиперпараметров. Это поиск по сетке, случайный поиск и байесовская оптимизация. Мы разобрали, как распознать переобучение и недообучение с помощью кривых обучения и кривых валидации. Мы разобрали проблему утечки данных и способы её избежать. И наконец, увидели конкретные примеры применения в работе разных аналитиков.</p>
-            <p>Запомните главное. Оценка качества — это не формальность. Это защита от самообмана. Специалист по данным должен уметь честно оценивать свою модель. А не подгонять оценку под желаемый результат. И это требует дисциплины. И понимания методологии.</p>
-            <p>Кроме того, выбор финальной модели — это не только вопрос метрик. Это компромисс между качеством, скоростью, интерпретируемостью и стоимостью. И этот компромисс зависит от задачи. И от требований бизнеса. Специалист по данным должен уметь обосновать свой выбор. А не просто сказать «эта модель точнее».</p>
+
+            <p>Давайте соберём всё вместе. Мы разобрали ансамбли. Мы увидели два главных подхода. Это бэггинг и бустинг. Бэггинг — это параллельное обучение. Бустинг — это последовательное обучение. Мы разобрали случайный лес. Это ансамбль деревьев на основе бэггинга. Каждое дерево обучается на случайной подвыборке данных и признаков. Итоговое предсказание — это голосование или усреднение. Мы разобрали градиентный бустинг. Это ансамбль деревьев на основе бустинга. Каждое дерево исправляет ошибки предыдущих. Итоговое предсказание — это взвешенная сумма. Мы познакомились с популярными реализациями градиентного бустинга. Это XGBoost, LightGBM и CatBoost. Мы сравнили случайный лес и градиентный бустинг. И увидели, что каждый хорош в своих задачах. И наконец, увидели конкретные примеры применения в работе разных аналитиков.</p>
+
+            <p>Запомните главное. Ансамбли — это не просто «много деревьев». Это принципиально другой подход к построению моделей. Один алгоритм учится на данных. Ансамбль учится на ошибках друг друга. И это даёт качество, недостижимое для одной модели. Ансамбли — это основной инструмент для табличных данных в современном машинном обучении. И владение ими — обязательное требование для специалиста по данным.</p>
+
+            <p>Но у ансамблей есть цена. Это меньшая интерпретируемость. Мы теряем возможность нарисовать дерево и объяснить заказчику. Мы получаем чёрный ящик. И это компромисс. Иногда он оправдан. А иногда — нет. Поэтому важно понимать, когда ансамбли действительно нужны. А когда можно обойтись простой моделью.</p>
 
             <!-- СЛОВАРЬ ТЕРМИНОВ -->
             <div class="dark-block">
                 <div class="dark-block-title">📖 Словарь терминов и аббревиатур</div>
                 <table class="dark-table">
-                    <thead><tr><th style="width:22%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr></thead>
+                    <thead>
+                        <tr><th style="width:22%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr>
+                    </thead>
                     <tbody>
-                        <tr><td class="term">Перекрёстная проверка</td><td>Cross-Validation</td><td>Оценка на нескольких разбиениях данных</td></tr>
-                        <tr><td class="term">K-Fold</td><td>K-Fold CV</td><td>Разбиение на K блоков</td></tr>
-                        <tr><td class="term">Стратифицированная CV</td><td>Stratified CV</td><td>С сохранением пропорции классов</td></tr>
-                        <tr><td class="term">Time Series CV</td><td>Time Series CV</td><td>Для временных рядов, расширяющееся окно</td></tr>
-                        <tr><td class="term">Гиперпараметр</td><td>Hyperparameter</td><td>Параметр, задаваемый человеком</td></tr>
-                        <tr><td class="term">Grid Search</td><td>Grid Search</td><td>Перебор всех комбинаций</td></tr>
-                        <tr><td class="term">Random Search</td><td>Random Search</td><td>Случайные комбинации</td></tr>
-                        <tr><td class="term">Bayesian Optimization</td><td>Bayesian Optimization</td><td>Умный поиск на основе истории</td></tr>
-                        <tr><td class="term">Кривые обучения</td><td>Learning Curves</td><td>Зависимость от размера выборки</td></tr>
-                        <tr><td class="term">Кривые валидации</td><td>Validation Curves</td><td>Зависимость от гиперпараметра</td></tr>
-                        <tr><td class="term">Переобучение</td><td>Overfitting</td><td>Хорошо на train, плохо на новых</td></tr>
-                        <tr><td class="term">Недообучение</td><td>Underfitting</td><td>Плохо и на train, и на новых</td></tr>
-                        <tr><td class="term">Утечка данных</td><td>Data Leakage</td><td>Использование информации из будущего</td></tr>
-                        <tr><td class="term">Baseline</td><td>Baseline</td><td>Простейшая модель для сравнения</td></tr>
-                        <tr><td class="term">Hold-out</td><td>Hold-out</td><td>Отложенная выборка</td></tr>
+                        <tr><td class="term">Ансамбль</td><td>Ensemble</td><td>Комбинация нескольких моделей</td></tr>
+                        <tr><td class="term">Бэггинг</td><td>Bagging</td><td>Параллельное обучение на случайных подвыборках</td></tr>
+                        <tr><td class="term">Бустинг</td><td>Boosting</td><td>Последовательное обучение на ошибках предыдущих</td></tr>
+                        <tr><td class="term">Бутстрэп</td><td>Bootstrap</td><td>Случайная выборка с возвращением</td></tr>
+                        <tr><td class="term">Случайный лес</td><td>Random Forest</td><td>Ансамбль деревьев на основе бэггинга</td></tr>
+                        <tr><td class="term">Градиентный бустинг</td><td>Gradient Boosting</td><td>Ансамбль деревьев на основе бустинга</td></tr>
+                        <tr><td class="term">Остаток</td><td>Residual</td><td>Разница между истиной и предсказанием</td></tr>
+                        <tr><td class="term">Скорость обучения</td><td>Learning Rate</td><td>Насколько сильно каждое дерево меняет предсказание</td></tr>
+                        <tr><td class="term">XGBoost</td><td>Extreme Gradient Boosting</td><td>Популярная реализация бустинга</td></tr>
+                        <tr><td class="term">LightGBM</td><td>Light Gradient Boosting Machine</td><td>Быстрая реализация от Microsoft</td></tr>
+                        <tr><td class="term">CatBoost</td><td>Categorical Boosting</td><td>Реализация от Яндекса, хороша с категориями</td></tr>
+                        <tr><td class="term">Важность признаков</td><td>Feature Importance</td><td>Оценка вклада признака в предсказание</td></tr>
+                        <tr><td class="term">Разброс</td><td>Variance</td><td>Чувствительность модели к данным</td></tr>
+                        <tr><td class="term">Смещение</td><td>Bias</td><td>Систематическая ошибка модели</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -769,7 +891,7 @@
         </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
@@ -787,19 +909,19 @@
 (function () {
     'use strict';
 
-    const TOTAL_LECTURES = 25;
+    const TOTAL_LECTURES = 26;
     const totalDurationMs = (28 * 60 + 30) * 1000;
     const autoNextDelayMs = 2000;
     const AUTOSTART_PARAM = 'autostart';
 
     const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-    let currentLecture = 19;
+    let currentLecture = 18;
     const match = fileName.match(/Лекция\s*(\d+)\.html/i);
     if (match) {
         currentLecture = parseInt(match[1], 10);
     } else {
         const el = document.getElementById('currentNum');
-        if (el) currentLecture = parseInt(el.textContent, 10) || 19;
+        if (el) currentLecture = parseInt(el.textContent, 10) || 18;
     }
     if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
     if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
@@ -856,9 +978,14 @@
     document.addEventListener('keydown', (e) => {
         const tag = e.target && e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.key === 'ArrowLeft' && prev) window.location.href = 'Лекция ' + prev + '.html';
-        else if (e.key === 'ArrowRight' && next) window.location.href = 'Лекция ' + next + '.html';
-        else if (e.key === 'Home') window.location.href = 'index.html';
+
+        if (e.key === 'ArrowLeft' && prev) {
+            window.location.href = 'Лекция ' + prev + '.html';
+        } else if (e.key === 'ArrowRight' && next) {
+            window.location.href = 'Лекция ' + next + '.html';
+        } else if (e.key === 'Home') {
+            window.location.href = 'index.html';
+        }
     });
 
     function initScroll() {
@@ -873,10 +1000,31 @@
         let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
         let startS = 0, startP = 0, maxS = 0, maxP = 0;
 
-        function setBadge(text, color) { if (!badge) return; badge.style.display = 'block'; badge.textContent = text; badge.style.borderColor = color; }
-        function measure() { maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0); maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0); }
-        function fmt(ms) { const m = Math.floor(ms / 60000); const s = Math.floor((ms % 60000) / 1000); return m + ':' + String(s).padStart(2, '0'); }
-        function playAudio() { if (!audio) return; const p = audio.play(); if (p && typeof p.catch === 'function') { p.catch(err => { console.warn('[AutoAudio]', err.message); setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308'); }); } }
+        function setBadge(text, color) {
+            if (!badge) return;
+            badge.style.display = 'block';
+            badge.textContent = text;
+            badge.style.borderColor = color;
+        }
+        function measure() {
+            maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0);
+            maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0);
+        }
+        function fmt(ms) {
+            const m = Math.floor(ms / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            return m + ':' + String(s).padStart(2, '0');
+        }
+        function playAudio() {
+            if (!audio) return;
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(err => {
+                    console.warn('[AutoAudio]', err.message);
+                    setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308');
+                });
+            }
+        }
         function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
         function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
 
@@ -887,34 +1035,55 @@
             measure();
             studentBlock.scrollTop = startS + (maxS - startS) * fraction;
             speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
-            if (badge) { badge.textContent = '▶ ' + fmt(elapsed) + ' / ' + fmt(totalDurationMs); badge.style.borderColor = '#16a34a'; }
+            if (badge) {
+                badge.textContent = '▶ ' + fmt(elapsed) + ' / ' + fmt(totalDurationMs);
+                badge.style.borderColor = '#16a34a';
+            }
             if (fraction >= 1) { finish(); return; }
             rafId = requestAnimationFrame(animate);
         }
 
         function startOrResume() {
-            if (completed) { pausedElapsed = 0; completed = false; studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0; resetAudio(); }
-            measure(); startS = studentBlock.scrollTop; startP = speakerBlock.scrollTop;
-            startedAt = performance.now(); isRunning = true;
-            studentBlock.style.scrollBehavior = 'auto'; speakerBlock.style.scrollBehavior = 'auto';
-            cancelAnimationFrame(rafId); rafId = requestAnimationFrame(animate);
+            if (completed) {
+                pausedElapsed = 0; completed = false;
+                studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0;
+                resetAudio();
+            }
+            measure();
+            startS = studentBlock.scrollTop;
+            startP = speakerBlock.scrollTop;
+            startedAt = performance.now();
+            isRunning = true;
+            studentBlock.style.scrollBehavior = 'auto';
+            speakerBlock.style.scrollBehavior = 'auto';
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(animate);
             playAudio();
         }
         function pause() {
             if (isRunning) pausedElapsed += performance.now() - startedAt;
-            isRunning = false; cancelAnimationFrame(rafId);
+            isRunning = false;
+            cancelAnimationFrame(rafId);
             setBadge('⏸ ПАУЗА ' + fmt(pausedElapsed), '#dc2626');
-            studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior;
+            studentBlock.style.scrollBehavior = studentBehavior;
+            speakerBlock.style.scrollBehavior = speakerBehavior;
             pauseAudio();
         }
         function finish() {
-            isRunning = false; completed = true; cancelAnimationFrame(rafId);
-            measure(); studentBlock.scrollTop = maxS; speakerBlock.scrollTop = maxP;
-            studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior;
+            isRunning = false; completed = true;
+            cancelAnimationFrame(rafId);
+            measure();
+            studentBlock.scrollTop = maxS;
+            speakerBlock.scrollTop = maxP;
+            studentBlock.style.scrollBehavior = studentBehavior;
+            speakerBlock.style.scrollBehavior = speakerBehavior;
+
             const nextLec = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
             if (nextLec) {
                 setBadge('✅ ГОТОВО → Лекция ' + nextLec, '#16a34a');
-                setTimeout(() => { location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1'; }, autoNextDelayMs);
+                setTimeout(() => {
+                    location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1';
+                }, autoNextDelayMs);
             } else {
                 setBadge('✅ КУРС ЗАВЕРШЕН', '#16a34a');
                 pauseAudio();
@@ -926,7 +1095,10 @@
             if (e.repeat) return;
             const t = e.target; const tag = t && t.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-            if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggle(); }
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+            }
         }, true);
 
         if (badge) badge.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
@@ -944,11 +1116,16 @@
             const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
             history.replaceState(null, '', clean);
             setTimeout(startOrResume, 500);
-        } else { setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568'); }
+        } else {
+            setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568');
+        }
     }
 
-    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initScroll, { once: true }); }
-    else { initScroll(); }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScroll, { once: true });
+    } else {
+        initScroll();
+    }
 })();
 </script>
 

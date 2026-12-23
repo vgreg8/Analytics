@@ -3,104 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 15. Логистическая регрессия: линейный алгоритм для классификации</title>
+    <title>Лекция 15. Метод k-ближайших соседей: «скажи мне, кто твои соседи»</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
-
         .student-view { width: 66.66%; height: 100vh; background: #ffffff; padding: 35px 40px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px solid #e2e8f0; overflow-y: auto; scroll-behavior: smooth; }
         .speaker-notes { width: 33.34%; height: 100%; background: #1a202c; color: #edf2f7; padding: 30px; overflow-y: auto; }
-
-        .slide-header { font-size: 26px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
+        .slide-header { font-size: 24px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
         .slide-body { flex-grow: 1; display: flex; flex-direction: column; gap: 18px; padding: 5px 0; }
-        .slide-footer { font-size: 13px; color: #64748b; text-align: right; margin-top: 12px; }
-
+        .slide-footer { font-size: 13px; color: #a0aec0; text-align: right; margin-top: 12px; }
         .chart-box { background: #f7fafc; border: 2.5px dashed #cbd5e0; padding: 20px; border-radius: 12px; }
-        .chart-box strong { font-size: 17px; display: block; margin-bottom: 8px; color: #0f172a; }
-        .chart-box p { font-size: 14px; color: #1e293b; line-height: 1.5; }
-
-        .viz-card { background: #ffffff; border: 2px solid #cbd5e0; border-radius: 12px; padding: 18px; box-shadow: 0 4px 10px rgba(15,23,42,0.06); }
-        .viz-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-        .viz-caption { font-size: 13px; color: #1e293b; margin-top: 10px; line-height: 1.6; }
-        .viz-caption strong { color: #0f172a; font-weight: 700; }
-
+        .chart-box strong { font-size: 16px; display: block; margin-bottom: 6px; }
+        .chart-box p { font-size: 13px; color: #4a5568; line-height: 1.45; }
+        .viz-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
+        .viz-title { font-size: 14px; font-weight: bold; color: #1a365d; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .viz-caption { font-size: 11.5px; color: #4a5568; margin-top: 8px; line-height: 1.45; }
+        .viz-caption strong { color: #2d3748; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .stat-box { border-radius: 10px; padding: 14px; text-align: center; border: 2px solid; }
         .stat-box .stat-icon { font-size: 26px; }
-        .stat-box .stat-number { font-size: 18px; font-weight: 900; margin-top: 4px; }
-        .stat-box .stat-label { font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.35; font-weight: 600; }
-        .stat-box.tp { background: #f0fff4; border-color: #9ae6b4; }
-        .stat-box.tp .stat-number { color: #276749; }
-        .stat-box.fp { background: #fff5f5; border-color: #fc8181; }
-        .stat-box.fp .stat-number { color: #9b2c2c; }
-        .stat-box.fn { background: #fffaf0; border-color: #fbd38d; }
-        .stat-box.fn .stat-number { color: #975a16; }
-        .stat-box.tn { background: #ebf8ff; border-color: #90cdf4; }
-        .stat-box.tn .stat-number { color: #2b6cb0; }
-
-        .formula-box { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f1f5f9; padding: 18px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 14px rgba(15,23,42,0.3); }
-        .formula-main { font-family: 'Courier New', monospace; font-size: 16px; letter-spacing: 0.5px; color: #93c5fd; font-weight: 700; }
-        .formula-example { font-size: 13px; color: #e2e8f0; margin-top: 8px; line-height: 1.5; }
-
-        .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 12px; margin: 2px 2px 2px 0; font-weight: 600; }
+        .stat-box .stat-number { font-size: 13px; font-weight: 900; margin-top: 4px; }
+        .stat-box .stat-label { font-size: 10.5px; color: #4a5568; margin-top: 2px; line-height: 1.3; }
+        .stat-box.eucl { background: #ebf8ff; border-color: #90cdf4; }
+        .stat-box.eucl .stat-number { color: #2b6cb0; }
+        .stat-box.manh { background: #fffaf0; border-color: #fbd38d; }
+        .stat-box.manh .stat-number { color: #975a16; }
+        .stat-box.cos { background: #f0fff4; border-color: #9ae6b4; }
+        .stat-box.cos .stat-number { color: #276749; }
+        .formula-box { background: linear-gradient(135deg, #1a202c, #2d3748); color: #edf2f7; padding: 16px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .formula-main { font-family: 'Courier New', monospace; font-size: 14px; letter-spacing: 0.5px; color: #90cdf4; }
+        .formula-example { font-size: 11.5px; color: #cbd5e0; margin-top: 8px; line-height: 1.5; }
+        .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; font-weight: 500; }
         .tag.green { background: #f0fff4; color: #276749; }
         .tag.red { background: #fff5f5; color: #9b2c2c; }
         .tag.orange { background: #fffaf0; color: #975a16; }
         .tag.purple { background: #faf5ff; color: #553c9a; }
-
-        .callout { background: #fffbeb; border-left: 5px solid #f59e0b; padding: 14px 18px; border-radius: 6px; }
-        .callout strong { color: #92400e; font-size: 14px; }
-        .callout p { font-size: 13px; color: #451a03; margin-top: 4px; line-height: 1.5; }
+        .callout { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; }
+        .callout strong { color: #92400e; font-size: 13px; }
+        .callout p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.45; }
         .callout.warn { background: #fff5f5; border-left-color: #e53e3e; }
         .callout.warn strong { color: #9b2c2c; }
         .callout.warn p { color: #742a2a; }
         .callout.ok { background: #f0fff4; border-left-color: #38a169; }
         .callout.ok strong { color: #276749; }
         .callout.ok p { color: #22543d; }
-
-        .role-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .role-table th { background: #1a365d; color: white; padding: 10px 12px; text-align: left; font-weight: 700; }
-        .role-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; line-height: 1.45; }
-        .role-table tr:nth-child(even) td { background: #f8fafc; }
+        .role-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+        .role-table th { background: #1a365d; color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
+        .role-table td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
+        .role-table tr:nth-child(even) td { background: #f7fafc; }
         .role-table .role-emoji { font-size: 16px; }
-
-        .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .compare-table th { background: #1a365d; color: white; padding: 10px 12px; text-align: left; font-weight: 700; }
-        .compare-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; line-height: 1.45; }
-        .compare-table tr:nth-child(even) td { background: #f8fafc; }
-
-        .confusion-grid { display: grid; grid-template-columns: 130px 1fr 1fr; grid-template-rows: 45px 1fr 1fr; gap: 6px; max-width: 520px; margin: 0 auto; }
-        .cf-header { background: #1a365d; color: white; font-size: 13px; font-weight: bold; padding: 10px; text-align: center; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
-        .cf-side { background: #2d3748; color: white; font-size: 13px; font-weight: bold; padding: 10px; text-align: center; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
-        .cf-cell { padding: 16px 10px; text-align: center; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); }
-        .cf-cell .cf-name { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-        .cf-cell .cf-value { font-size: 28px; font-weight: 900; margin-top: 4px; }
-        .cf-cell .cf-sub { font-size: 11px; opacity: 0.85; margin-top: 4px; font-weight: 600; }
-        .cf-tp { background: #c6f6d5; color: #22543d; }
-        .cf-fp { background: #fed7d7; color: #742a2a; }
-        .cf-fn { background: #fefcbf; color: #744210; }
-        .cf-tn { background: #bee3f8; color: #2a4365; }
-
-        /* SVG styles — усиленный контраст и размеры */
-        .axis { stroke: #334155; stroke-width: 2; }
-        .grid-line { stroke: #cbd5e0; stroke-width: 1; }
-        .label { font-family: 'Segoe UI', sans-serif; font-size: 12px; fill: #1e293b; font-weight: 600; }
-        .label-strong { font-family: 'Segoe UI', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
-        .label-small { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #475569; font-weight: 500; }
-
+        .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
+        .compare-table td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
+        .compare-table tr:nth-child(even) td { background: #f7fafc; }
+        /* SVG styles */
+        .axis { stroke: #4a5568; stroke-width: 1.5; }
+        .grid-line { stroke: #e2e8f0; stroke-width: 0.8; }
+        .label { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #4a5568; }
+        .label-strong { font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 700; fill: #1a365d; }
+        .label-small { font-family: 'Segoe UI', sans-serif; font-size: 9.5px; fill: #718096; }
+        .classA { fill: #3182ce; stroke: #ffffff; stroke-width: 1.5; }
+        .classB { fill: #dd6b20; stroke: #ffffff; stroke-width: 1.5; }
+        .new-point { fill: #e53e3e; stroke: #ffffff; stroke-width: 2; }
+        .circle-k1 { fill: none; stroke: #e53e3e; stroke-width: 1.8; stroke-dasharray: 6 3; }
+        .circle-k3 { fill: none; stroke: #d69e2e; stroke-width: 1.8; stroke-dasharray: 6 3; }
+        .circle-k7 { fill: none; stroke: #38a169; stroke-width: 1.8; stroke-dasharray: 6 3; }
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
         .links-hub { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-        .video-btn { text-decoration: none; padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: bold; color: white; display: flex; align-items: center; gap: 6px; transition: transform 0.2s, background 0.2s; cursor: pointer; border: none; }
+        .video-btn { text-decoration: none; padding: 9px 14px; border-radius: 6px; font-size: 12px; font-weight: bold; color: white; display: flex; align-items: center; gap: 6px; transition: transform 0.2s, background 0.2s; cursor: pointer; border: none; }
         .video-btn:hover { transform: translateY(-2px); }
         .rt-btn { background: #00a877; }
         .rt-btn:hover { background: #008f65; }
-        .stop-btn { background: #dc2626; }
-        .stop-btn:hover { background: #b91c1c; }
-
+        .stop-btn { background: #dc143c; }
+        .stop-btn:hover { background: #b01030; }
         .notes-header { font-size: 17px; color: #63b3ed; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4a5568; padding-bottom: 10px; }
         .lecture-text { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; text-align: justify; }
         .lecture-text p { margin-bottom: 14px; }
@@ -108,7 +86,6 @@
         .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
-
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
         .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
         .dark-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
@@ -116,10 +93,9 @@
         .dark-table td { padding: 6px 9px; border-bottom: 1px solid #2d3748; color: #cbd5e0; vertical-align: top; line-height: 1.4; }
         .dark-table tr:nth-child(even) td { background: #2a3242; }
         .dark-table .term { font-weight: bold; color: #90cdf4; white-space: nowrap; }
-
-        .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); }
+        .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); font-family: 'Segoe UI', Tahoma, sans-serif; }
         .lecture-nav .nav-progress { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); border-radius: 0 3px 3px 0; }
-        .lecture-nav .nav-btn-arrow { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .lecture-nav .nav-btn-arrow { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; }
         .lecture-nav .nav-btn-arrow:hover:not(:disabled) { background: rgba(59, 130, 246, 0.25); border-color: rgba(59, 130, 246, 0.6); color: white; transform: translateY(-2px); }
         .lecture-nav .nav-btn-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
         .lecture-nav .nav-btn-arrow .arrow-icon { font-size: 16px; line-height: 1; }
@@ -137,539 +113,406 @@
             .lecture-nav .nav-btn-arrow { padding: 8px 12px; }
             .lecture-nav .nav-btn-arrow .arrow-label .arrow-title { max-width: 90px; font-size: 11px; }
             .grid-2, .grid-3, .stat-grid { grid-template-columns: 1fr; }
-            .confusion-grid { grid-template-columns: 90px 1fr 1fr; }
         }
-
-        @keyframes pulseThreshold {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+        @keyframes pulseRed {
+            0%, 100% { r: 8; opacity: 1; }
+            50% { r: 10; opacity: 0.85; }
         }
-        .pulse-threshold { animation: pulseThreshold 2s ease-in-out infinite; }
+        .pulse-new { animation: pulseRed 2s ease-in-out infinite; }
+        @keyframes dashMove {
+            to { stroke-dashoffset: -20; }
+        }
+        .dash-animated { animation: dashMove 2s linear infinite; }
     </style>
 </head>
 <body>
 
     <div class="student-view">
         <div class="slide-header">
-            Лекция 15. Логистическая регрессия: линейный алгоритм для классификации
+            Лекция 15. Метод k-ближайших соседей: «скажи мне, кто твои соседи»
         </div>
 
         <div class="slide-body">
 
-            <!-- HERO -->
             <div class="chart-box" style="background: #ebf8ff; border-color: #90cdf4;">
                 <strong style="color: #2b6cb0;">🎯 Главная идея</strong>
-                <p>Несмотря на название, <strong>логистическая регрессия — это алгоритм классификации</strong>, а не регрессии. Внутри она вычисляет линейную комбинацию признаков (как регрессия), затем пропускает её через <strong>сигмоиду</strong> — получается вероятность от 0 до 1. А порог превращает вероятность в класс. Главное преимущество — <strong>вероятностная оценка и интерпретируемость</strong>.</p>
+                <p>Чтобы предсказать значение для нового объекта, нужно найти <strong>k похожих объектов</strong> в обучающей выборке. Для классификации — голосование соседей. Для регрессии — усреднение их значений. У алгоритма <strong>нет явной фазы обучения</strong>: все вычисления происходят в момент предсказания.</p>
             </div>
 
-            <!-- ФОРМУЛА -->
-            <div class="formula-box">
-                <div class="formula-main">p(y=1|x) = σ(β₀ + β₁·x₁ + … + βₙ·xₙ)</div>
-                <div class="formula-example">σ(z) = 1 / (1 + e^(−z)) — сигмоида переводит любое число в вероятность [0, 1]</div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 1: СИГМОИДА -->
+            <!-- ВИЗУАЛИЗАЦИЯ 1: ГЛАВНАЯ КАРТИНКА С КРУГАМИ k=1, k=3, k=7 -->
             <div class="viz-card">
-                <div class="viz-title">📈 Сигмоида: как линейная комбинация превращается в вероятность</div>
-                <svg viewBox="0 0 540 330" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="330" fill="#ffffff"/>
+                <div class="viz-title">🎯 Как работает метод: новый объект и три значения k</div>
+                <svg viewBox="0 0 520 400" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="520" height="400" fill="#ffffff"/>
 
                     <!-- Grid -->
-                    <line x1="60" y1="265" x2="500" y2="265" class="grid-line"/>
-                    <line x1="60" y1="197" x2="500" y2="197" class="grid-line"/>
-                    <line x1="60" y1="130" x2="500" y2="130" class="grid-line"/>
-                    <line x1="60" y1="62"  x2="500" y2="62"  class="grid-line"/>
+                    <line x1="40" y1="180" x2="480" y2="180" class="grid-line"/>
+                    <line x1="260" y1="20"  x2="260" y2="340" class="grid-line"/>
 
-                    <!-- Axes -->
-                    <line x1="60" y1="290" x2="500" y2="290" class="axis"/>
-                    <line x1="60" y1="30"  x2="60"  y2="290" class="axis"/>
+                    <!-- Circles -->
+                    <circle cx="260" cy="180" r="70" class="circle-k7"/>
+                    <circle cx="260" cy="180" r="48" class="circle-k3"/>
+                    <circle cx="260" cy="180" r="34" class="circle-k1"/>
 
-                    <!-- Y labels -->
-                    <text x="52" y="270" text-anchor="end" class="label-small">0.0</text>
-                    <text x="52" y="202" text-anchor="end" class="label-small">0.25</text>
-                    <text x="52" y="135" text-anchor="end" class="label-small">0.5</text>
-                    <text x="52" y="67"  text-anchor="end" class="label-small">0.75</text>
-                    <text x="52" y="55"  text-anchor="end" class="label-small">1.0</text>
+                    <!-- Far points (outside all circles) -->
+                    <circle cx="380" cy="260" r="6" class="classA"/>
+                    <circle cx="140" cy="120" r="6" class="classA"/>
+                    <rect x="374" y="144" width="12" height="12" rx="2" class="classB"/>
+                    <rect x="344" y="244" width="12" height="12" rx="2" class="classB"/>
 
-                    <!-- X labels -->
-                    <text x="60"  y="312" text-anchor="middle" class="label-small">−6</text>
-                    <text x="133" y="312" text-anchor="middle" class="label-small">−4</text>
-                    <text x="207" y="312" text-anchor="middle" class="label-small">−2</text>
-                    <text x="280" y="312" text-anchor="middle" class="label-small">0</text>
-                    <text x="353" y="312" text-anchor="middle" class="label-small">2</text>
-                    <text x="427" y="312" text-anchor="middle" class="label-small">4</text>
-                    <text x="500" y="312" text-anchor="middle" class="label-small">6</text>
+                    <!-- Within r=70 circle (k=7): 4 blue + 3 orange -->
+                    <circle cx="190" cy="150" r="6" class="classA"/>
+                    <circle cx="240" cy="240" r="6" class="classA"/>
+                    <circle cx="200" cy="180" r="6" class="classA"/>
+                    <circle cx="220" cy="210" r="6" class="classA"/>
+                    <!-- Orange within k=7 -->
+                    <rect x="274" y="194" width="12" height="12" rx="2" class="classB"/>
+                    <rect x="294" y="194" width="12" height="12" rx="2" class="classB"/>
+                    <rect x="284" y="164" width="12" height="12" rx="2" class="classB"/>
 
-                    <!-- Axis labels -->
-                    <text x="280" y="328" text-anchor="middle" class="label-strong">z = β₀ + β₁·x₁ + …</text>
-                    <text x="22" y="160" text-anchor="middle" class="label-strong" transform="rotate(-90 22 160)">Вероятность p</text>
+                    <!-- New point (center) -->
+                    <circle cx="260" cy="180" r="8" class="new-point pulse-new"/>
+                    <text x="260" y="184" text-anchor="middle" style="font-size: 9px; fill: #ffffff; font-weight: bold;">?</text>
 
-                    <!-- Sigmoid curve -->
-                    <path d="M 60 289 L 80 288 Q 120 287 150 280 Q 190 268 210 252 Q 240 230 255 197 Q 270 165 285 130 Q 300 95 320 73 Q 350 52 390 47 Q 440 45 500 45"
-                          fill="none" stroke="#2563eb" stroke-width="4"/>
-
-                    <!-- Midpoint (0, 0.5) -->
-                    <circle cx="280" cy="130" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
-                    <line x1="280" y1="130" x2="280" y2="290" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
-                    <line x1="60" y1="130" x2="280" y2="130" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
-                    <text x="292" y="120" class="label-strong" fill="#991b1b">порог = 0.5</text>
-                    <text x="292" y="205" class="label-small" fill="#991b1b">класс «да»</text>
-                    <text x="292" y="255" class="label-small" fill="#991b1b">класс «нет»</text>
-
-                    <!-- Asymptotes -->
-                    <line x1="60" y1="55" x2="500" y2="55" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>
-                    <line x1="60" y1="290" x2="500" y2="290" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>
-                    <text x="490" y="48" text-anchor="end" class="label-small" fill="#475569">p → 1</text>
-                    <text x="490" y="283" text-anchor="end" class="label-small" fill="#475569">p → 0</text>
+                    <!-- Legend -->
+                    <rect x="30" y="350" width="460" height="42" rx="6" fill="#f7fafc" stroke="#e2e8f0" stroke-width="1"/>
+                    <circle cx="50" cy="367" r="6" class="classA"/>
+                    <text x="62" y="371" class="label-small">Класс A</text>
+                    <rect x="130" y="361" width="12" height="12" rx="2" class="classB"/>
+                    <text x="148" y="371" class="label-small">Класс B</text>
+                    <circle cx="230" cy="367" r="8" class="new-point"/>
+                    <text x="244" y="371" class="label-small">Новый</text>
+                    <line x1="320" y1="367" x2="350" y2="367" stroke="#e53e3e" stroke-width="1.8" stroke-dasharray="6 3"/>
+                    <text x="356" y="371" class="label-small">k=1</text>
+                    <line x1="390" y1="367" x2="420" y2="367" stroke="#d69e2e" stroke-width="1.8" stroke-dasharray="6 3"/>
+                    <text x="426" y="371" class="label-small">k=3</text>
+                    <line x1="450" y1="367" x2="480" y2="367" stroke="#38a169" stroke-width="1.8" stroke-dasharray="6 3"/>
+                    <text x="486" y="371" class="label-small">k=7</text>
 
                     <!-- Annotations -->
-                    <text x="130" y="245" class="label-small" fill="#6b21a8" font-weight="700">большие отрицательные → вероятность ≈ 0</text>
-                    <text x="385" y="100" class="label-small" fill="#6b21a8" font-weight="700">большие положительные → вероятность ≈ 1</text>
+                    <text x="260" y="310" text-anchor="middle" class="label-small" fill="#276749">k=7: 4 синих + 3 оранжевых → класс A</text>
                 </svg>
                 <div class="viz-caption">
-                    <strong>Сигмоида</strong> — это S-образная кривая. Она переводит любое число (линейную комбинацию признаков) в вероятность от нуля до единицы. В точке <strong>z = 0 вероятность ровно 0.5</strong> — это стандартный порог классификации. Большие положительные z дают вероятность, близкую к 1, большие отрицательные — близкую к 0. Благодаря этому выход модели всегда интерпретируем.
+                    <strong>Красная точка</strong> — новый объект. Три пунктирные окружности показывают три варианта выбора k. При <strong>k=1</strong> ближайший сосед — оранжевый квадрат (класс B). При <strong>k=3</strong> три ближайших соседа оранжевые (класс B). При <strong>k=7</strong> соседей семь: 3 оранжевых и 4 синих, значит побеждает класс A. <strong>Один и тот же новый объект может получить разные предсказания</strong> в зависимости от выбора k.
                 </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 2: КАК РАБОТАЕТ ПРЕДСКАЗАНИЕ -->
-            <div class="viz-card">
-                <div class="viz-title">🔄 Путь от признаков к классу: три шага</div>
-                <svg viewBox="0 0 540 250" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="250" fill="#ffffff"/>
-
-                    <!-- Step 1 -->
-                    <rect x="15" y="60" width="150" height="110" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5"/>
-                    <text x="90" y="85" text-anchor="middle" class="label-strong" fill="#1e3a8a">1. Линейная комбинация</text>
-                    <text x="90" y="105" text-anchor="middle" class="label-small">z = β₀ + β₁x₁ + β₂x₂</text>
-                    <text x="90" y="125" text-anchor="middle" class="label-small">+ … + βₙxₙ</text>
-                    <text x="90" y="155" text-anchor="middle" class="label-small" fill="#2563eb" font-weight="700">получаем число z</text>
-
-                    <!-- Arrow 1 -->
-                    <text x="178" y="115" text-anchor="middle" class="label-strong" fill="#dc2626" style="font-size: 24px;">→</text>
-
-                    <!-- Step 2 -->
-                    <rect x="195" y="60" width="150" height="110" rx="10" fill="#faf5ff" stroke="#d8b4fe" stroke-width="2.5"/>
-                    <text x="270" y="85" text-anchor="middle" class="label-strong" fill="#6b21a8">2. Сигмоида</text>
-                    <text x="270" y="105" text-anchor="middle" class="label-small">p = σ(z)</text>
-                    <text x="270" y="125" text-anchor="middle" class="label-small">= 1 / (1 + e^(−z))</text>
-                    <text x="270" y="155" text-anchor="middle" class="label-small" fill="#6b21a8" font-weight="700">получаем вероятность</text>
-
-                    <!-- Arrow 2 -->
-                    <text x="358" y="115" text-anchor="middle" class="label-strong" fill="#dc2626" style="font-size: 24px;">→</text>
-
-                    <!-- Step 3 -->
-                    <rect x="375" y="60" width="150" height="110" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="2.5"/>
-                    <text x="450" y="85" text-anchor="middle" class="label-strong" fill="#166534">3. Порог</text>
-                    <text x="450" y="105" text-anchor="middle" class="label-small">если p ≥ 0.5 → «да»</text>
-                    <text x="450" y="125" text-anchor="middle" class="label-small">если p &lt; 0.5 → «нет»</text>
-                    <text x="450" y="155" text-anchor="middle" class="label-small" fill="#166534" font-weight="700">получаем класс</text>
-
-                    <!-- Bottom annotation -->
-                    <text x="270" y="210" text-anchor="middle" class="label-small" fill="#334155"><strong>Пример:</strong> z = 2 → σ(2) ≈ 0.88 → вероятность 88% → класс «да»</text>
-                    <text x="270" y="232" text-anchor="middle" class="label-small" fill="#334155"><strong>Пример:</strong> z = −2 → σ(−2) ≈ 0.12 → вероятность 12% → класс «нет»</text>
-                </svg>
-                <div class="viz-caption">
-                    Логистическая регрессия — это трёхступенчатый конвейер. Сначала <strong>линейная комбинация</strong> признаков даёт число z. Затем <strong>сигмоида</strong> превращает его в вероятность. Наконец, <strong>порог</strong> превращает вероятность в класс. Внутри — регрессия, снаружи — классификация.
-                </div>
-            </div>
-
-            <!-- ВИЗУАЛИЗАЦИЯ 3: ФУНКЦИЯ ПОТЕРЬ -->
-            <div class="viz-card">
-                <div class="viz-title">📉 Логистическая функция потерь: штраф за уверенные ошибки</div>
-                <svg viewBox="0 0 540 280" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="280" fill="#ffffff"/>
-
-                    <!-- Axes -->
-                    <line x1="60" y1="230" x2="490" y2="230" class="axis"/>
-                    <line x1="60" y1="20"  x2="60"  y2="230" class="axis"/>
-
-                    <text x="275" y="258" text-anchor="middle" class="label-strong">Предсказанная вероятность p</text>
-                    <text x="22" y="120" text-anchor="middle" class="label-strong" transform="rotate(-90 22 120)">Штраф</text>
-
-                    <!-- Loss curve for y=1: -log(p) -->
-                    <path d="M 65 30 Q 100 160 150 195 Q 220 220 300 225 Q 400 228 480 230"
-                          fill="none" stroke="#16a34a" stroke-width="4"/>
-                    <text x="180" y="170" class="label-small" fill="#166534" font-weight="700">y = 1 (правильный класс «да»)</text>
-
-                    <!-- Loss curve for y=0: -log(1-p) -->
-                    <path d="M 65 225 Q 130 225 220 220 Q 290 200 350 155 Q 400 110 480 30"
-                          fill="none" stroke="#dc2626" stroke-width="4"/>
-                    <text x="380" y="155" class="label-small" fill="#991b1b" font-weight="700">y = 0 (правильный класс «нет»)</text>
-
-                    <!-- Highlight: model predicted 0.99 but true was 0 -->
-                    <circle cx="475" cy="35" r="8" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
-                    <text x="460" y="20" text-anchor="end" class="label-small" fill="#991b1b" font-weight="700">уверенная ошибка</text>
-
-                    <!-- Highlight: model predicted 0.5 and true was 0 -->
-                    <circle cx="275" cy="210" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
-                    <text x="275" y="200" text-anchor="middle" class="label-small" fill="#92400e" font-weight="700">неуверенная ошибка</text>
-                </svg>
-                <div class="viz-caption">
-                    Функция потерь штрафует за <strong>уверенные, но неверные</strong> предсказания. Если правильный класс «нет», а модель предсказала 0.99 — штраф огромный. Если модель предсказала 0.5 — штраф небольшой, потому что модель была неуверена. Это заставляет модель быть уверенной только тогда, когда она права.
-                </div>
-            </div>
-
-            <!-- МАТРИЦА ОШИБОК -->
+            <!-- ВИЗУАЛИЗАЦИЯ 2: ТРИ МЕТРИКИ РАССТОЯНИЯ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 10px;">🧩 Матрица ошибок: основа всех метрик классификации</div>
-                <div class="confusion-grid">
-                    <div></div>
-                    <div class="cf-header">Прогноз «да»</div>
-                    <div class="cf-header">Прогноз «нет»</div>
-
-                    <div class="cf-side">Реально «да»</div>
-                    <div class="cf-cell cf-tp">
-                        <div class="cf-name">Истинно положительные</div>
-                        <div class="cf-value">TP</div>
-                        <div class="cf-sub">верно нашли «да»</div>
+                <div class="viz-title" style="margin-bottom: 10px;">📏 Три метрики расстояния: как измерить похожесть</div>
+                <div class="grid-3">
+                    <!-- Euclidean -->
+                    <div class="viz-card" style="padding: 12px;">
+                        <div style="font-size: 12px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px;">Евклидово</div>
+                        <svg viewBox="0 0 180 160" width="100%">
+                            <rect x="0" y="0" width="180" height="160" fill="#ffffff"/>
+                            <line x1="20" y1="140" x2="170" y2="140" class="axis"/>
+                            <line x1="20" y1="20"  x2="20"  y2="140" class="axis"/>
+                            <circle cx="50" cy="120" r="5" fill="#3182ce" stroke="#fff" stroke-width="1.5"/>
+                            <circle cx="140" cy="50" r="5" fill="#3182ce" stroke="#fff" stroke-width="1.5"/>
+                            <line x1="50" y1="120" x2="140" y2="50" stroke="#e53e3e" stroke-width="2.5"/>
+                            <line x1="50" y1="120" x2="140" y2="120" stroke="#a0aec0" stroke-width="1" stroke-dasharray="3 2"/>
+                            <line x1="140" y1="120" x2="140" y2="50" stroke="#a0aec0" stroke-width="1" stroke-dasharray="3 2"/>
+                            <text x="95" y="136" text-anchor="middle" class="label-small">Δx</text>
+                            <text x="148" y="90"  text-anchor="start" class="label-small">Δy</text>
+                            <text x="85" y="75"  text-anchor="middle" class="label-small" fill="#e53e3e">d</text>
+                        </svg>
+                        <div class="formula-main" style="font-size: 10.5px; color: #2b6cb0; background: #ebf8ff; padding: 6px; border-radius: 4px; margin-top: 4px;">d = √(Δx² + Δy²)</div>
+                        <div style="font-size: 10px; color: #4a5568; margin-top: 4px;">Длина прямой между точками</div>
                     </div>
-                    <div class="cf-cell cf-fn">
-                        <div class="cf-name">Ложноотрицательные</div>
-                        <div class="cf-value">FN</div>
-                        <div class="cf-sub">пропустили «да»</div>
+                    <!-- Manhattan -->
+                    <div class="viz-card" style="padding: 12px;">
+                        <div style="font-size: 12px; font-weight: bold; color: #975a16; margin-bottom: 4px;">Манхэттенское</div>
+                        <svg viewBox="0 0 180 160" width="100%">
+                            <rect x="0" y="0" width="180" height="160" fill="#ffffff"/>
+                            <line x1="20" y1="140" x2="170" y2="140" class="axis"/>
+                            <line x1="20" y1="20"  x2="20"  y2="140" class="axis"/>
+                            <circle cx="50" cy="120" r="5" fill="#3182ce" stroke="#fff" stroke-width="1.5"/>
+                            <circle cx="140" cy="50" r="5" fill="#3182ce" stroke="#fff" stroke-width="1.5"/>
+                            <path d="M 50 120 L 140 120 L 140 50" fill="none" stroke="#d69e2e" stroke-width="2.5"/>
+                            <text x="95" y="136" text-anchor="middle" class="label-small">|Δx|</text>
+                            <text x="148" y="90"  text-anchor="start" class="label-small">|Δy|</text>
+                            <text x="85" y="75"  text-anchor="middle" class="label-small" fill="#d69e2e">d = |Δx| + |Δy|</text>
+                        </svg>
+                        <div class="formula-main" style="font-size: 10.5px; color: #975a16; background: #fffaf0; padding: 6px; border-radius: 4px; margin-top: 4px;">d = |Δx| + |Δy|</div>
+                        <div style="font-size: 10px; color: #4a5568; margin-top: 4px;">Сумма модулей разностей</div>
                     </div>
-
-                    <div class="cf-side">Реально «нет»</div>
-                    <div class="cf-cell cf-fp">
-                        <div class="cf-name">Ложноположительные</div>
-                        <div class="cf-value">FP</div>
-                        <div class="cf-sub">ошибочно «да»</div>
-                    </div>
-                    <div class="cf-cell cf-tn">
-                        <div class="cf-name">Истинно отрицательные</div>
-                        <div class="cf-value">TN</div>
-                        <div class="cf-sub">верно нашли «нет»</div>
+                    <!-- Cosine -->
+                    <div class="viz-card" style="padding: 12px;">
+                        <div style="font-size: 12px; font-weight: bold; color: #276749; margin-bottom: 4px;">Косинусное</div>
+                        <svg viewBox="0 0 180 160" width="100%">
+                            <rect x="0" y="0" width="180" height="160" fill="#ffffff"/>
+                            <line x1="20" y1="140" x2="170" y2="140" class="axis"/>
+                            <line x1="20" y1="20"  x2="20"  y2="140" class="axis"/>
+                            <circle cx="20" cy="140" r="3" fill="#4a5568"/>
+                            <line x1="20" y1="140" x2="140" y2="60" stroke="#38a169" stroke-width="2.5"/>
+                            <polygon points="140,60 130,64 134,54" fill="#38a169"/>
+                            <line x1="20" y1="140" x2="150" y2="120" stroke="#2f855a" stroke-width="2.5"/>
+                            <polygon points="150,120 140,124 142,114" fill="#2f855a"/>
+                            <path d="M 60 118 Q 70 90 90 90" fill="none" stroke="#e53e3e" stroke-width="1.5"/>
+                            <text x="80" y="110" class="label-small" fill="#e53e3e">θ</text>
+                        </svg>
+                        <div class="formula-main" style="font-size: 10.5px; color: #276749; background: #f0fff4; padding: 6px; border-radius: 4px; margin-top: 4px;">cos(θ) = (A·B) / (|A|·|B|)</div>
+                        <div style="font-size: 10px; color: #4a5568; margin-top: 4px;">Угол между векторами, не зависит от длины</div>
                     </div>
                 </div>
-                <div class="viz-caption" style="text-align: center;">
-                    Четыре ячейки — четыре сценария. <strong>TP</strong> и <strong>TN</strong> — правильные ответы. <strong>FP</strong> и <strong>FN</strong> — ошибки. Все метрики классификации строятся на основе этих четырёх чисел.
+                <div class="viz-caption" style="margin-top: 8px;">
+                    <strong>Евклидово</strong> — расстояние «по прямой». <strong>Манхэттенское</strong> — расстояние «по улицам». <strong>Косинусное</strong> — мера сходства направления, полезно для текстов и разреженных данных.
                 </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 4: ТОЧНОСТЬ И ПОЛНОТА -->
+            <!-- ВИЗУАЛИЗАЦИЯ 3: ЛЕНИВОЕ ОБУЧЕНИЕ -->
             <div class="viz-card">
-                <div class="viz-title">🎯 Точность и полнота: две стороны одной медали</div>
+                <div class="viz-title">⏱️ Ленивое обучение: почему у k-NN нет фазы обучения</div>
+                <svg viewBox="0 0 500 220" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="500" height="220" fill="#ffffff"/>
+
+                    <text x="20" y="30" class="label-strong">Обычные алгоритмы (например, линейная регрессия)</text>
+                    <rect x="20" y="45" width="280" height="28" rx="4" fill="#3182ce"/>
+                    <text x="160" y="63" text-anchor="middle" class="label" fill="#ffffff">Обучение: находит веса</text>
+                    <rect x="310" y="45" width="120" height="28" rx="4" fill="#a0aec0"/>
+                    <text x="370" y="63" text-anchor="middle" class="label" fill="#ffffff">Предсказание</text>
+                    <text x="20" y="95" class="label-small">Долгое обучение → быстрое предсказание</text>
+                    <line x1="20" y1="115" x2="480" y2="115" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                    <text x="20" y="140" class="label-strong">k-NN (ленивое обучение)</text>
+                    <rect x="20" y="155" width="10" height="28" rx="4" fill="#38a169"/>
+                    <text x="28" y="195" class="label-small" fill="#276749">Обучение ≈ 0 (ничего не вычисляет)</text>
+                    <rect x="40" y="155" width="380" height="28" rx="4" fill="#e53e3e"/>
+                    <text x="230" y="173" text-anchor="middle" class="label" fill="#ffffff">Предсказание: сравнение со всеми объектами выборки</text>
+                    <text x="20" y="212" class="label-small">Мгновенное «обучение» → медленное предсказание</text>
+                </svg>
+                <div class="viz-caption">
+                    У k-NN нет явной фазы обучения — вся обучающая выборка используется целиком при каждом предсказании. <strong>Плюс:</strong> простота. <strong>Минус:</strong> предсказание требует вычисления расстояния до каждого объекта, поэтому на больших данных работает медленно.
+                </div>
+            </div>
+
+            <!-- ВИЗУАЛИЗАЦИЯ 4: МАЛЕНЬКОЕ k vs БОЛЬШОЕ k -->
+            <div class="viz-card">
+                <div class="viz-title">⚖️ Как выбор k влияет на границу классов</div>
                 <div class="grid-2">
-                    <!-- Precision -->
                     <div>
-                        <div style="font-size: 14px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px; text-align: center;">Точность (Precision)</div>
-                        <svg viewBox="0 0 240 190" width="100%">
-                            <rect x="0" y="0" width="240" height="190" fill="#ffffff"/>
-                            <ellipse cx="120" cy="100" rx="100" ry="60" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-                            <text x="120" y="55" text-anchor="middle" class="label-small" fill="#1e3a8a" font-weight="700">все, кого модель назвала «да»</text>
-                            <!-- TP inside predicted-yes -->
-                            <circle cx="90" cy="105" r="26" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.5"/>
-                            <text x="90" y="111" text-anchor="middle" class="label-strong" fill="#14532d">TP</text>
-                            <circle cx="155" cy="105" r="22" fill="#fecaca" stroke="#dc2626" stroke-width="2.5"/>
-                            <text x="155" y="111" text-anchor="middle" class="label-strong" fill="#7f1d1d">FP</text>
+                        <div style="font-size: 12px; font-weight: bold; color: #9b2c2c; margin-bottom: 6px; text-align: center;">❌ k = 1 → переобучение</div>
+                        <svg viewBox="0 0 240 200" width="100%">
+                            <rect x="0" y="0" width="240" height="200" fill="#ffffff"/>
+                            <line x1="10" y1="180" x2="230" y2="180" class="axis"/>
+                            <line x1="10" y1="10"  x2="10"  y2="180" class="axis"/>
+                            <!-- Jagged decision boundary -->
+                            <path d="M 20 160 Q 40 130 60 100 Q 80 120 100 80 Q 120 110 140 70 Q 160 100 180 60 Q 200 90 220 40"
+                                  fill="none" stroke="#e53e3e" stroke-width="2.5"/>
+                            <circle cx="30" cy="150" r="4" class="classA"/>
+                            <circle cx="60" cy="100" r="4" class="classB"/>
+                            <circle cx="90" cy="90"  r="4" class="classA"/>
+                            <circle cx="120" cy="95" r="4" class="classB"/>
+                            <circle cx="150" cy="75" r="4" class="classA"/>
+                            <circle cx="180" cy="65" r="4" class="classB"/>
+                            <circle cx="210" cy="50" r="4" class="classA"/>
+                            <text x="120" y="195" text-anchor="middle" class="label-small">Граница «запоминает» каждую точку</text>
                         </svg>
-                        <div style="font-size: 13px; color: #1e293b; margin-top: 6px; text-align: center; line-height: 1.5;">
-                            <strong>Precision = TP / (TP + FP)</strong><br>
-                            Из предсказанных «да» — сколько действительно «да»?
-                        </div>
                     </div>
-                    <!-- Recall -->
                     <div>
-                        <div style="font-size: 14px; font-weight: 700; color: #166534; margin-bottom: 8px; text-align: center;">Полнота (Recall)</div>
-                        <svg viewBox="0 0 240 190" width="100%">
-                            <rect x="0" y="0" width="240" height="190" fill="#ffffff"/>
-                            <ellipse cx="120" cy="100" rx="100" ry="60" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-                            <text x="120" y="55" text-anchor="middle" class="label-small" fill="#166534" font-weight="700">все, кто реально «да»</text>
-                            <circle cx="90" cy="105" r="26" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.5"/>
-                            <text x="90" y="111" text-anchor="middle" class="label-strong" fill="#14532d">TP</text>
-                            <circle cx="155" cy="105" r="22" fill="#fef08a" stroke="#d97706" stroke-width="2.5"/>
-                            <text x="155" y="111" text-anchor="middle" class="label-strong" fill="#78350f">FN</text>
+                        <div style="font-size: 12px; font-weight: bold; color: #276749; margin-bottom: 6px; text-align: center;">✅ k = 15 → гладкая граница</div>
+                        <svg viewBox="0 0 240 200" width="100%">
+                            <rect x="0" y="0" width="240" height="200" fill="#ffffff"/>
+                            <line x1="10" y1="180" x2="230" y2="180" class="axis"/>
+                            <line x1="10" y1="10"  x2="10"  y2="180" class="axis"/>
+                            <path d="M 20 170 Q 100 120 220 30"
+                                  fill="none" stroke="#38a169" stroke-width="2.5"/>
+                            <circle cx="30" cy="150" r="4" class="classA"/>
+                            <circle cx="60" cy="100" r="4" class="classB"/>
+                            <circle cx="90" cy="90"  r="4" class="classA"/>
+                            <circle cx="120" cy="95" r="4" class="classB"/>
+                            <circle cx="150" cy="75" r="4" class="classA"/>
+                            <circle cx="180" cy="65" r="4" class="classB"/>
+                            <circle cx="210" cy="50" r="4" class="classA"/>
+                            <text x="120" y="195" text-anchor="middle" class="label-small">Гладкая, обобщает</text>
                         </svg>
-                        <div style="font-size: 13px; color: #1e293b; margin-top: 6px; text-align: center; line-height: 1.5;">
-                            <strong>Recall = TP / (TP + FN)</strong><br>
-                            Из всех реальных «да» — скольких мы нашли?
-                        </div>
                     </div>
                 </div>
                 <div class="viz-caption">
-                    <strong>Точность</strong> — «из тех, кого мы назвали „да“, сколько действительно „да“?» <strong>Полнота</strong> — «из всех реальных „да“, скольких мы нашли?». Обычно эти метрики находятся в конфликте: повышаем точность — падает полнота, и наоборот.
+                    <strong>Маленькое k</strong> — граница «извивается» вокруг каждой точки. Модель чувствительна к шуму, склонна к переобучению. <strong>Большое k</strong> — граница сглажена, модель устойчивее, но может потерять локальную структуру. Нужен баланс, который подбирают перекрёстной проверкой.
                 </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 5: F-МЕРА -->
+            <!-- ВИЗУАЛИЗАЦИЯ 5: ПРОКЛЯТИЕ РАЗМЕРНОСТИ -->
             <div class="viz-card">
-                <div class="viz-title">⚖️ F-мера: гармоническое среднее точности и полноты</div>
-                <svg viewBox="0 0 540 220" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="220" fill="#ffffff"/>
-
-                    <!-- Formula -->
-                    <text x="270" y="40" text-anchor="middle" class="label-strong" style="font-size: 16px;">F₁ = 2 · (Precision · Recall) / (Precision + Recall)</text>
-
-                    <!-- Example A: balanced -->
-                    <rect x="20" y="70" width="240" height="130" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-                    <text x="140" y="95" text-anchor="middle" class="label-strong" fill="#166534" style="font-size: 15px;">Сбалансировано</text>
-                    <text x="140" y="118" text-anchor="middle" class="label-small" fill="#1e293b">Precision = 0.8</text>
-                    <text x="140" y="136" text-anchor="middle" class="label-small" fill="#1e293b">Recall = 0.8</text>
-                    <text x="140" y="172" text-anchor="middle" class="label-strong" fill="#166534" style="font-size: 18px;">F₁ = 0.8</text>
-
-                    <!-- Example B: unbalanced -->
-                    <rect x="280" y="70" width="240" height="130" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-                    <text x="400" y="95" text-anchor="middle" class="label-strong" fill="#991b1b" style="font-size: 15px;">Сильный перекос</text>
-                    <text x="400" y="118" text-anchor="middle" class="label-small" fill="#1e293b">Precision = 0.95</text>
-                    <text x="400" y="136" text-anchor="middle" class="label-small" fill="#1e293b">Recall = 0.30</text>
-                    <text x="400" y="172" text-anchor="middle" class="label-strong" fill="#991b1b" style="font-size: 18px;">F₁ ≈ 0.46</text>
+                <div class="viz-title">🌀 Проклятие размерности: почему много признаков — это проблема</div>
+                <svg viewBox="0 0 520 260" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="520" height="260" fill="#ffffff"/>
+                    <line x1="60" y1="220" x2="480" y2="220" class="axis"/>
+                    <line x1="60" y1="30"  x2="60"  y2="220" class="axis"/>
+                    <line x1="60" y1="188" x2="480" y2="188" class="grid-line"/>
+                    <line x1="60" y1="156" x2="480" y2="156" class="grid-line"/>
+                    <line x1="60" y1="124" x2="480" y2="124" class="grid-line"/>
+                    <line x1="60" y1="92"  x2="480" y2="92"  class="grid-line"/>
+                    <line x1="60" y1="60"  x2="480" y2="60"  class="grid-line"/>
+                    <path d="M 70 55 Q 120 70 180 130 Q 250 180 340 200 Q 400 210 470 214"
+                          fill="none" stroke="#e53e3e" stroke-width="3"/>
+                    <circle cx="70"  cy="55"  r="5" fill="#e53e3e" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="120" cy="72"  r="5" fill="#e53e3e" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="180" cy="130" r="5" fill="#e53e3e" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="250" cy="178" r="5" fill="#e53e3e" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="340" cy="200" r="5" fill="#e53e3e" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="470" cy="214" r="5" fill="#e53e3e" stroke="#fff" stroke-width="1.5"/>
+                    <text x="270" y="245" text-anchor="middle" class="label-strong">Число признаков</text>
+                    <text x="25" y="125" text-anchor="middle" class="label-strong" transform="rotate(-90 25 125)">Отношение (мин / макс расстояние)</text>
+                    <text x="70"  y="235" text-anchor="middle" class="label-small">2</text>
+                    <text x="180" y="235" text-anchor="middle" class="label-small">10</text>
+                    <text x="300" y="235" text-anchor="middle" class="label-small">50</text>
+                    <text x="470" y="235" text-anchor="middle" class="label-small">200</text>
+                    <text x="52" y="58"  text-anchor="end" class="label-small">0.1</text>
+                    <text x="52" y="125" text-anchor="end" class="label-small">0.5</text>
+                    <text x="52" y="218" text-anchor="end" class="label-small">1.0</text>
+                    <text x="470" y="200" text-anchor="end" class="label-small" fill="#9b2c2c">все точки на одном расстоянии</text>
+                    <text x="100" y="48"  text-anchor="start" class="label-small" fill="#276749">различия очевидны</text>
                 </svg>
                 <div class="viz-caption">
-                    F-мера — это <strong>гармоническое</strong> среднее, а не арифметическое. Она сильнее штрафует перекос: если одна метрика сильно ниже другой, F-мера падает. В примере справа точность 0.95, но полнота всего 0.30 — F-мера около 0.46, а не 0.62 (среднее арифметическое).
+                    С ростом числа признаков <strong>отношение минимального и максимального расстояний стремится к единице</strong>. Это значит, что ближайший и самый далёкий сосед находятся почти на одинаковом расстоянии. Понятие «ближайший сосед» теряет смысл. Решение: снижение размерности (метод главных компонент) или другие алгоритмы.
                 </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 6: ROC-КРИВАЯ -->
+            <!-- ВИЗУАЛИЗАЦИЯ 6: СТАНДАРТИЗАЦИЯ ПРИЗНАКОВ -->
             <div class="viz-card">
-                <div class="viz-title">📊 ROC-кривая и площадь под ней (AUC): оценка независимо от порога</div>
-                <svg viewBox="0 0 540 400" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="400" fill="#ffffff"/>
-
-                    <!-- Plot area -->
-                    <rect x="70" y="30" width="440" height="310" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-
-                    <!-- Grid -->
-                    <line x1="70"  y1="107" x2="510" y2="107" class="grid-line"/>
-                    <line x1="70"  y1="185" x2="510" y2="185" class="grid-line"/>
-                    <line x1="70"  y1="262" x2="510" y2="262" class="grid-line"/>
-                    <line x1="180" y1="30"  x2="180" y2="340" class="grid-line"/>
-                    <line x1="290" y1="30"  x2="290" y2="340" class="grid-line"/>
-                    <line x1="400" y1="30"  x2="400" y2="340" class="grid-line"/>
-
-                    <!-- Axes -->
-                    <line x1="70" y1="340" x2="510" y2="340" class="axis"/>
-                    <line x1="70" y1="30"  x2="70"  y2="340" class="axis"/>
-
-                    <!-- X labels -->
-                    <text x="70"  y="362" text-anchor="middle" class="label-small">0.0</text>
-                    <text x="180" y="362" text-anchor="middle" class="label-small">0.25</text>
-                    <text x="290" y="362" text-anchor="middle" class="label-small">0.5</text>
-                    <text x="400" y="362" text-anchor="middle" class="label-small">0.75</text>
-                    <text x="510" y="362" text-anchor="middle" class="label-small">1.0</text>
-
-                    <!-- Y labels -->
-                    <text x="62" y="344" text-anchor="end" class="label-small">0.0</text>
-                    <text x="62" y="266" text-anchor="end" class="label-small">0.25</text>
-                    <text x="62" y="189" text-anchor="end" class="label-small">0.5</text>
-                    <text x="62" y="111" text-anchor="end" class="label-small">0.75</text>
-                    <text x="62" y="34"  text-anchor="end" class="label-small">1.0</text>
-
-                    <!-- Axis labels -->
-                    <text x="290" y="388" text-anchor="middle" class="label-strong">Доля ложноположительных (FPR)</text>
-                    <text x="25" y="185" text-anchor="middle" class="label-strong" transform="rotate(-90 25 185)">Доля истинно положительных (TPR)</text>
-
-                    <!-- Random diagonal -->
-                    <line x1="70" y1="340" x2="510" y2="30" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
-                    <text x="390" y="140" class="label-small" fill="#475569" font-weight="700">случайная модель (AUC = 0.5)</text>
-
-                    <!-- Shaded AUC area -->
-                    <path d="M 70 340 Q 90 180 130 110 Q 180 55 280 38 Q 400 30 510 30 L 510 340 Z"
-                          fill="#3b82f6" fill-opacity="0.15"/>
-
-                    <!-- ROC curve (good model) -->
-                    <path d="M 70 340 Q 90 180 130 110 Q 180 55 280 38 Q 400 30 510 30"
-                          fill="none" stroke="#2563eb" stroke-width="4"/>
-
-                    <!-- Perfect model -->
-                    <path d="M 70 340 L 70 30 L 510 30" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5 4"/>
-                    <text x="290" y="22" text-anchor="middle" class="label-small" fill="#166534" font-weight="700">идеальная модель (AUC = 1.0)</text>
-
-                    <!-- AUC badge -->
-                    <rect x="300" y="210" width="180" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
-                    <text x="390" y="232" text-anchor="middle" class="label-strong" fill="#1e3a8a">Площадь под кривой</text>
-                    <text x="390" y="258" text-anchor="middle" class="label-strong" fill="#2563eb" style="font-size: 22px;">AUC ≈ 0.87</text>
-                </svg>
+                <div class="viz-title">📐 Стандартизация признаков: зачем она нужна</div>
+                <div class="grid-2">
+                    <div>
+                        <div style="font-size: 12px; font-weight: bold; color: #9b2c2c; margin-bottom: 6px; text-align: center;">❌ Без стандартизации</div>
+                        <svg viewBox="0 0 240 200" width="100%">
+                            <rect x="0" y="0" width="240" height="200" fill="#ffffff"/>
+                            <line x1="20" y1="170" x2="220" y2="170" class="axis"/>
+                            <line x1="20" y1="20"  x2="20"  y2="170" class="axis"/>
+                            <text x="120" y="192" text-anchor="middle" class="label-small">Возраст (20–80)</text>
+                            <text x="12" y="95" text-anchor="middle" class="label-small" transform="rotate(-90 12 95)">Доход (тыс.)</text>
+                            <ellipse cx="120" cy="95" rx="35" ry="70" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <circle cx="110" cy="50"  r="4" class="classA"/>
+                            <circle cx="130" cy="70"  r="4" class="classA"/>
+                            <circle cx="105" cy="100" r="4" class="classA"/>
+                            <circle cx="125" cy="130" r="4" class="classA"/>
+                            <circle cx="140" cy="90"  r="4" class="classA"/>
+                            <circle cx="115" cy="140" r="4" class="classA"/>
+                            <text x="120" y="30" text-anchor="middle" class="label-small" fill="#9b2c2c">Доход доминирует</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; font-weight: bold; color: #276749; margin-bottom: 6px; text-align: center;">✅ После стандартизации</div>
+                        <svg viewBox="0 0 240 200" width="100%">
+                            <rect x="0" y="0" width="240" height="200" fill="#ffffff"/>
+                            <line x1="20" y1="170" x2="220" y2="170" class="axis"/>
+                            <line x1="20" y1="20"  x2="20"  y2="170" class="axis"/>
+                            <text x="120" y="192" text-anchor="middle" class="label-small">Возраст (стандарт.)</text>
+                            <text x="12" y="95" text-anchor="middle" class="label-small" transform="rotate(-90 12 95)">Доход (стандарт.)</text>
+                            <circle cx="120" cy="95" r="50" fill="#f0fff4" stroke="#38a169" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <circle cx="95"  cy="70"  r="4" class="classA"/>
+                            <circle cx="130" cy="60"  r="4" class="classA"/>
+                            <circle cx="150" cy="100" r="4" class="classA"/>
+                            <circle cx="140" cy="135" r="4" class="classA"/>
+                            <circle cx="100" cy="130" r="4" class="classA"/>
+                            <circle cx="85"  cy="95"  r="4" class="classA"/>
+                            <text x="120" y="30" text-anchor="middle" class="label-small" fill="#276749">Признаки равноправны</text>
+                        </svg>
+                    </div>
+                </div>
                 <div class="viz-caption">
-                    <strong>ROC-кривая</strong> показывает, как меняется соотношение истинно положительных и ложноположительных при разных порогах. <strong>Диагональ</strong> — случайное угадывание (AUC = 0.5). <strong>Левый верхний угол</strong> — идеал (AUC = 1.0). Чем выше кривая и чем больше площадь под ней — тем лучше модель. AUC не зависит от порога, поэтому удобна для сравнения моделей.
+                    Без стандартизации признак с большим разбросом (например, доход в рублях) <strong>доминирует</strong> в расстоянии и «забивает» остальные признаки. После стандартизации (нулевое среднее, единичная дисперсия) все признаки влияют на расстояние одинаково. <strong>Это обязательный шаг для k-NN.</strong>
                 </div>
             </div>
 
             <!-- ВИЗУАЛИЗАЦИЯ 7: ДИСБАЛАНС КЛАССОВ -->
             <div class="viz-card">
-                <div class="viz-title">⚠️ Дисбаланс классов: почему точность обманчива</div>
-                <svg viewBox="0 0 540 270" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="270" fill="#ffffff"/>
-
-                    <!-- Left: Naive model -->
-                    <text x="140" y="30" text-anchor="middle" class="label-strong" fill="#991b1b" style="font-size: 15px;">Модель «всегда да»</text>
-
-                    <rect x="30" y="50" width="220" height="190" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-
-                    <!-- Bar chart inside -->
-                    <text x="50" y="85" class="label-small" fill="#1e293b" font-weight="700">Точность:</text>
-                    <rect x="120" y="73" width="110" height="16" fill="#16a34a" rx="3"/>
-                    <text x="235" y="86" class="label-small" fill="#166534" font-weight="700">99%</text>
-
-                    <text x="50" y="125" class="label-small" fill="#1e293b" font-weight="700">Полнота:</text>
-                    <rect x="120" y="113" width="2" height="16" fill="#dc2626" rx="3"/>
-                    <text x="128" y="126" class="label-small" fill="#991b1b" font-weight="700">0%</text>
-
-                    <text x="50" y="165" class="label-small" fill="#1e293b" font-weight="700">F-мера:</text>
-                    <rect x="120" y="153" width="2" height="16" fill="#dc2626" rx="3"/>
-                    <text x="128" y="166" class="label-small" fill="#991b1b" font-weight="700">0%</text>
-
-                    <text x="140" y="215" text-anchor="middle" class="label-small" fill="#991b1b" font-weight="700">99% точность, но бесполезна</text>
-
-                    <!-- Right: Balanced model -->
-                    <text x="400" y="30" text-anchor="middle" class="label-strong" fill="#166534" style="font-size: 15px;">Сбалансированная модель</text>
-
-                    <rect x="290" y="50" width="220" height="190" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
-
-                    <text x="310" y="85" class="label-small" fill="#1e293b" font-weight="700">Точность:</text>
-                    <rect x="380" y="73" width="90" height="16" fill="#16a34a" rx="3"/>
-                    <text x="475" y="86" class="label-small" fill="#166534" font-weight="700">80%</text>
-
-                    <text x="310" y="125" class="label-small" fill="#1e293b" font-weight="700">Полнота:</text>
-                    <rect x="380" y="113" width="80" height="16" fill="#16a34a" rx="3"/>
-                    <text x="465" y="126" class="label-small" fill="#166534" font-weight="700">75%</text>
-
-                    <text x="310" y="165" class="label-small" fill="#1e293b" font-weight="700">F-мера:</text>
-                    <rect x="380" y="153" width="78" height="16" fill="#16a34a" rx="3"/>
-                    <text x="463" y="166" class="label-small" fill="#166534" font-weight="700">77%</text>
-
-                    <text x="400" y="215" text-anchor="middle" class="label-small" fill="#166534" font-weight="700">Реально решает задачу</text>
+                <div class="viz-title">⚖️ Дисбаланс классов: почему k-NN «ошибается»</div>
+                <svg viewBox="0 0 500 220" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="500" height="220" fill="#ffffff"/>
+                    <!-- Many blue points -->
+                    <g>
+                        <circle cx="60"  cy="60"  r="5" class="classA"/><circle cx="90"  cy="40"  r="5" class="classA"/>
+                        <circle cx="120" cy="70"  r="5" class="classA"/><circle cx="70"  cy="100" r="5" class="classA"/>
+                        <circle cx="100" cy="120" r="5" class="classA"/><circle cx="150" cy="50"  r="5" class="classA"/>
+                        <circle cx="130" cy="130" r="5" class="classA"/><circle cx="170" cy="90"  r="5" class="classA"/>
+                        <circle cx="200" cy="60"  r="5" class="classA"/><circle cx="60"  cy="150" r="5" class="classA"/>
+                        <circle cx="150" cy="160" r="5" class="classA"/><circle cx="190" cy="140" r="5" class="classA"/>
+                        <circle cx="220" cy="100" r="5" class="classA"/><circle cx="90"  cy="170" r="5" class="classA"/>
+                        <circle cx="200" cy="180" r="5" class="classA"/><circle cx="240" cy="140" r="5" class="classA"/>
+                        <circle cx="250" cy="70"  r="5" class="classA"/><circle cx="180" cy="20"  r="5" class="classA"/>
+                    </g>
+                    <!-- Few orange points -->
+                    <g>
+                        <rect x="310" y="120" width="10" height="10" rx="2" class="classB"/>
+                        <rect x="340" y="140" width="10" height="10" rx="2" class="classB"/>
+                        <rect x="370" y="120" width="10" height="10" rx="2" class="classB"/>
+                        <rect x="330" y="100" width="10" height="10" rx="2" class="classB"/>
+                    </g>
+                    <circle cx="350" cy="90" r="8" class="new-point pulse-new"/>
+                    <text x="350" y="94" text-anchor="middle" style="font-size: 9px; fill: #ffffff; font-weight: bold;">?</text>
+                    <circle cx="350" cy="90" r="60" fill="none" stroke="#e53e3e" stroke-width="1.8" stroke-dasharray="6 3"/>
+                    <text x="350" y="20" text-anchor="middle" class="label-small" fill="#9b2c2c">k=5</text>
+                    <text x="350" y="205" text-anchor="middle" class="label-small">4 оранжевых, 0 синих, но...</text>
                 </svg>
                 <div class="viz-caption">
-                    При дисбалансе (например, уходят только 1% клиентов) модель «всегда да» даёт <strong>99% точности</strong>, но находит <strong>0% ушедших</strong>. Метрика точности обманчива. Нужно смотреть на <strong>полноту, F-меру и AUC</strong>. Способы борьбы: веса классов, пересэмплирование, изменение порога.
+                    Если класс A представлен 1000 объектами, а класс B — только 50, то в любом локальном окружении <strong>класс A будет доминировать</strong>. Хотя новый объект явно ближе к классу B, при голосовании победит частый класс. Решения: взвешивание по расстоянию, пересэмплирование, специальные метрики.
                 </div>
             </div>
 
-            <!-- ВИЗУАЛИЗАЦИЯ 8: ПОРОГ КЛАССИФИКАЦИИ -->
-            <div class="viz-card">
-                <div class="viz-title">🎚️ Как порог меняет предсказания: компромисс точности и полноты</div>
-                <svg viewBox="0 0 540 270" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="270" fill="#ffffff"/>
-
-                    <!-- X axis -->
-                    <line x1="50" y1="210" x2="510" y2="210" class="axis"/>
-                    <text x="280" y="235" text-anchor="middle" class="label-strong">Порог классификации</text>
-
-                    <!-- Tick labels -->
-                    <text x="70"  y="230" text-anchor="middle" class="label-small">0.1</text>
-                    <text x="200" y="230" text-anchor="middle" class="label-small">0.3</text>
-                    <text x="330" y="230" text-anchor="middle" class="label-small">0.5</text>
-                    <text x="460" y="230" text-anchor="middle" class="label-small">0.7</text>
-
-                    <!-- Precision curve (grows with threshold) -->
-                    <path d="M 70 175 Q 200 150 330 100 Q 400 70 490 40"
-                          fill="none" stroke="#2563eb" stroke-width="4"/>
-                    <text x="500" y="45" class="label-small" fill="#1e40af" font-weight="700">Точность</text>
-
-                    <!-- Recall curve (falls with threshold) -->
-                    <path d="M 70 40 Q 200 55 330 100 Q 420 140 490 175"
-                          fill="none" stroke="#16a34a" stroke-width="4"/>
-                    <text x="500" y="182" class="label-small" fill="#166534" font-weight="700">Полнота</text>
-
-                    <!-- Default threshold 0.5 -->
-                    <line x1="330" y1="30" x2="330" y2="210" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4" class="pulse-threshold"/>
-                    <text x="330" y="22" text-anchor="middle" class="label-strong" fill="#991b1b">порог = 0.5</text>
-
-                    <!-- Intersection dot -->
-                    <circle cx="330" cy="100" r="8" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
-                    <text x="348" y="105" class="label-small" fill="#991b1b" font-weight="700">баланс</text>
-
-                    <!-- Arrows for effect of lowering threshold -->
-                    <text x="200" y="258" text-anchor="middle" class="label-small" fill="#1e293b" font-weight="700">↓ порог → ↑ полнота, ↓ точность</text>
-                    <text x="460" y="258" text-anchor="middle" class="label-small" fill="#1e293b" font-weight="700">↑ порог → ↑ точность, ↓ полнота</text>
-                </svg>
-                <div class="viz-caption">
-                    Порог — это компромисс. Если понизить его (например, до 0.3) — модель будет чаще предсказывать «да», то есть вырастет <strong>полнота</strong>, но упадёт <strong>точность</strong>. Если повысить до 0.7 — наоборот. Выбор порога зависит от стоимости ошибок: если важнее не пропустить «да» — понижаем, если не хочется ложных тревог — повышаем.
-                </div>
-            </div>
-
-            <!-- СРАВНЕНИЕ С ЛИНЕЙНОЙ РЕГРЕССИЕЙ -->
+            <!-- ТАБЛИЦА СРАВНЕНИЯ k -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">⚖️ Логистическая регрессия vs линейная регрессия</div>
+                <div class="viz-title" style="margin-bottom: 8px;">📊 Как выбрать k: сравнение</div>
                 <table class="compare-table">
                     <thead>
-                        <tr><th>Критерий</th><th>Линейная регрессия</th><th>Логистическая регрессия</th></tr>
+                        <tr><th>Значение k</th><th>Поведение</th><th>Риск</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>Задача</strong></td><td>Регрессия (число)</td><td>Классификация (класс)</td></tr>
-                        <tr><td><strong>Выход</strong></td><td>Любое число</td><td>Вероятность от 0 до 1</td></tr>
-                        <tr><td><strong>Функция активации</strong></td><td>Нет (тождественная)</td><td>Сигмоида</td></tr>
-                        <tr><td><strong>Функция потерь</strong></td><td>Сумма квадратов ошибок</td><td>Логистическая (кросс-энтропия)</td></tr>
-                        <tr><td><strong>Аналитическое решение</strong></td><td>Есть (МНК)</td><td>Нет (только итеративно)</td></tr>
-                        <tr><td><strong>Метрики</strong></td><td>MAE, MSE, R²</td><td>Точность, полнота, F-мера, AUC</td></tr>
-                        <tr><td><strong>Интерпретация весов</strong></td><td>Изменение цели на единицу признака</td><td>Изменение логарифма шансов</td></tr>
+                        <tr><td><strong>k = 1</strong></td><td>Смотрим только на ближайшего соседа</td><td>Высокая чувствительность к шуму, <strong>переобучение</strong></td></tr>
+                        <tr><td><strong>k = 3–5</strong></td><td>Небольшая окрестность</td><td>Разумный баланс для небольших данных</td></tr>
+                        <tr><td><strong>k = 7–15</strong></td><td>Умеренная окрестность</td><td>Хорошо обобщает, но может «размыть» локальную структуру</td></tr>
+                        <tr><td><strong>k → большое</strong></td><td>Смотрим на всё больше соседей</td><td><strong>Недообучение</strong>, модель предсказывает «среднее по больнице»</td></tr>
                     </tbody>
                 </table>
-            </div>
-
-            <!-- СТАТ-БОКСЫ -->
-            <div>
-                <div class="viz-title" style="margin-bottom: 10px;">🧮 Четыре числа, из которых строятся все метрики</div>
-                <div class="stat-grid">
-                    <div class="stat-box tp">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-number">TP</div>
-                        <div class="stat-label">Истинно<br>положительные</div>
-                    </div>
-                    <div class="stat-box fp">
-                        <div class="stat-icon">⚠️</div>
-                        <div class="stat-number">FP</div>
-                        <div class="stat-label">Ложно-<br>положительные</div>
-                    </div>
-                    <div class="stat-box fn">
-                        <div class="stat-icon">❌</div>
-                        <div class="stat-number">FN</div>
-                        <div class="stat-label">Ложно-<br>отрицательные</div>
-                    </div>
-                    <div class="stat-box tn">
-                        <div class="stat-icon">✔️</div>
-                        <div class="stat-number">TN</div>
-                        <div class="stat-label">Истинно<br>отрицательные</div>
-                    </div>
-                </div>
-                <div class="callout" style="margin-top: 10px;">
-                    <strong>💡 Формулы метрик</strong>
-                    <p>Точность = TP / (TP + FP) · Полнота = TP / (TP + FN) · F₁ = 2·P·R / (P + R) · Accuracy = (TP + TN) / всё</p>
+                <div class="callout" style="margin-top: 8px;">
+                    <strong>💡 Правило выбора</strong>
+                    <p>Начинайте с небольших нечётных значений (k = 3, 5, 7). Подбирайте k с помощью перекрёстной проверки. Нечётное k нужно, чтобы избежать равенства голосов при бинарной классификации.</p>
                 </div>
             </div>
 
             <!-- ПРИМЕНЕНИЕ ПО РОЛЯМ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">👥 Кто и для каких задач использует логистическую регрессию</div>
+                <div class="viz-title" style="margin-bottom: 8px;">👥 Кто и для каких задач использует k-NN</div>
                 <table class="role-table">
                     <thead>
                         <tr><th style="width: 32%;">Роль аналитика</th><th>Типичные задачи</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td><td>Прогноз покупки, клика, регистрации; оценка влияния факторов на вероятность события</td></tr>
-                        <tr><td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td><td>Кредитный скоринг (вернёт / не вернёт), выявление мошеннических транзакций</td></tr>
-                        <tr><td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td><td>Прогноз удержания, конверсии в первую покупку, возврата в приложение</td></tr>
-                        <tr><td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td><td>Прогноз конверсии сайта, клика по объявлению, эффективности рекламных кампаний</td></tr>
-                        <tr><td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td><td>Оценка риска срыва проекта на дашборде, поиск аномалий в отчётности</td></tr>
-                        <tr><td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td><td>Базовая линия перед нейросетями; отбор признаков через L1-регуляризацию</td></tr>
-                        <tr><td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td><td>Прогноз отклика на рассылку, таргетинг по вероятности покупки</td></tr>
-                        <tr><td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td><td>Прогноз успеха проекта, оценка вероятности сбоя бизнес-процесса</td></tr>
-                        <tr><td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td><td>Предсказание сбоя системы по метрикам, классификация типов ошибок</td></tr>
-                        <tr><td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td><td>Прогноз высокой оценки, отказа от использования функции</td></tr>
+                        <tr><td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td><td>Поиск похожих клиентов, заполнение пропущенных значений на основе соседей (импутация)</td></tr>
+                        <tr><td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td><td>Оценка кредитного риска (базовая линия), поиск аномалий в транзакциях</td></tr>
+                        <tr><td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td><td>Рекомендательные системы («пользователи, похожие на вас, покупали…»), сегментация</td></tr>
+                        <tr><td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td><td>Прогноз покупки по поведению на сайте, рекомендации похожих страниц</td></tr>
+                        <tr><td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td><td>Выявление подозрительных значений в отчётности, заполнение пропусков</td></tr>
+                        <tr><td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td><td>Поиск похожих документов (эмбеддинги), приближённый поиск ближайших соседей</td></tr>
+                        <tr><td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td><td>Поиск похожих аудиторий для таргетинга, построение контрольных групп</td></tr>
+                        <tr><td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td><td>Поиск похожих бизнес-процессов, оценка рисков проекта по аналогам</td></tr>
+                        <tr><td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td><td>Поиск похожих ошибок в логах, прогнозирование нагрузки по историческим периодам</td></tr>
+                        <tr><td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td><td>Поиск пользователей с похожим опытом, прогноз удовлетворённости по аналогам</td></tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- CALL-OUT -->
-            <div class="callout ok">
+            <div class="callout">
                 <strong>💡 Главный вывод</strong>
-                <p>Логистическая регрессия — это <strong>не «просто классификатор», а вероятностная модель</strong>. Она даёт не только класс, но и уверенность в нём. Интерпретируемость весов — её главное преимущество в кредитном скоринге, медицине и других задачах, где нужно объяснить решение. И это <strong>отличная базовая линия</strong>: если сложная модель не лучше логистической — она не нужна.</p>
+                <p>Метод k-ближайших соседей — это не «лучший» алгоритм, а <strong>один из инструментов</strong>. Его сила — в простоте и интуитивности. Его слабость — в медленном предсказании на больших данных и в проклятии размерности. Главный урок: <strong>иногда модель — это сами данные</strong>, а не набор параметров.</p>
             </div>
 
-            <!-- ВИДЕОПЛЕЕР -->
             <div class="video-section">
                 <div class="video-container">
                     <iframe id="lecture-player" src="https://rutube.ru" width="100%" height="100%" frameborder="0" allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 15. Логистическая регрессия</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 14. Метод k-ближайших соседей</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 15: «Логистическая регрессия: линейный алгоритм для классификации»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 14: «Метод k-ближайших соседей: скажи мне, кто твои соседи»
         </div>
     </div>
 
@@ -677,7 +520,7 @@
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
             <div class="notes-header" style="display: block; padding-bottom: 15px;">
                 <audio id="lecture-audio" preload="auto" controls
-                       src="https://archive.org/download/03_20261110_20261110/15.mp3"
+                       src="https://archive.org/download/03_20261110_20261110/14.mp3"
                        style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
@@ -686,76 +529,61 @@
         </div>
 
         <div class="lecture-text" style="margin-top: 20px;">
-            <h3>📌 Логистическая регрессия: линейный алгоритм для классификации</h3>
-            <p>Теперь разберём третий алгоритм. Он называется логистическая регрессия. Несмотря на название, это не регрессия. Это алгоритм классификации. И это очень важное уточнение. Потому что название часто путает новичков. Давайте разберёмся, почему алгоритм называется регрессией, но решает задачу классификации.</p>
+            <h3>📌 Метод к-ближайших соседей: «скажи мне, кто твои соседи»</h3>
+            <p>Теперь разберём метод к-ближайших соседей. По-английски это звучит как метод к-н-н. Но мы будем использовать русское название. Это один из самых интуитивных алгоритмов машинного обучения. И одновременно один из самых необычных. Потому что у него нет явной фазы обучения. Давайте разберёмся, как это возможно.</p>
             <h4>Определение и основная идея</h4>
-            <p>Начнём с определения. Логистическая регрессия — это алгоритм машинного обучения с учителем. Он используется для задач классификации. Чаще всего для бинарной классификации. То есть когда есть только два класса. Например, спам или не спам. Уйдёт клиент или останется. Заболевание есть или нет.</p>
-            <p>Почему же алгоритм называется регрессией. Потому что внутри он оценивает вероятность. Вероятность — это непрерывное число от нуля до единицы. И вот эту вероятность алгоритм вычисляет с помощью линейной регрессии. А затем превращает вероятность в класс. Так и получается: внутри регрессия, снаружи классификация.</p>
-            <p>Поясним на примере. Представьте, что мы хотим предсказать, уйдёт ли клиент из компании. Сначала алгоритм оценивает вероятность ухода. Например, вероятность равна семидесяти процентам. Затем алгоритм сравнивает эту вероятность с порогом. Порог обычно равен половине. Если вероятность больше половины — предсказываем уход. Если меньше — предсказываем, что клиент останется.</p>
-            <p>Отсюда следует важная мысль. Логистическая регрессия — это не просто «да или нет». Это вероятностная оценка. И это её главное преимущество перед другими алгоритмами классификации. Мы получаем не только ответ, но и степень уверенности в этом ответе.</p>
-            <h4>Логистическая функция: сигмоида</h4>
-            <p>Теперь разберём ключевое понятие. Как линейная регрессия превращается в вероятность. Для этого используется специальная функция. Она называется логистическая функция. Или сигмоида.</p>
-            <p>Дадим определение. Логистическая функция — это математическая функция, которая преобразует любое число в значение от нуля до единицы. Как это работает. Если на вход подать большое положительное число — на выходе получим число, близкое к единице. Если на вход подать большое отрицательное число — на выходе получим число, близкое к нулю. Если на вход подать ноль — на выходе получим ровно половину.</p>
-            <p>Поясним на примере. Представьте, что линейная регрессия выдала число два. Логистическая функция превращает его в вероятность около восьмидесяти восьми процентов. Если линейная регрессия выдала число минус два — вероятность будет около двенадцати процентов. Если выдала ноль — вероятность ровно пятьдесят процентов.</p>
-            <p>Это свойство очень удобно. Потому что мы получаем гладкую кривую. Она называется сигмоидой. Она имеет форму буквы эс. И она переводит любую линейную комбинацию признаков в корректную вероятность. А вероятность уже можно сравнивать с порогом и превращать в класс.</p>
-            <p>Обратите внимание на важную мысль. Благодаря сигмоиде выход модели всегда интерпретируем. Это не просто число. Это вероятность принадлежности к классу. И эту вероятность можно объяснить бизнесу. Например, сказать: «Модель считает, что этот клиент уйдёт с вероятностью восемьдесят процентов». Это гораздо полезнее, чем просто «клиент уйдёт».</p>
-            <h4>Как обучается модель: логистическая функция потерь</h4>
-            <p>Теперь перейдём к вопросу обучения. Как алгоритм находит веса. В линейной регрессии мы минимизировали сумму квадратов ошибок. В логистической регрессии так делать нельзя. Потому что выход — это вероятность. И квадратичная ошибка плохо работает с вероятностями.</p>
-            <p>Поэтому используется другая функция ошибки. Она называется логистическая функция потерь. Или кросс-энтропия. Дадим определение. Логистическая функция потерь — это функция, которая штрафует модель за уверенные, но неверные предсказания.</p>
-            <p>Поясним на примере. Представьте, что модель предсказала вероятность ухода девяносто девять процентов. А клиент на самом деле остался. Это уверенная, но неверная ошибка. Такая ошибка штрафуется очень сильно. А если модель предсказала вероятность пятьдесят один процент, а клиент ушёл — ошибка небольшая. Потому что модель была неуверена.</p>
-            <p>Логистическая функция потерь устроена так. Если правильный класс — единица, а модель предсказала вероятность близкую к единице — штраф маленький. Если правильный класс — единица, а модель предсказала вероятность близкую к нулю — штраф огромный. И наоборот. Такая логика заставляет модель быть уверенной только тогда, когда она права.</p>
-            <p>Минимизация этой функции выполняется с помощью градиентного спуска. Или с помощью более продвинутых оптимизаторов. Например, метода Ньютона. Или квазиньютоновских методов. Аналитического решения, как в линейной регрессии, здесь нет. Поэтому обучение всегда итеративное. Обычно оно занимает немного времени. Даже на больших данных.</p>
-            <h4>Метрики качества логистической регрессии</h4>
-            <p>Теперь перейдём к оценке качества. Здесь всё сложнее, чем в регрессии. Потому что для классификации одной метрики недостаточно. Нужно смотреть сразу на несколько. Разберём основные.</p>
-            <p><strong>Матрица ошибок.</strong> Начнём с базового понятия. Оно называется матрица ошибок. Дадим определение. Матрица ошибок — это таблица, которая показывает, сколько объектов модель отнесла к каждому классу. И сколько из них действительно к нему относятся.</p>
-            <p>У матрицы ошибок четыре ячейки. Первая ячейка называется истинно положительные. Это объекты, которые действительно относятся к положительному классу. И модель верно их определила. Вторая ячейка называется ложноположительные. Это объекты, которые относятся к отрицательному классу. Но модель ошибочно отнесла их к положительному. Третья ячейка называется ложноотрицательные. Это объекты, которые относятся к положительному классу. Но модель ошибочно отнесла их к отрицательному. Четвёртая ячейка называется истинно отрицательные. Это объекты, которые относятся к отрицательному классу. И модель верно их определила.</p>
-            <p>Приведём пример. Представьте, что мы предсказываем уход клиента. Положительный класс — это ушедшие клиенты. Отрицательный класс — это оставшиеся. Истинно положительные — это ушедшие клиенты, которых модель правильно предсказала. Ложноположительные — это оставшиеся клиенты, которых модель ошибочно назвала ушедшими. Ложноотрицательные — это ушедшие клиенты, которых модель ошибочно назвала оставшимися. Истинно отрицательные — это оставшиеся клиенты, которых модель правильно определила.</p>
-            <p>Понимание матрицы ошибок очень важно. Потому что все остальные метрики классификации строятся на её основе.</p>
-            <p><strong>Точность.</strong> Первая метрика называется точность. По-английски это precision. Дадим определение. Точность — это доля истинно положительных среди всех объектов, которые модель назвала положительными.</p>
-            <p>Поясним на примере. Модель назвала положительными сто клиентов. Из них восемьдесят действительно ушли. Значит, точность равна восьмидесяти процентам. То есть из всех, кого мы назвали ушедшими, восемьдесят процентов действительно ушли.</p>
-            <p>Точность важна, когда ложноположительные ошибки дорого стоят. Например, если мы отправляем клиенту дорогое удержание. И ошиблись. Мы потратили деньги зря. В таких задачах нужна высокая точность.</p>
-            <p><strong>Полнота.</strong> Вторая метрика называется полнота. По-английски это recall. Дадим определение. Полнота — это доля истинно положительных среди всех объектов, которые действительно относятся к положительному классу.</p>
-            <p>Поясним на примере. В компании ушло двести клиентов. Модель правильно определила сто пятьдесят из них. Значит, полнота равна семидесяти пяти процентам. То есть мы нашли семьдесят пять процентов всех реальных уходов.</p>
-            <p>Полнота важна, когда ложноотрицательные ошибки дорого стоят. Например, если мы пропустили клиента, который собирается уйти. И не предложили ему удержание. Мы теряем клиента. В таких задачах нужна высокая полнота.</p>
-            <p><strong>F-мера.</strong> Третья метрика называется F-мера. По-английски это F-score. Дадим определение. F-мера — это гармоническое среднее между точностью и полнотой.</p>
-            <p>Поясним на примере. Если точность равна восьмидесяти процентам. А полнота равна шестидесяти процентам. То F-мера будет около шестидесяти восьми процентов. Это не среднее арифметическое. Это гармоническое среднее. Оно сильнее штрафует ситуацию, когда одна из метрик сильно меньше другой.</p>
-            <p>F-мера полезна, когда нужно учесть и точность, и полноту. Но нет чёткого перевеса в сторону одной из них. Её часто используют в соревнованиях по машинному обучению. И в задачах, где важно общее качество, а не только одна сторона.</p>
-            <p><strong>ROC-кривая и площадь под ней.</strong> Четвёртая метрика называется площадь под ROC-кривой. По-английски это ROC-AUC. Но мы будем использовать русское название. Сначала разберёмся, что такое ROC-кривая.</p>
-            <p>Дадим определение. ROC-кривая — это график, который показывает зависимость доли истинно положительных от доли ложноположительных при разных порогах классификации.</p>
-            <p>Поясним на примере. По умолчанию порог классификации равен половине. Но его можно менять. Если понизить порог до тридцати процентов — модель будет чаще предсказывать положительный класс. Доля истинно положительных вырастет. Но и доля ложноположительных тоже вырастет. Если повысить порог до семидесяти процентов — наоборот.</p>
-            <p>ROC-кривая показывает все эти компромиссы сразу. Она строится в координатах. По горизонтали — доля ложноположительных. По вертикали — доля истинно положительных. Идеальная модель имеет кривую, которая проходит через левый верхний угол. Случайная модель имеет прямую диагональ.</p>
-            <p>Площадь под этой кривой называется площадью под ROC-кривой. Она измеряется от нуля до единицы. Если площадь равна половине — модель работает не лучше случайного угадывания. Если площадь равна единице — модель идеальна. На практике хорошие модели имеют площадь от восьмидесяти до девяноста пяти процентов.</p>
-            <p>Эта метрика полезна тем, что она не зависит от порога. Она оценивает качество модели в целом. А не при каком-то конкретном пороге. Поэтому её часто используют для сравнения разных моделей между собой.</p>
-            <h4>Проблема дисбаланса классов и её решения</h4>
-            <p>Теперь разберём важную проблему. Она называется дисбаланс классов. Мы уже упоминали её в методе к-ближайших соседей. Но для классификации она особенно остра.</p>
-            <p>Дадим определение. Дисбаланс классов — это ситуация, когда одних классов в данных гораздо больше, чем других. Например, девяносто девять процентов клиентов остаются. А один процент уходит. Такая ситуация типична для многих задач. Мошенничество — редкость. Уход клиентов — редкость. Заболевания — редкость.</p>
-            <p>Почему это проблема. Потому что модель может стать «ленивой». Она просто предсказывает частый класс всегда. И получает высокую точность. Но это бесполезно. Ведь мы хотим находить именно редкие события. А модель их пропускает.</p>
-            <p>Приведём пример. Если модель всегда предсказывает, что клиент останется. Её точность будет девяносто девять процентов. Потому что девяносто девять процентов клиентов действительно остаются. Но полнота будет равна нулю. Потому что модель не нашла ни одного ушедшего клиента. Хотя формально точность высокая.</p>
-            <p>Как решить эту проблему. Есть несколько способов. Первый способ — изменить веса классов. Мы говорим модели, что ошибки на редком классе стоят дороже. И модель начинает уделять ему больше внимания.</p>
-            <p>Второй способ — пересэмплирование. Можно увеличить число объектов редкого класса. Это называется оверсэмплинг. Или уменьшить число объектов частого класса. Это называется undersampling. Оба способа балансируют классы в обучающей выборке.</p>
-            <p>Третий способ — изменить порог классификации. По умолчанию он равен половине. Но если мы понизим порог до тридцати процентов — модель будет чаще предсказывать редкий класс. Полнота вырастет. Хотя точность может упасть. Это компромисс.</p>
-            <p>Четвёртый способ — использовать специальные метрики качества. Например, F-меру или площадь под ROC-кривой. Они лучше отражают качество на несбалансированных данных. Чем простая точность.</p>
-            <h4>Когда логистическая регрессия работает хорошо</h4>
-            <p>Первое условие — нужна интерпретируемость. Логистическая регрессия очень интерпретируема. Мы можем посмотреть на веса. И сказать, какой признак повышает вероятность положительного класса. А какой понижает. И насколько сильно. Это очень ценно для бизнеса.</p>
-            <p>Приведём пример. Модель предсказывает уход клиента. Вес признака «количество обращений в поддержку» положительный. Значит, чем больше обращений — тем выше вероятность ухода. Вес признака «стаж клиента» отрицательный. Значит, чем дольше клиент с нами — тем ниже вероятность ухода. Такая интерпретация позволяет бизнесу принять конкретные меры.</p>
-            <p>Второе условие — задача близка к линейно разделимой. Если классы можно разделить прямой линией или гиперплоскостью — логистическая регрессия справится хорошо. Если граница сложная и нелинейная — понадобятся другие алгоритмы. Или добавление полиномиальных признаков.</p>
-            <p>Третье условие — нужна вероятностная оценка. Логистическая регрессия даёт не просто класс. Она даёт вероятность. Это полезно для ранжирования. Например, когда мы хотим отсортировать клиентов по вероятности ухода. И работать в первую очередь с самыми рискованными.</p>
-            <p>Четвёртое условие — данных не слишком мало. Логистическая регрессия требует достаточного числа примеров каждого класса. Если редкий класс представлен десятком объектов — модель может переобучиться. Нужны сотни или тысячи примеров.</p>
+            <p>Начнём с определения. Метод к-ближайших соседей — это алгоритм машинного обучения, который работает и для задач классификации, и для задач регрессии. Его идея очень проста. Чтобы предсказать значение для нового объекта, нужно найти несколько похожих объектов в обучающей выборке. И использовать их ответы для предсказания.</p>
+            <p>Поясним на примере. Представьте, что вы пришли в новый город и хотите узнать, хороший ли это район. Вы не знаете статистику по всему городу. Но вы можете посмотреть на несколько ближайших домов вокруг. Если большинство соседей довольны жизнью — вероятно, район хороший. Если большинство жалуются — вероятно, есть проблемы. Это и есть логика метода к-ближайших соседей.</p>
+            <p>Теперь дадим более строгое определение. У нас есть обучающая выборка. Каждый объект в ней имеет признаки и известный ответ. Приходит новый объект. Мы вычисляем расстояние от него до каждого объекта обучающей выборки. Затем выбираем к объектов с наименьшим расстоянием. Эти объекты называются соседями. Дальше всё зависит от типа задачи.</p>
+            <p>Если задача классификации — мы смотрим на классы соседей. И выбираем тот класс, который встречается чаще всего. Этот принцип называется голосованием. Если задача регрессии — мы усредняем целевые значения соседей. И это среднее становится предсказанием. Иногда соседей взвешивают по расстоянию. Тогда близкие соседи влияют сильнее, чем далёкие.</p>
+            <p>Обратите внимание на важную мысль. Параметр к — это гиперпараметр. Он задаётся человеком. От него зависит поведение алгоритма. Если к равно единице — мы смотрим только на самого близкого соседа. Если к равно пяти — на пятерых. И так далее. Правильный выбор к — это ключевая задача при работе с этим алгоритмом. Мы поговорим об этом подробнее.</p>
+            <h4>Как измеряется похожесть: метрики расстояния</h4>
+            <p>Теперь разберём ключевое понятие. Как определить, какие объекты похожи друг на друга. Для этого используется понятие расстояния. Чем меньше расстояние между объектами — тем они более похожи. Есть несколько способов вычисления расстояния. Разберём основные.</p>
+            <p><strong>Евклидово расстояние.</strong> Первая и самая распространённая метрика называется евклидово расстояние. Дадим определение. Евклидово расстояние — это длина прямой линии между двумя точками в многомерном пространстве. Если представить объекты как точки в пространстве признаков, то расстояние между ними — это длина отрезка, соединяющего эти точки.</p>
+            <p>Поясним на примере. Представьте двумерное пространство. По одной оси — возраст клиента. По другой оси — его доход. Каждый клиент — это точка на плоскости. Расстояние между двумя клиентами — это длина отрезка между их точками. Чем ближе точки — тем более похожи клиенты. В многомерном пространстве работает та же логика. Просто осей больше. Их столько, сколько признаков у объекта.</p>
+            <p><strong>Манхэттенское расстояние.</strong> Вторая метрика называется манхэттенское расстояние. Дадим определение. Манхэттенское расстояние — это сумма модулей разностей по каждому признаку. Название происходит от планировки города Манхэттен. Там улицы образуют прямоугольную сетку. И чтобы пройти от одной точки до другой, нельзя идти по прямой. Нужно двигаться вдоль улиц. Сначала по одной, потом повернуть и идти по другой.</p>
+            <p>Поясним на примере. Представьте, что две точки на плоскости. Расстояние по прямой между ними — это евклидово расстояние. А расстояние по улицам, если двигаться только вертикально и горизонтально — это манхэттенское расстояние. Оно всегда больше или равно евклидову. Манхэттенское расстояние полезно, когда признаки имеют разную природу. И когда важно, чтобы выбросы по одному признаку не доминировали над другими.</p>
+            <p><strong>Косинусное расстояние.</strong> Третья метрика называется косинусное расстояние. Дадим определение. Косинусное расстояние — это мера угла между двумя векторами. Оно не зависит от длины векторов. А зависит только от их направления.</p>
+            <p>Поясним на примере. Представьте два текста. Каждый текст можно представить как вектор частот слов. Если векторы направлены в одну сторону — тексты похожи по содержанию. Если в разные стороны — тексты не похожи. При этом длина векторов не важна. Один текст может быть длиннее другого. Но если их направления совпадают — они считаются похожими. Поэтому косинусное расстояние часто используют для работы с текстами. И с разреженными данными, где большинство значений равно нулю.</p>
+            <h4>Что такое ленивое обучение</h4>
+            <p>Теперь перейдём к важной особенности метода. Она называется ленивое обучение. Дадим определение. Ленивое обучение — это подход, при котором алгоритм не строит модель заранее. Все вычисления откладываются до момента предсказания. Когда приходит новый объект, алгоритм сравнивает его со всей обучающей выборкой. И только тогда делает вывод.</p>
+            <p>Поясним на примере. Большинство алгоритмов, например, линейная регрессия, сначала обучаются. То есть находят веса или параметры модели. Это обучение может занимать время. Но затем предсказание для нового объекта делается быстро. У метода к-ближайших соседей всё наоборот. Обучение происходит мгновенно. Потому что никаких параметров не вычисляется. Но предсказание требует времени. Ведь нужно вычислить расстояние до каждого объекта обучающей выборки.</p>
+            <p>Отсюда следует важное следствие. Метод к-ближайших соседей плохо работает на больших данных. Если в обучающей выборке миллион объектов — каждое предсказание потребует миллион вычислений расстояний. Это может быть слишком медленно. Особенно если предсказаний много. Поэтому для больших данных используют специальные структуры данных. Или другие алгоритмы.</p>
+            <h4>Ключевой гиперпараметр: число соседей</h4>
+            <p>Теперь вернёмся к гиперпараметру к. Это число соседей, которые участвуют в предсказании. От этого числа сильно зависит поведение алгоритма. Разберём, как выбрать правильное значение.</p>
+            <p><strong>Маленькое число соседей.</strong> Если к маленькое, например, равно единице. Тогда алгоритм смотрит только на самого близкого соседа. Это делает модель очень чувствительной к шуму. Если ближайший сосед оказался случайным выбросом — предсказание будет неверным. Такая модель склонна к переобучению. Она слишком хорошо запоминает обучающие данные. Но плохо работает на новых данных.</p>
+            <p>Приведём пример. Представьте, что мы классифицируем клиентов на лояльных и нелояльных. И к равно единице. Если один нелояльный клиент случайно оказался похож на лояльного — алгоритм отнесёт нового похожего клиента к лояльным. Хотя большинство похожих клиентов нелояльны. Такая ошибка возможна из-за единственного выброса.</p>
+            <p><strong>Большое число соседей.</strong> Если к большое, например, равно двадцати. Тогда алгоритм усредняет мнение многих соседей. Это делает модель более устойчивой к шуму. Но при этом теряется локальная информация. Например, если у нового объекта есть близкие соседи одного класса. Но много далёких соседей другого класса — результат может оказаться неверным. Такая модель склонна к недообучению. Она слишком сглаживает границы между классами.</p>
+            <p>Приведём пример. Представьте, что рядом с новым клиентом пять лояльных и один нелояльный. Но если мы берём двадцать соседей, и из них десять далёких окажутся нелояльными — результат может быть неверным. Хотя локально клиент явно ближе к лояльным. Поэтому слишком большое число соседей тоже плохо.</p>
+            <p><strong>Как выбрать правильное значение.</strong> Отсюда следует важный вывод. Нужно находить баланс. Слишком маленькое к — переобучение. Слишком большое к — недообучение. На практике число соседей подбирают с помощью перекрёстной проверки. Пробуют разные значения. И выбирают то, которое даёт лучшую оценку качества. Обычно начинают с небольших значений. И постепенно увеличивают. Хорошей практикой считается брать нечётное число соседей. Это нужно для задач классификации с двумя классами. Тогда не бывает ситуации равенства голосов.</p>
+            <h4>Проблемы метода к-ближайших соседей</h4>
+            <p><strong>Чувствительность к масштабу признаков.</strong> Первая проблема называется чувствительность к масштабу. Дадим определение. Если признаки имеют разные масштабы, то признаки с большими значениями начинают доминировать в расстоянии. Например, если один признак — возраст в годах, а другой — доход в рублях. Доход может быть в тысячу раз больше возраста. Тогда расстояние будет определяться почти только доходом. А возраст почти не будет влиять. Хотя он может быть важным.</p>
+            <p>Как решить эту проблему. Нужна стандартизация признаков. Это значит, что каждый признак приводится к единому масштабу. Например, к нулевому среднему и единичной дисперсии. Или к диапазону от нуля до единицы. После стандартизации все признаки влияют на расстояние одинаково. Это обязательный шаг при работе с методом к-ближайших соседей.</p>
+            <p><strong>Проклятие размерности.</strong> Вторая проблема называется проклятие размерности. Дадим определение. Проклятие размерности — это явление, при котором с ростом числа признаков расстояния между объектами становятся всё более похожими друг на друга. И расстояние теряет смысл. Как это понять.</p>
+            <p>Поясним на примере. В двумерном пространстве точки могут быть близко или далеко. Разброс расстояний большой. В десятимерном пространстве точки уже менее различны. А в сотомерном пространстве все точки находятся примерно на одинаковом расстоянии друг от друга. И тогда непонятно, кто из них ближайший сосед. Метод к-ближайших соседей перестаёт работать.</p>
+            <p>Как решить эту проблему. Есть несколько способов. Первый — уменьшить число признаков. Это можно сделать с помощью отбора признаков. Или с помощью методов снижения размерности, например, метода главных компонент. Второй способ — использовать другие алгоритмы, которые лучше работают в многомерном пространстве. Например, деревья решений или нейронные сети.</p>
+            <p><strong>Дисбаланс классов.</strong> Третья проблема называется дисбаланс классов. Дадим определение. Дисбаланс классов — это ситуация, когда одних классов в данных гораздо больше, чем других. Например, девяносто пять процентов клиентов лояльны, а пять процентов — нелояльны.</p>
+            <p>Почему это проблема для метода к-ближайших соседей. Потому что при голосовании доминирует частый класс. Если из пяти соседей четверо лояльны и один нелоялен — алгоритм предскажет лояльность. Хотя новый клиент может быть ближе именно к нелояльным соседям. Просто их мало в данных.</p>
+            <p>Как решить эту проблему. Есть несколько способов. Первый — использовать взвешенное голосование. Соседи взвешиваются по расстоянию. Близкие соседи влияют сильнее. Второй способ — пересэмплирование. Можно уменьшить число объектов частого класса. Или увеличить число объектов редкого класса. Третий способ — использовать специальные метрики качества, которые учитывают дисбаланс.</p>
+            <h4>Когда метод к-ближайших соседей работает хорошо</h4>
+            <p>Первое условие — данных немного. Если обучающая выборка небольшая — метод к-ближайших соседей работает быстро. Проблема с медленным предсказанием на больших данных здесь не возникает.</p>
+            <p>Второе условие — признаков немного. Если признаков десяток или меньше — проклятие размерности не так страшно. Расстояния сохраняют смысл. Если признаков сотни — нужно снижать размерность.</p>
+            <p>Третье условие — задача нелинейная, но локально структура сохраняется. Метод к-ближайших соседей не предполагает линейной зависимости. Он работает с локальной структурой. Если в окрестности каждого объекта закономерность примерно постоянна — алгоритм справится хорошо.</p>
+            <p>Четвёртое условие — важна интерпретируемость. Хотя метод менее интерпретируем, чем линейная регрессия, его можно объяснить. Для каждого предсказания можно показать, какие соседи повлияли на решение. Это полезно в некоторых задачах.</p>
             <h4>Примеры применения по ролям аналитиков</h4>
-            <p><strong>Аналитик данных</strong> использует логистическую регрессию очень часто. Это один из базовых алгоритмов в его арсенале. Типичная задача — предсказание бинарного события. Например, совершит ли пользователь покупку. Или кликнет ли он по рекламе. Или зарегистрируется ли на сайте. Ещё одна важная задача — оценка влияния факторов. Логистическая регрессия показывает, какой признак повышает или понижает вероятность события.</p>
-            <p><strong>Финансовый аналитик</strong> использует логистическую регрессию для оценки кредитного риска. Типичная задача — предсказание, вернёт ли клиент кредит. Или наоборот, объявит ли дефолт. Модель оценивает вероятность дефолта. И банк принимает решение о выдаче кредита на основе этой вероятности. Ещё одна задача — выявление мошеннических операций. Логистическая регрессия оценивает вероятность того, что транзакция мошенническая.</p>
-            <p><strong>Продуктовый аналитик</strong> использует логистическую регрессию для прогнозирования продуктовых событий. Типичная задача — предсказание удержания. Удержится ли новый пользователь в продукте через месяц. Или предсказание конверсии в первую покупку. Или предсказание возврата в приложение. Кроме того, продуктовый аналитик применяет логистическую регрессию для оценки влияния изменений в продукте.</p>
-            <p><strong>Веб-аналитик</strong> использует логистическую регрессию для анализа поведения на сайте. Типичная задача — предсказание конверсии. Совершит ли пользователь целевое действие на сайте. Оставит ли заявку. Добавит ли товар в корзину. Оформит ли заказ. Ещё одна задача — оценка эффективности рекламных кампаний. Логистическая регрессия оценивает вероятность клика по объявлению.</p>
-            <p><strong>Специалист по аналитике бизнес-данных</strong> использует логистическую регрессию при построении дашбордов. Типичная задача — оценка риска. Например, дашборд по проектам может содержать вероятность срыва сроков. Или дашборд по клиентам может содержать вероятность ухода. Кроме того, такой специалист применяет логистическую регрессию для поиска аномалий.</p>
-            <p><strong>Аналитик больших данных</strong> использует логистическую регрессию как базовую линию. Типичная задача — быстрая оценка задачи перед применением сложных алгоритмов. Если логистическая регрессия справляется хорошо — можно не усложнять. Если плохо — становится понятно, что граница классов нелинейная. Кроме того, аналитик больших данных применяет логистическую регрессию с регуляризацией для отбора признаков.</p>
-            <p><strong>Маркетинговый аналитик</strong> использует логистическую регрессию для оценки отклика на рекламу. Типичная задача — предсказание, откликнется ли клиент на маркетинговую кампанию. Купит ли он товар после рассылки. Зарегистрируется ли на вебинар. Оставит ли заявку на сайте. Ещё одна задача — таргетинг. Логистическая регрессия оценивает вероятность покупки для каждого клиента.</p>
-            <p><strong>Бизнес-аналитик</strong> использует логистическую регрессию реже. Но в некоторых задачах она полезна. Например, для прогнозирования успеха проекта. На основе характеристик проекта логистическая регрессия оценивает вероятность его успешного завершения. Это помогает приоритизировать проекты. Ещё одна задача — оценка вероятности сбоя бизнес-процесса.</p>
-            <p><strong>Системный аналитик</strong> использует логистическую регрессию в задачах анализа логов. Типичная задача — предсказание сбоя системы. Логистическая регрессия оценивает вероятность сбоя на основе текущих метрик. Это позволяет принять меры до того, как система упадёт. Ещё одна задача — классификация ошибок.</p>
-            <p><strong>Специалист по анализу пользовательского опыта</strong> использует логистическую регрессию для оценки удовлетворённости. Типичная задача — предсказание, поставит ли пользователь высокую оценку. Или напишет ли положительный отзыв. Логистическая регрессия оценивает вероятность этого события. Ещё одна задача — предсказание отказа от использования функции.</p>
+            <p><strong>Аналитик данных</strong> использует метод к-ближайших соседей в задачах, где нужна быстрая классификация без сложной модели. Типичная задача — поиск похожих клиентов. Для нового клиента нужно найти клиентов с похожим поведением. Чтобы предложить ему похожие товары или услуги. Ещё одна задача — заполнение пропущенных значений. Если у клиента не указан доход, можно найти похожих клиентов и взять средний доход по ним.</p>
+            <p><strong>Финансовый аналитик</strong> использует метод для оценки кредитного риска. Для нового заёмщика находятся похожие клиенты в исторических данных. И по их поведению оценивается риск. Ещё одна задача — поиск аномалий в финансовых операциях. Если операция сильно отличается от всех соседей в пространстве признаков — это может быть мошенничество.</p>
+            <p><strong>Продуктовый аналитик</strong> использует метод для рекомендательных систем. Типичная задача — рекомендовать пользователю товары, которые понравились похожим пользователям. Логика проста: если пользователи с похожим поведением покупали определённые товары — новому пользователю с похожим поведением эти товары тоже могут понравиться. Ещё одна задача — сегментация пользователей по схожему поведению.</p>
+            <p><strong>Веб-аналитик</strong> использует метод для анализа поведения на сайте. Типичная задача — предсказание, совершит ли пользователь покупку. На основе его поведения на сайте находятся похожие пользователи в исторических данных. Ещё одна задача — поиск похожих страниц. Если пользователь просматривает одну страницу — можно рекомендовать другие страницы, которые просматривали похожие пользователи.</p>
+            <p><strong>Специалист по аналитике бизнес-данных</strong> использует метод для поиска аномалий в отчётности. Типичная задача — выявление подозрительных транзакций или значений. Если значение сильно отличается от значений похожих объектов — это повод для проверки. Ещё одна задача — заполнение пропусков в отчётах на основе похожих записей.</p>
+            <p><strong>Аналитик больших данных</strong> использует метод реже. Потому что на больших данных этот метод медленный. Но есть задачи, где он остаётся полезным. Например, поиск ближайших соседей в пространстве эмбеддингов. Это нужно для рекомендательных систем и для поиска похожих документов. Кроме того, применяются приближённые методы поиска соседей. Они работают быстрее точного метода.</p>
+            <p><strong>Маркетинговый аналитик</strong> использует метод для таргетинга рекламы. Типичная задача — найти аудиторию, похожую на существующих покупателей. Это называется поиск похожих аудиторий. Ещё одна задача — оценка эффективности рекламных кампаний. Метод помогает найти контрольную группу — пользователей, похожих на тех, кому показывали рекламу, но которым её не показывали.</p>
+            <p><strong>Бизнес-аналитик</strong> использует метод для поиска похожих бизнес-процессов. Типичная задача — найти процессы, которые похожи на новый процесс. И использовать их как образец для оптимизации. Ещё одна задача — оценка рисков. Метод помогает найти похожие проекты в истории компании. И по их результатам оценить вероятность успеха нового проекта.</p>
+            <p><strong>Системный аналитик</strong> использует метод в задачах анализа логов. Типичная задача — поиск похожих ошибок. Если в логах есть ошибка, похожая на известные — можно быстро найти её причину. Ещё одна задача — прогнозирование нагрузки на систему. На основе исторических данных о нагрузке находятся похожие периоды.</p>
+            <p><strong>Специалист по анализу пользовательского опыта</strong> использует метод для анализа поведения пользователей. Типичная задача — найти пользователей с похожим опытом. Например, тех, кто столкнулся с похожими проблемами в интерфейсе. Ещё одна задача — прогнозирование удовлетворённости. На основе характеристик пользователя находятся похожие пользователи. И по их оценкам прогнозируется удовлетворённость нового пользователя.</p>
             <h4>Подведём итог блока</h4>
-            <p>Давайте соберём всё вместе. Мы разобрали логистическую регрессию. Мы увидели её идею. Она оценивает вероятность принадлежности к классу. И превращает эту вероятность в класс. Мы разобрали логистическую функцию, которая переводит любое число в вероятность. Мы разобрали логистическую функцию потерь, которая штрафует за уверенные ошибки. Мы познакомились с матрицей ошибок. И с четырьмя метриками качества: точностью, полнотой, F-мерой и площадью под ROC-кривой. Мы узнали о дисбалансе классов. И о способах его решения. И увидели конкретные примеры применения в работе разных аналитиков.</p>
-            <p>Запомните главное. Логистическая регрессия — это не «просто классификатор». Это вероятностная модель. Она даёт не только класс, но и уверенность в нём. И интерпретируемость её весов — это её главное преимущество. Особенно в задачах, где нужно объяснить решение бизнесу. Например, в кредитном скоринге или в медицине. Там нельзя просто сказать «модель так решила». Нужно объяснить, почему.</p>
-            <p>Кроме того, логистическая регрессия — это отличная базовая линия. Её нужно попробовать в первую очередь. И только потом переходить к более сложным моделям. Если сложная модель не лучше логистической — она не нужна. Простота — это преимущество. А не недостаток.</p>
+            <p>Давайте соберём всё вместе. Мы разобрали метод к-ближайших соседей. Мы увидели его идею. Чтобы предсказать значение для нового объекта — нужно найти похожие объекты и использовать их ответы. Мы разобрали три метрики расстояния. Евклидово, манхэттенское и косинусное. Мы познакомились с понятием ленивого обучения. И увидели, что у этого метода нет явной фазы обучения. Мы разобрали гиперпараметр к. И увидели, как маленькое и большое значение влияет на модель. Мы узнали о трёх проблемах. Чувствительность к масштабу, проклятие размерности и дисбаланс классов. И мы увидели конкретные примеры применения в работе разных аналитиков.</p>
+            <p>Запомните главное. Метод к-ближайших соседей — это не «лучший» алгоритм. Это один из инструментов. Он хорош в одних задачах. И плох в других. Его главное преимущество — простота и интуитивность. Его главные ограничения — медленное предсказание на больших данных и проклятие размерности. Но понимание этого метода даёт важный урок. Модель — это не всегда набор параметров. Иногда модель — это сами данные.</p>
 
             <div class="dark-block">
                 <div class="dark-block-title">📖 Словарь терминов и аббревиатур</div>
@@ -764,24 +592,20 @@
                         <tr><th style="width:22%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td class="term">Логистическая регрессия</td><td>Logistic Regression</td><td>Алгоритм классификации, дающий вероятность</td></tr>
-                        <tr><td class="term">Сигмоида</td><td>Sigmoid</td><td>S-образная функция, переводит число в вероятность</td></tr>
-                        <tr><td class="term">Порог классификации</td><td>Threshold</td><td>Граница, по которой вероятность превращается в класс</td></tr>
-                        <tr><td class="term">Кросс-энтропия</td><td>Cross-Entropy</td><td>Функция потерь для логистической регрессии</td></tr>
-                        <tr><td class="term">Матрица ошибок</td><td>Confusion Matrix</td><td>Таблица 2×2 с TP, FP, FN, TN</td></tr>
-                        <tr><td class="term">Истинно положительные</td><td>True Positive (TP)</td><td>Верно нашли «да»</td></tr>
-                        <tr><td class="term">Ложноположительные</td><td>False Positive (FP)</td><td>Ошибочно сказали «да»</td></tr>
-                        <tr><td class="term">Ложноотрицательные</td><td>False Negative (FN)</td><td>Пропустили «да»</td></tr>
-                        <tr><td class="term">Истинно отрицательные</td><td>True Negative (TN)</td><td>Верно нашли «нет»</td></tr>
-                        <tr><td class="term">Точность</td><td>Precision</td><td>Доля TP среди предсказанных «да»</td></tr>
-                        <tr><td class="term">Полнота</td><td>Recall</td><td>Доля TP среди всех реальных «да»</td></tr>
-                        <tr><td class="term">F-мера</td><td>F-score</td><td>Гармоническое среднее точности и полноты</td></tr>
-                        <tr><td class="term">ROC-кривая</td><td>ROC Curve</td><td>Зависимость TPR от FPR при разных порогах</td></tr>
-                        <tr><td class="term">AUC</td><td>Area Under Curve</td><td>Площадь под ROC-кривой, от 0 до 1</td></tr>
-                        <tr><td class="term">Дисбаланс классов</td><td>Class Imbalance</td><td>Одних классов гораздо больше других</td></tr>
-                        <tr><td class="term">Оверсэмплинг</td><td>Oversampling</td><td>Увеличение числа объектов редкого класса</td></tr>
-                        <tr><td class="term">Undersampling</td><td>Undersampling</td><td>Уменьшение числа объектов частого класса</td></tr>
-                        <tr><td class="term">Веса классов</td><td>Class Weights</td><td>Штраф за ошибки на редком классе</td></tr>
+                        <tr><td class="term">Метод k-ближайших соседей</td><td>k-Nearest Neighbors (k-NN)</td><td>Алгоритм, основанный на поиске похожих объектов</td></tr>
+                        <tr><td class="term">Сосед</td><td>Neighbor</td><td>Объект из обучающей выборки с минимальным расстоянием до нового</td></tr>
+                        <tr><td class="term">Евклидово расстояние</td><td>Euclidean Distance</td><td>Длина прямой между точками</td></tr>
+                        <tr><td class="term">Манхэттенское расстояние</td><td>Manhattan Distance</td><td>Сумма модулей разностей по каждой оси</td></tr>
+                        <tr><td class="term">Косинусное расстояние</td><td>Cosine Distance</td><td>Угол между векторами, не зависит от длины</td></tr>
+                        <tr><td class="term">Ленивое обучение</td><td>Lazy Learning</td><td>Модель не строится заранее, вычисления при предсказании</td></tr>
+                        <tr><td class="term">Голосование</td><td>Voting</td><td>Выбор класса по большинству голосов соседей</td></tr>
+                        <tr><td class="term">Взвешенное голосование</td><td>Weighted Voting</td><td>Близкие соседи влияют сильнее далёких</td></tr>
+                        <tr><td class="term">Проклятие размерности</td><td>Curse of Dimensionality</td><td>Расстояния теряют смысл при росте числа признаков</td></tr>
+                        <tr><td class="term">Стандартизация</td><td>Standardization</td><td>Приведение признаков к единому масштабу</td></tr>
+                        <tr><td class="term">Дисбаланс классов</td><td>Class Imbalance</td><td>Одних классов в данных гораздо больше других</td></tr>
+                        <tr><td class="term">Импутация</td><td>Imputation</td><td>Заполнение пропущенных значений</td></tr>
+                        <tr><td class="term">Эмбеддинг</td><td>Embedding</td><td>Векторное представление объекта в многомерном пространстве</td></tr>
+                        <tr><td class="term">Похожая аудитория</td><td>Look-alike Audience</td><td>Пользователи, похожие на существующих клиентов</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -794,7 +618,7 @@
         }
     </script>
 
-    <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
+   <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
 <nav class="lecture-nav" id="lectureNav">
     <div class="nav-progress" id="navProgress" style="width: 0%;"></div>
     <a href="Лекция (N-1).html" class="nav-btn-arrow" id="prevBtn">
@@ -805,7 +629,7 @@
         </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
@@ -823,19 +647,19 @@
 (function () {
     'use strict';
 
-    const TOTAL_LECTURES = 25;
-    const totalDurationMs = (26 * 60 + 30) * 1000;
+    const TOTAL_LECTURES = 26;
+    const totalDurationMs = (24 * 60 + 30) * 1000;
     const autoNextDelayMs = 2000;
     const AUTOSTART_PARAM = 'autostart';
 
     const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-    let currentLecture = 15;
+    let currentLecture = 14;
     const match = fileName.match(/Лекция\s*(\d+)\.html/i);
     if (match) {
         currentLecture = parseInt(match[1], 10);
     } else {
         const el = document.getElementById('currentNum');
-        if (el) currentLecture = parseInt(el.textContent, 10) || 15;
+        if (el) currentLecture = parseInt(el.textContent, 10) || 14;
     }
     if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
     if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;

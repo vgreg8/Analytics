@@ -3,80 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 5. Метрики, unit-экономика, когортный анализ и A/B-тестирование</title>
+    <title>Лекция 5. Ключевые показатели и метрики аналитики</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
+
         .student-view { width: 66.66%; height: 100vh; background: #ffffff; padding: 35px 40px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px solid #e2e8f0; overflow-y: auto; scroll-behavior: smooth; }
         .speaker-notes { width: 33.34%; height: 100%; background: #1a202c; color: #edf2f7; padding: 30px; overflow-y: auto; }
-        .slide-header { font-size: 24px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
+
+        .slide-header { font-size: 26px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
         .slide-body { flex-grow: 1; display: flex; flex-direction: column; gap: 18px; padding: 5px 0; }
         .slide-footer { font-size: 13px; color: #a0aec0; text-align: right; margin-top: 12px; }
+
         .chart-box { background: #f7fafc; border: 2.5px dashed #cbd5e0; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
         .chart-box strong { font-size: 16px; display: block; margin-bottom: 6px; }
         .chart-box p { font-size: 13px; color: #4a5568; line-height: 1.45; }
-        .viz-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
-        .viz-title { font-size: 14px; font-weight: bold; color: #1a365d; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .viz-caption { font-size: 11.5px; color: #4a5568; margin-top: 8px; line-height: 1.45; }
-        .viz-caption strong { color: #2d3748; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .stat-box { border-radius: 10px; padding: 14px; text-align: center; border: 2px solid; }
-        .stat-box .stat-icon { font-size: 26px; }
-        .stat-box .stat-number { font-size: 13px; font-weight: 900; margin-top: 4px; }
-        .stat-box .stat-label { font-size: 10.5px; color: #4a5568; margin-top: 2px; line-height: 1.3; }
-        .stat-box.s1 { background: #ebf8ff; border-color: #90cdf4; }
-        .stat-box.s1 .stat-number { color: #2b6cb0; }
-        .stat-box.s2 { background: #fffaf0; border-color: #fbd38d; }
-        .stat-box.s2 .stat-number { color: #975a16; }
-        .stat-box.s3 { background: #f0fff4; border-color: #9ae6b4; }
-        .stat-box.s3 .stat-number { color: #276749; }
-        .stat-box.s4 { background: #faf5ff; border-color: #d6bcfa; }
-        .stat-box.s4 .stat-number { color: #553c9a; }
-        .stat-box.s5 { background: #fff5f5; border-color: #fc8181; }
-        .stat-box.s5 .stat-number { color: #9b2c2c; }
-        .formula-box { background: linear-gradient(135deg, #1a202c, #2d3748); color: #edf2f7; padding: 16px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .formula-main { font-family: 'Courier New', monospace; font-size: 14px; letter-spacing: 0.5px; color: #90cdf4; }
-        .formula-example { font-size: 11.5px; color: #cbd5e0; margin-top: 8px; line-height: 1.5; }
+
+        .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .cat-card { border-radius: 10px; padding: 14px 16px; border: 2px solid #e2e8f0; }
+        .cat-card.core { background: #ebf8ff; border-color: #90cdf4; }
+        .cat-card.viz { background: #f0fff4; border-color: #9ae6b4; }
+        .cat-card.stat { background: #fffaf0; border-color: #fbd38d; }
+        .cat-card.big { background: #faf5ff; border-color: #d6bcfa; }
+        .cat-card.req { background: #fefcbf; border-color: #f6e05e; }
+        .cat-card.etl { background: #fed7d7; border-color: #fc8181; }
+        .cat-card.web { background: #e6fffa; border-color: #81e6d9; }
+        .cat-card h4 { font-size: 13px; margin-bottom: 8px; color: #1a365d; display: flex; align-items: center; gap: 6px; }
+        .cat-card .label { font-size: 10px; font-weight: bold; color: #4a5568; margin-top: 7px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .cat-card ul { margin: 0; padding-left: 14px; font-size: 11.5px; color: #2d3748; line-height: 1.45; }
+
         .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; font-weight: 500; }
-        .tag.green { background: #f0fff4; color: #276749; }
-        .tag.red { background: #fff5f5; color: #9b2c2c; }
-        .tag.orange { background: #fffaf0; color: #975a16; }
-        .tag.purple { background: #faf5ff; color: #553c9a; }
-        .callout { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; }
-        .callout strong { color: #92400e; font-size: 13px; }
-        .callout p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.45; }
-        .callout.warn { background: #fff5f5; border-left-color: #e53e3e; }
-        .callout.warn strong { color: #9b2c2c; }
-        .callout.warn p { color: #742a2a; }
-        .callout.ok { background: #f0fff4; border-left-color: #38a169; }
-        .callout.ok strong { color: #276749; }
-        .callout.ok p { color: #22543d; }
+        .tag.ru { background: #f0fff4; color: #276749; }
+        .tag.intl { background: #ebf8ff; color: #2b6cb0; }
+        .tag.metric { background: #fef3c7; color: #92400e; }
+        .tag.method { background: #e0e7ff; color: #3730a3; }
+
         .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
         .compare-table td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
         .compare-table tr:nth-child(even) td { background: #f7fafc; }
-        .compare-table .winner td { background: #f0fff4 !important; }
-        .metric-card { border-radius: 10px; padding: 14px 16px; border: 2px solid #e2e8f0; }
-        .metric-card h4 { font-size: 14px; margin-bottom: 6px; color: #1a365d; }
-        .metric-card .formula-small { font-family: 'Courier New', monospace; font-size: 11px; background: #f7fafc; padding: 4px 8px; border-radius: 4px; color: #2b6cb0; margin: 4px 0; display: inline-block; }
-        .metric-card p { font-size: 11.5px; color: #4a5568; line-height: 1.45; margin-top: 4px; }
-        .metric-card.m-arpu { background: #ebf8ff; border-color: #90cdf4; }
-        .metric-card.m-arppu { background: #ebf8ff; border-color: #63b3ed; }
-        .metric-card.m-ltv { background: #f0fff4; border-color: #9ae6b4; }
-        .metric-card.m-cac { background: #fff5f5; border-color: #fc8181; }
-        .metric-card.m-payback { background: #fffaf0; border-color: #fbd38d; }
-        .metric-card.m-ltv-cac { background: #faf5ff; border-color: #d6bcfa; }
-        .metric-card.m-cm { background: #fffaf0; border-color: #f6ad55; }
-        .axis { stroke: #4a5568; stroke-width: 1.5; }
-        .grid-line { stroke: #e2e8f0; stroke-width: 0.8; }
-        .label { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #4a5568; }
-        .label-strong { font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 700; fill: #1a365d; }
-        .label-small { font-family: 'Segoe UI', sans-serif; font-size: 9.5px; fill: #718096; }
-        .label-tiny { font-family: 'Segoe UI', sans-serif; font-size: 8.5px; fill: #718096; }
-        .label-white { font-family: 'Segoe UI', sans-serif; font-size: 10.5px; fill: #ffffff; font-weight: 600; }
+        .compare-table .ru { color: #276749; font-weight: bold; }
+        .compare-table .intl { color: #2b6cb0; font-weight: bold; }
+        .compare-table .group-row td { background: #ebf8ff; font-weight: bold; color: #1a365d; font-size: 12.5px; }
+
+        .criteria-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .criteria-card { background: #f7fafc; border-left: 4px solid #3182ce; padding: 10px 12px; border-radius: 6px; }
+        .criteria-card h5 { font-size: 12px; color: #1a365d; margin-bottom: 4px; }
+        .criteria-card p { font-size: 11px; color: #4a5568; line-height: 1.4; }
+
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
         .links-hub { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -86,13 +60,30 @@
         .rt-btn:hover { background: #008f65; }
         .stop-btn { background: #dc143c; }
         .stop-btn:hover { background: #b01030; }
+
         .notes-header { font-size: 17px; color: #63b3ed; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4a5568; padding-bottom: 10px; }
         .lecture-text { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; text-align: justify; }
         .lecture-text p { margin-bottom: 14px; }
         .lecture-text h3 { color: #63b3ed; font-size: 15px; margin: 18px 0 10px; border-bottom: 1px solid #2d3748; padding-bottom: 5px; }
-        .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
+
+        .role-card { border-radius: 12px; padding: 16px 18px; border: 2px solid #e2e8f0; background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+        .role-card h3 { font-size: 15px; color: #1a365d; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .role-card .role-icon { font-size: 22px; }
+        .role-card .metrics-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px; margin: 8px 0; }
+        .role-card .metric-item { font-size: 11.5px; color: #2d3748; padding: 3px 0; border-bottom: 1px dotted #e2e8f0; }
+        .role-card .method-row { margin-top: 8px; }
+
+        .highlight-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; }
+        .highlight-box strong { color: #92400e; font-size: 13px; }
+        .highlight-box p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.4; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-box { background: #ebf8ff; border-radius: 10px; padding: 14px; text-align: center; border: 2px solid #90cdf4; }
+        .stat-box .stat-number { font-size: 24px; font-weight: 900; color: #2b6cb0; }
+        .stat-box .stat-label { font-size: 11px; color: #4a5568; margin-top: 4px; }
+
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
         .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
         .dark-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
@@ -103,6 +94,9 @@
         .dark-block ol { margin: 0 0 12px 18px; padding: 0; font-size: 12px; color: #cbd5e0; line-height: 1.5; }
         .dark-block ol li { margin-bottom: 5px; }
         .dark-block .src-group { font-weight: bold; color: #fbd38d; font-size: 12px; margin: 12px 0 6px; }
+        .dark-block a { color: #63b3ed; text-decoration: none; }
+        .dark-block a:hover { text-decoration: underline; }
+
         .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); font-family: 'Segoe UI', Tahoma, sans-serif; }
         .lecture-nav .nav-progress { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); border-radius: 0 3px 3px 0; }
         .lecture-nav .nav-btn-arrow { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; }
@@ -122,559 +116,383 @@
             .lecture-nav { padding: 10px 12px; gap: 8px; }
             .lecture-nav .nav-btn-arrow { padding: 8px 12px; }
             .lecture-nav .nav-btn-arrow .arrow-label .arrow-title { max-width: 90px; font-size: 11px; }
-            .grid-2, .grid-3, .grid-4, .stat-grid { grid-template-columns: 1fr; }
+            .cat-grid, .criteria-grid, .role-card .metrics-list { grid-template-columns: 1fr; }
+            .stat-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <!-- ЛЕВАЯ ПАНЕЛЬ (2/3): ЭКРАН ДЛЯ СТУДЕНТОВ -->
     <div class="student-view">
         <div class="slide-header">
-            Лекция 5. Метрики, unit-экономика, когортный анализ и A/B-тестирование
+            Лекция 5. Ключевые показатели и метрики аналитики
         </div>
 
         <div class="slide-body">
 
-            <!-- HERO -->
+            <!-- ВВЕДЕНИЕ -->
+            <div class="chart-box" style="background: #ebf8ff; border-color: #90cdf4;">
+                <strong style="color: #2b6cb0;">🎯 Зачем аналитику метрики?</strong>
+                <p>Метрика — это измеримый показатель, который позволяет оценить состояние процесса, продукта, системы или бизнеса в целом. Без правильных метрик невозможно принять верное управленческое решение. Ошибка в выборе показателя ведёт к ошибочным действиям. Сегодня мы систематизируем знания о метриках для всех 11 типов аналитиков.</p>
+            </div>
+
+            <!-- КЛЮЧЕВЫЕ ЦИФРЫ -->
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <div class="stat-number">11</div>
+                    <div class="stat-label">типов аналитиков</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">7</div>
+                    <div class="stat-label">групп метрик</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">5–10</div>
+                    <div class="stat-label">ключевых метрик на роль</div>
+                </div>
+            </div>
+
+            <!-- КЛАССИФИКАЦИЯ МЕТРИК -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">📐 Классификация метрик</div>
+                <div class="cat-grid">
+
+                    <div class="cat-card core">
+                        <h4>🔢 По природе</h4>
+                        <div class="label">Количественные</div>
+                        <ul><li>Числовые значения</li><li>Выручка, количество пользователей</li><li>Время выполнения задачи</li></ul>
+                        <div class="label">Качественные</div>
+                        <ul><li>Категории или описания</li><li>Тип клиента, причина отказа</li><li>Уровень удовлетворённости</li></ul>
+                    </div>
+
+                    <div class="cat-card viz">
+                        <h4>📊 По уровню</h4>
+                        <div class="label">Стратегические (KPI)</div>
+                        <ul><li>Достижение глобальных целей</li><li>Долгосрочные результаты</li></ul>
+                        <div class="label">Тактические</div>
+                        <ul><li>Среднесрочные задачи</li><li>Связь стратегии с работой</li></ul>
+                        <div class="label">Операционные</div>
+                        <ul><li>Текущие процессы</li><li>Контроль «здесь и сейчас»</li></ul>
+                    </div>
+
+                    <div class="cat-card stat">
+                        <h4>🌐 По области</h4>
+                        <div class="label">Группы</div>
+                        <ul><li>Финансовые</li><li>Маркетинговые</li><li>Продуктовые</li><li>Технические</li><li>Процессные</li><li>Пользовательские</li></ul>
+                    </div>
+
+                    <div class="cat-card big">
+                        <h4>🧮 По способу расчёта</h4>
+                        <div class="label">Типы</div>
+                        <ul><li>Абсолютные (выручка в рублях)</li><li>Относительные (доля рынка, конверсия)</li><li>Средние (типичное значение)</li><li>Медианные (устойчивы к выбросам)</li><li>Процентильные (распределение)</li></ul>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ТРЕБОВАНИЯ К МЕТРИКАМ -->
+            <div class="chart-box" style="background: #f0fff4; border-color: #9ae6b4;">
+                <strong style="color: #276749;">✅ Требования к метрикам</strong>
+                <p><strong>1. Измеримость</strong> — можно выразить числом или однозначной категорией.<br>
+                <strong>2. Однозначность</strong> — все специалисты понимают её одинаково.<br>
+                <strong>3. Достижимость</strong> — цель можно выполнить.<br>
+                <strong>4. Релевантность</strong> — соответствует текущим задачам.<br>
+                <strong>5. Привязка ко времени</strong> — период строго определён.</p>
+            </div>
+
+            <!-- 11 РОЛЕЙ АНАЛИТИКОВ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">👥 11 типов аналитиков и их ключевые метрики</div>
+                <div class="cat-grid">
+
+                    <div class="role-card" style="border-color: #90cdf4; background: #f7fbff;">
+                        <h3><span class="role-icon">📊</span> Аналитик данных (DA)</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Среднее, медиана, мода</div>
+                            <div class="metric-item">Стандартное отклонение, дисперсия</div>
+                            <div class="metric-item">Корреляция (Пирсон, Спирмен)</div>
+                            <div class="metric-item">Доля выбросов</div>
+                            <div class="metric-item">p-value, размер эффекта, мощность</div>
+                            <div class="metric-item">Точность, полнота, F1-мера</div>
+                            <div class="metric-item">RMSE, MAE, MAPE</div>
+                            <div class="metric-item">Доверительные интервалы</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Статистика</span>
+                            <span class="tag method">Проверка гипотез</span>
+                            <span class="tag method">A/B-тесты</span>
+                            <span class="tag method">Регрессия</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #9ae6b4; background: #f6fff9;">
+                        <h3><span class="role-icon">💰</span> Финансовый аналитик</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Выручка, прибыль (валовая, операционная, чистая)</div>
+                            <div class="metric-item">Рентабельность (ROA, ROE, ROS)</div>
+                            <div class="metric-item">Ликвидность (текущая, быстрая, абсолютная)</div>
+                            <div class="metric-item">Финансовая устойчивость (автономия)</div>
+                            <div class="metric-item">Оборачиваемость (активов, запасов, дебиторки)</div>
+                            <div class="metric-item">NPV, IRR, срок окупаемости</div>
+                            <div class="metric-item">EBITDA, EBIT</div>
+                            <div class="metric-item">Денежный поток (Cash Flow)</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Коэффициентный анализ</span>
+                            <span class="tag method">Модель Дюпон</span>
+                            <span class="tag method">DCF</span>
+                            <span class="tag method">Сценарный анализ</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #fbd38d; background: #fffdf7;">
+                        <h3><span class="role-icon">📱</span> Продуктовый аналитик</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">ARPU — средний доход на пользователя</div>
+                            <div class="metric-item">LTV — пожизненная ценность</div>
+                            <div class="metric-item">Retention Rate — удержание</div>
+                            <div class="metric-item">Churn Rate — отток</div>
+                            <div class="metric-item">DAU/MAU — активные пользователи</div>
+                            <div class="metric-item">Конверсия воронки (CR)</div>
+                            <div class="metric-item">CAC — стоимость привлечения</div>
+                            <div class="metric-item">NPS — индекс лояльности</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Когортный анализ</span>
+                            <span class="tag method">A/B-тесты</span>
+                            <span class="tag method">RFM-анализ</span>
+                            <span class="tag method">Воронка</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #81e6d9; background: #f5fffe;">
+                        <h3><span class="role-icon">🌐</span> Веб-аналитик</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Трафик (визиты, уникальные посетители)</div>
+                            <div class="metric-item">Показатель отказов (Bounce Rate)</div>
+                            <div class="metric-item">Глубина просмотра, время на сайте</div>
+                            <div class="metric-item">Конверсия (CR)</div>
+                            <div class="metric-item">CTR — кликабельность рекламы</div>
+                            <div class="metric-item">CPC, CPM</div>
+                            <div class="metric-item">ROI рекламных кампаний</div>
+                            <div class="metric-item">Карты кликов, вебвизор</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Google Analytics</span>
+                            <span class="tag method">Яндекс.Метрика</span>
+                            <span class="tag method">Атрибуция</span>
+                            <span class="tag method">A/B-тесты</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #d6bcfa; background: #fdf9ff;">
+                        <h3><span class="role-icon">📈</span> BI-аналитик</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">KPI подразделений</div>
+                            <div class="metric-item">Показатели эффективности (ROI, ROA)</div>
+                            <div class="metric-item">Отклонение факта от плана</div>
+                            <div class="metric-item">Динамика (темп роста, прирост)</div>
+                            <div class="metric-item">Качество данных (полнота, точность)</div>
+                            <div class="metric-item">Скорость подготовки отчётности</div>
+                            <div class="metric-item">Пользователи дашбордов</div>
+                            <div class="metric-item">Удовлетворённость заказчиков</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">План/факт</span>
+                            <span class="tag method">Трендовый анализ</span>
+                            <span class="tag method">ABC/XYZ</span>
+                            <span class="tag method">Визуализация</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #fc8181; background: #fff8f8;">
+                        <h3><span class="role-icon">🗄️</span> Аналитик больших данных</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Объём (Volume), скорость (Velocity), многообразие (Variety)</div>
+                            <div class="metric-item">Accuracy, Precision, Recall, F1</div>
+                            <div class="metric-item">ROC-AUC, PR-AUC</div>
+                            <div class="metric-item">MAE, RMSE, MAPE</div>
+                            <div class="metric-item">Записей в секунду</div>
+                            <div class="metric-item">Задержка обработки (Latency)</div>
+                            <div class="metric-item">Силуэт, индекс Дэвиса-Болдина</div>
+                            <div class="metric-item">Precision@k, Recall@k</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Машинное обучение</span>
+                            <span class="tag method">Нейросети</span>
+                            <span class="tag method">Spark</span>
+                            <span class="tag method">MapReduce</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #f6e05e; background: #fffef5;">
+                        <h3><span class="role-icon">📋</span> Бизнес-аналитик (BA)</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Время выполнения процесса (cycle time)</div>
+                            <div class="metric-item">Стоимость процесса</div>
+                            <div class="metric-item">Количество ошибок/дефектов</div>
+                            <div class="metric-item">Пропускная способность (throughput)</div>
+                            <div class="metric-item">Загрузка сотрудников</div>
+                            <div class="metric-item">Удовлетворённость заказчика (CSI)</div>
+                            <div class="metric-item">ROI от оптимизации</div>
+                            <div class="metric-item">Время вывода продукта (time-to-market)</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">BPMN</span>
+                            <span class="tag method">AS-IS / TO-BE</span>
+                            <span class="tag method">Интервью</span>
+                            <span class="tag method">SWOT</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #90cdf4; background: #f7fbff;">
+                        <h3><span class="role-icon">⚙️</span> Системный аналитик (SA)</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Количество требований</div>
+                            <div class="metric-item">Покрытие требований тестами</div>
+                            <div class="metric-item">Дефекты, связанные с требованиями</div>
+                            <div class="metric-item">Время на согласование требований</div>
+                            <div class="metric-item">Полнота и непротиворечивость</div>
+                            <div class="metric-item">Сложность системы</div>
+                            <div class="metric-item">Производительность (время отклика)</div>
+                            <div class="metric-item">Надёжность (uptime, MTBF, MTTR)</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">UML</span>
+                            <span class="tag method">BPMN</span>
+                            <span class="tag method">Трассировка</span>
+                            <span class="tag method">ISO/IEC 25010</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #9ae6b4; background: #f6fff9;">
+                        <h3><span class="role-icon">💼</span> Аналитик 1С</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Время выполнения операций в 1С</div>
+                            <div class="metric-item">Количество ошибок при вводе данных</div>
+                            <div class="metric-item">Стоимость автоматизации</div>
+                            <div class="metric-item">Экономия времени после внедрения</div>
+                            <div class="metric-item">ROI от внедрения модуля</div>
+                            <div class="metric-item">Количество пользователей системы</div>
+                            <div class="metric-item">Загрузка сервера 1С</div>
+                            <div class="metric-item">Количество доработок после внедрения</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">BPMN</span>
+                            <span class="tag method">IDEF0</span>
+                            <span class="tag method">Хронометраж</span>
+                            <span class="tag method">Экономический анализ</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #fbd38d; background: #fffdf7;">
+                        <h3><span class="role-icon">🎨</span> UX-аналитик</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">Конверсия (CR) на ключевых шагах</div>
+                            <div class="metric-item">Время выполнения задачи (Task Time)</div>
+                            <div class="metric-item">Успешность выполнения (Task Success Rate)</div>
+                            <div class="metric-item">Количество ошибок пользователя</div>
+                            <div class="metric-item">SUS, NPS</div>
+                            <div class="metric-item">Вовлечённость (время, глубина прокрутки)</div>
+                            <div class="metric-item">Тепловые карты кликов и скроллинга</div>
+                            <div class="metric-item">Обращения в поддержку по интерфейсу</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Юзабилити-тесты</span>
+                            <span class="tag method">A/B-тесты</span>
+                            <span class="tag method">CJM</span>
+                            <span class="tag method">Интервью</span>
+                        </div>
+                    </div>
+
+                    <div class="role-card" style="border-color: #d6bcfa; background: #fdf9ff;">
+                        <h3><span class="role-icon">📣</span> Маркетинговый аналитик</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">CAC — стоимость привлечения</div>
+                            <div class="metric-item">ROI, ROMI</div>
+                            <div class="metric-item">CTR, CPC, CPM</div>
+                            <div class="metric-item">Конверсия по каналам</div>
+                            <div class="metric-item">LTV — пожизненная ценность</div>
+                            <div class="metric-item">Доля рынка</div>
+                            <div class="metric-item">Узнаваемость бренда</div>
+                            <div class="metric-item">Стоимость лида (CPL)</div>
+                        </div>
+                        <div class="method-row">
+                            <span class="tag method">Атрибуция</span>
+                            <span class="tag method">A/B-тесты</span>
+                            <span class="tag method">RFM-анализ</span>
+                            <span class="tag method">Маркетинг. исследования</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- СВОДНАЯ ТАБЛИЦА: ПЕРЕСЕЧЕНИЯ РОЛЕЙ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">🔗 Пересечения в метриках и методах</div>
+                <table class="compare-table">
+                    <thead>
+                        <tr><th>Пересечение</th><th>Роли</th><th>Общая метрика / метод</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>A/B-тестирование</strong></td><td>Продуктовый, Веб-аналитик, UX, Маркетинговый</td><td>p-value, размер эффекта, конверсия</td></tr>
+                        <tr><td><strong>План/факт анализ</strong></td><td>Финансовый, BI-аналитик</td><td>Отклонение, выполнение плана, динамика</td></tr>
+                        <tr><td><strong>Метрики требований</strong></td><td>Бизнес-аналитик, Системный аналитик</td><td>Полнота, непротиворечивость, покрытие тестами</td></tr>
+                        <tr><td><strong>Метрики качества моделей</strong></td><td>DA, Big Data Analyst</td><td>Accuracy, Precision, Recall, F1, RMSE, MAE</td></tr>
+                        <tr><td><strong>Когортный анализ</strong></td><td>Продуктовый, Веб, Маркетинговый</td><td>Retention, LTV, Churn</td></tr>
+                        <tr><td><strong>Стоимость привлечения</strong></td><td>Продуктовый, Маркетинговый</td><td>CAC, LTV/CAC, ROMI</td></tr>
+                        <tr><td><strong>ROI</strong></td><td>Финансовый, BI, Бизнес-аналитик, 1С, Маркетинговый</td><td>Возврат инвестиций от проектов и кампаний</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- СВОДНАЯ ТАБЛИЦА: РОЛЬ → МЕТРИКИ → МЕТОДЫ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">📋 Сводная таблица: роль → ключевые метрики → методы</div>
+                <table class="compare-table">
+                    <thead>
+                        <tr><th style="width:18%;">Роль</th><th style="width:45%;">Ключевые метрики</th><th>Методы</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="group-row"><td colspan="3">📊 Аналитики данных</td></tr>
+                        <tr><td><strong>Аналитик данных (DA)</strong></td><td>Среднее, медиана, корреляция, p-value, RMSE, F1</td><td>Статистика, гипотезы, A/B, регрессия</td></tr>
+                        <tr><td><strong>BI-аналитик</strong></td><td>KPI, план/факт, динамика, качество данных</td><td>План/факт, ABC/XYZ, визуализация, ETL</td></tr>
+                        <tr><td><strong>Big Data Analyst</strong></td><td>Volume, Velocity, Variety, ROC-AUC, Latency</td><td>ML, нейросети, Spark, MapReduce</td></tr>
+                        <tr><td><strong>Продуктовый</strong></td><td>ARPU, LTV, Retention, Churn, DAU/MAU, CAC, NPS</td><td>Когорты, A/B, RFM, воронка</td></tr>
+                        <tr><td><strong>Веб-аналитик</strong></td><td>Трафик, Bounce Rate, CTR, CPC, ROI, CR</td><td>GA, Метрика, атрибуция, A/B</td></tr>
+                        <tr><td><strong>Финансовый</strong></td><td>Выручка, прибыль, ROA/ROE, NPV, IRR, EBITDA</td><td>Коэффициенты, Дюпон, DCF, сценарии</td></tr>
+                        <tr><td><strong>Маркетинговый</strong></td><td>CAC, ROI, ROMI, CTR, LTV, CPL, доля рынка</td><td>Атрибуция, A/B, RFM, исследования</td></tr>
+                        <tr class="group-row"><td colspan="3">📋 Аналитики требований и процессов</td></tr>
+                        <tr><td><strong>Бизнес-аналитик</strong></td><td>Cycle time, throughput, стоимость процесса, CSI</td><td>BPMN, AS-IS/TO-BE, SWOT, опросы</td></tr>
+                        <tr><td><strong>Системный аналитик</strong></td><td>Требования, покрытие тестами, uptime, MTBF, MTTR</td><td>UML, BPMN, трассировка, нагрузочные тесты</td></tr>
+                        <tr><td><strong>Аналитик 1С</strong></td><td>Время операций, ошибки ввода, стоимость автоматизации, ROI</td><td>BPMN, IDEF0, хронометраж, тестирование</td></tr>
+                        <tr><td><strong>UX-аналитик</strong></td><td>CR, Task Time, Success Rate, SUS, NPS, тепловые карты</td><td>Юзабилити-тесты, A/B, CJM, интервью</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- КЛЮЧЕВЫЕ ВЫВОДЫ -->
+            <div class="highlight-box">
+                <strong>💡 Главные выводы лекции</strong>
+                <p>1. Метрики — это инструмент управления, а не самоцель.<br>
+                2. Неправильная метрика ведёт к ошибочным решениям.<br>
+                3. Метрика должна быть измеримой, однозначной, достижимой, релевантной и привязанной ко времени.<br>
+                4. Метрики разных ролей пересекаются: важно видеть общую картину.<br>
+                5. Нельзя улучшать одну метрику за счёт другой — нужна система показателей.<br>
+                6. Метрики должны быть связаны с деньгами или с клиентами.</p>
+            </div>
+
+            <!-- ПЕРСПЕКТИВЫ -->
             <div class="chart-box" style="background: #faf5ff; border-color: #d6bcfa;">
-                <strong style="color: #553c9a;">🎯 Главная идея</strong>
-                <p><strong>Выручка — это не прибыль. Клиенты — это не успех.</strong> Сначала мы измеряем бизнес через метрики, unit-экономику и когорты. Затем проверяем изменения через эксперименты. Без измерений эксперимент слеп. Без эксперимента измерения субъективны.</p>
-            </div>
-
-            <!-- КЛЮЧЕВЫЕ МЕТРИКИ -->
-            <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">📊 Семь ключевых метрик unit-экономики</div>
-                <div class="stat-grid">
-                    <div class="stat-box s1"><div class="stat-icon">📈</div><div class="stat-number">ARPU</div><div class="stat-label">доход на пользователя</div></div>
-                    <div class="stat-box s1"><div class="stat-icon">💳</div><div class="stat-number">ARPPU</div><div class="stat-label">доход на платящего</div></div>
-                    <div class="stat-box s3"><div class="stat-icon">💰</div><div class="stat-number">LTV</div><div class="stat-label">ценность клиента</div></div>
-                    <div class="stat-box s5"><div class="stat-icon">🎯</div><div class="stat-number">CAC</div><div class="stat-label">стоимость привлечения</div></div>
-                    <div class="stat-box s2"><div class="stat-icon">⏱️</div><div class="stat-number">Payback</div><div class="stat-label">срок окупаемости</div></div>
-                    <div class="stat-box s4"><div class="stat-icon">⚖️</div><div class="stat-number">LTV/CAC</div><div class="stat-label">здоровье бизнеса</div></div>
-                    <div class="stat-box s2"><div class="stat-icon">💵</div><div class="stat-number">CM</div><div class="stat-label">маржинальная прибыль</div></div>
-                    <div class="stat-box s3"><div class="stat-icon">✅</div><div class="stat-number">≥ 3</div><div class="stat-label">норма LTV/CAC</div></div>
-                    <div class="stat-box s2"><div class="stat-icon">📅</div><div class="stat-number">≤ 12</div><div class="stat-label">мес — норма payback</div></div>
-                </div>
-            </div>
-
-            <!-- ФОРМУЛЫ -->
-            <div class="formula-box">
-                <div class="formula-main">LTV / CAC ≥ 3 · Payback ≤ 12 мес · LTV по марже, CAC по всем затратам</div>
-                <div class="formula-example">LTV = ARPU × Retention / (1 + Дисконт − Retention) · CAC = (Маркетинг + Продажи) / Клиенты</div>
-            </div>
-
-            <!-- БЛОК 1: КАРТОЧКИ МЕТРИК -->
-            <div class="viz-card">
-                <div class="viz-title">📐 Блок 1. Как считать каждую метрику — с примерами</div>
-                <div class="grid-2">
-                    <div class="metric-card m-arpu"><h4>📈 ARPU — доход на пользователя</h4><div class="formula-small">ARPU = Выручка / Активные пользователи</div><p><strong>Пример:</strong> 1 млн ₽ / 10 000 = <strong>100 ₽/мес</strong></p><p>Показывает средний доход на всех пользователей, включая бесплатных.</p></div>
-                    <div class="metric-card m-arppu"><h4>💳 ARPPU — доход на платящего</h4><div class="formula-small">ARPPU = Выручка / Платящие пользователи</div><p><strong>Пример:</strong> 1 млн ₽ / 2 000 = <strong>500 ₽/мес</strong></p><p>Разница ARPU и ARPPU = доля бесплатных пользователей.</p></div>
-                    <div class="metric-card m-ltv"><h4>💰 LTV — пожизненная ценность</h4><div class="formula-small">LTV (простой) = ARPU × Срок жизни</div><p><strong>Пример:</strong> 500 ₽ × 24 мес = <strong>12 000 ₽</strong></p><p>Три способа: простой, когортный (точный), прогнозный (формула).</p></div>
-                    <div class="metric-card m-cac"><h4>🎯 CAC — стоимость привлечения</h4><div class="formula-small">CAC = Затраты / Привлечённые клиенты</div><p><strong>Пример:</strong> 200 000 ₽ / 100 = <strong>2 000 ₽</strong></p><p>Три вида: общий, paid CAC, organic CAC. Считать по каналам.</p></div>
-                    <div class="metric-card m-payback"><h4>⏱️ Payback period — окупаемость</h4><div class="formula-small">Payback = CAC / Средний доход на клиента в месяц (по марже)</div><p><strong>Пример:</strong> 2 000 ₽ / 500 ₽ = <strong>4 мес</strong></p><p>Если больше 12 мес — деньги замораживаются надолго.</p></div>
-                    <div class="metric-card m-ltv-cac"><h4>⚖️ LTV / CAC — здоровье</h4><div class="formula-small">LTV / CAC = LTV / CAC</div><p><strong>Пример:</strong> 6 000 / 2 000 = <strong>3</strong></p><p>≥ 3 — здоров; 1–3 — на грани; &lt; 1 — убыточен.</p></div>
-                    <div class="metric-card m-cm" style="grid-column: span 2;"><h4>💵 Contribution Margin — маржинальная прибыль</h4><div class="formula-small">CM = Выручка − Переменные затраты</div><p><strong>Пример:</strong> 500 ₽ − 100 ₽ = <strong>400 ₽</strong></p><p><strong>Правило:</strong> LTV нужно считать по марже, а не по выручке. Иначе сравнение с CAC некорректно.</p></div>
-                </div>
-            </div>
-
-            <!-- БЛОК 2: ПОЛНАЯ СИСТЕМА МЕТРИК -->
-            <div class="viz-card">
-                <div class="viz-title">📊 Блок 2. Полная система метрик: продуктовые, финансовые, маркетинговые</div>
-                <table class="compare-table">
-                    <thead><tr><th style="width:14%;">Категория</th><th style="width:18%;">Метрика</th><th style="width:30%;">Что показывает</th><th>Формула / пояснение</th></tr></thead>
-                    <tbody>
-                        <tr><td rowspan="6"><strong>Продуктовые</strong></td><td><strong>DAU / MAU</strong></td><td>Stickiness — как часто возвращаются</td><td>DAU / MAU × 100%</td></tr>
-                        <tr><td><strong>Retention</strong></td><td>Удержание пользователей</td><td>Доля вернувшихся через N дней</td></tr>
-                        <tr><td><strong>Churn</strong></td><td>Отток пользователей</td><td>Доля ушедших за период</td></tr>
-                        <tr><td><strong>ARPU</strong></td><td>Доход на пользователя</td><td>Выручка / Все пользователи</td></tr>
-                        <tr><td><strong>LTV</strong></td><td>Пожизненная ценность</td><td>ARPU × Срок жизни</td></tr>
-                        <tr><td><strong>CAC</strong></td><td>Стоимость привлечения</td><td>Затраты / Привлечённые</td></tr>
-                        <tr><td rowspan="5"><strong>Финансовые</strong></td><td><strong>Выручка</strong></td><td>Общий доход</td><td>Сумма всех продаж</td></tr>
-                        <tr><td><strong>Маржа</strong></td><td>Прибыльность</td><td>(Выручка − Затраты) / Выручка</td></tr>
-                        <tr><td><strong>EBITDA</strong></td><td>Прибыль до вычета процентов, налогов и амортизации</td><td>Операционная прибыль</td></tr>
-                        <tr><td><strong>ROI</strong></td><td>Рентабельность инвестиций</td><td>(Прибыль / Инвестиции) × 100%</td></tr>
-                        <tr><td><strong>ROAS</strong></td><td>Рентабельность рекламы</td><td>Выручка от рекламы / Затраты на рекламу</td></tr>
-                        <tr><td rowspan="5"><strong>Маркетинговые</strong></td><td><strong>CTR</strong></td><td>Кликабельность</td><td>Клики / Показы × 100%</td></tr>
-                        <tr><td><strong>CPC</strong></td><td>Цена за клик</td><td>Затраты / Клики</td></tr>
-                        <tr><td><strong>CPM</strong></td><td>Цена за тысячу показов</td><td>Затраты / Показы × 1000</td></tr>
-                        <tr><td><strong>CPA</strong></td><td>Цена за действие</td><td>Затраты / Целевые действия</td></tr>
-                        <tr><td><strong>Конверсия</strong></td><td>Доля целевых действий</td><td>Действия / Показы × 100%</td></tr>
-                    </tbody>
-                </table>
-                <div class="viz-caption"><strong>Три категории метрик</strong> не существуют изолированно. Продуктовые показывают взаимодействие с продуктом. Финансовые — влияние на деньги компании. Маркетинговые — эффективность привлечения. <strong>LTV/CAC</strong> — мост между продуктовыми и финансовыми метриками.</div>
-            </div>
-
-            <!-- LTV/CAC -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ LTV/CAC: как читать ключевое соотношение</div>
-                <svg viewBox="0 0 540 240" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="240" fill="#ffffff"/>
-                    <rect x="20" y="30" width="160" height="190" rx="10" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
-                    <text x="100" y="55" text-anchor="middle" class="label-strong" fill="#276749">✅ Здоров</text>
-                    <text x="100" y="75" text-anchor="middle" class="label-small">LTV/CAC ≥ 3</text>
-                    <text x="50" y="125" text-anchor="middle" class="label-tiny">CAC</text>
-                    <rect x="35" y="145" width="30" height="30" fill="#fc8181" rx="2"/>
-                    <text x="50" y="195" text-anchor="middle" class="label-tiny">2 000 ₽</text>
-                    <text x="130" y="125" text-anchor="middle" class="label-tiny">LTV</text>
-                    <rect x="115" y="85" width="30" height="90" fill="#38a169" rx="2"/>
-                    <text x="130" y="195" text-anchor="middle" class="label-tiny">6 000 ₽</text>
-                    <text x="100" y="215" text-anchor="middle" class="label-strong" fill="#276749">= 3.0</text>
-                    <rect x="190" y="30" width="160" height="190" rx="10" fill="#fffaf0" stroke="#d69e2e" stroke-width="2"/>
-                    <text x="270" y="55" text-anchor="middle" class="label-strong" fill="#975a16">⚠️ На грани</text>
-                    <text x="270" y="75" text-anchor="middle" class="label-small">1 ≤ LTV/CAC &lt; 3</text>
-                    <text x="220" y="125" text-anchor="middle" class="label-tiny">CAC</text>
-                    <rect x="205" y="137.5" width="30" height="37.5" fill="#fc8181" rx="2"/>
-                    <text x="220" y="195" text-anchor="middle" class="label-tiny">2 500 ₽</text>
-                    <text x="300" y="125" text-anchor="middle" class="label-tiny">LTV</text>
-                    <rect x="285" y="122.5" width="30" height="52.5" fill="#f6ad55" rx="2"/>
-                    <text x="300" y="195" text-anchor="middle" class="label-tiny">3 500 ₽</text>
-                    <text x="270" y="215" text-anchor="middle" class="label-strong" fill="#975a16">= 1.4</text>
-                    <rect x="360" y="30" width="160" height="190" rx="10" fill="#fff5f5" stroke="#e53e3e" stroke-width="2"/>
-                    <text x="440" y="55" text-anchor="middle" class="label-strong" fill="#9b2c2c">❌ Убыточен</text>
-                    <text x="440" y="75" text-anchor="middle" class="label-small">LTV/CAC &lt; 1</text>
-                    <text x="390" y="125" text-anchor="middle" class="label-tiny">CAC</text>
-                    <rect x="375" y="130" width="30" height="45" fill="#fc8181" rx="2"/>
-                    <text x="390" y="195" text-anchor="middle" class="label-tiny">3 000 ₽</text>
-                    <text x="470" y="125" text-anchor="middle" class="label-tiny">LTV</text>
-                    <rect x="455" y="145" width="30" height="30" fill="#e53e3e" rx="2"/>
-                    <text x="470" y="195" text-anchor="middle" class="label-tiny">2 000 ₽</text>
-                    <text x="440" y="215" text-anchor="middle" class="label-strong" fill="#9b2c2c">= 0.67</text>
-                </svg>
-                <div class="viz-caption"><strong>Слева</strong> — на каждый рубль привлечения 3 рубля дохода. <strong>В центре</strong> — 1.4 рубля, LTV немного выше CAC. <strong>Справа</strong> — 0.67 рубля, CAC выше LTV, каждый клиент увеличивает убыток.</div>
-            </div>
-
-            <!-- PAYBACK -->
-            <div class="viz-card">
-                <div class="viz-title">⏱️ Payback period: когда клиент окупит привлечение</div>
-                <svg viewBox="0 0 540 240" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="240" fill="#ffffff"/>
-                    <line x1="60" y1="200" x2="500" y2="200" class="axis"/>
-                    <line x1="60" y1="20" x2="60" y2="200" class="axis"/>
-                    <line x1="60" y1="150" x2="500" y2="150" stroke="#e53e3e" stroke-width="2" stroke-dasharray="6 3"/>
-                    <text x="505" y="154" class="label-small" fill="#9b2c2c" style="font-weight: bold;">CAC</text>
-                    <path d="M 60 190 L 120 178 L 180 166 L 240 150 L 300 132 L 360 114 L 420 96 L 480 78" fill="none" stroke="#38a169" stroke-width="3"/>
-                    <text x="490" y="73" class="label-small" fill="#276749" style="font-weight: bold;">доход</text>
-                    <circle cx="240" cy="150" r="7" fill="#38a169" stroke="#ffffff" stroke-width="2"/>
-                    <line x1="240" y1="150" x2="240" y2="200" stroke="#38a169" stroke-width="1.5" stroke-dasharray="4 3"/>
-                    <text x="240" y="220" text-anchor="middle" class="label-strong" fill="#276749">payback = 4 мес</text>
-                    <text x="280" y="235" text-anchor="middle" class="label-strong">Месяцы с момента привлечения →</text>
-                    <text x="22" y="110" text-anchor="middle" class="label-strong" transform="rotate(-90 22 110)">Накопленная сумма</text>
-                    <text x="60" y="215" text-anchor="middle" class="label-small">0</text>
-                    <text x="120" y="215" text-anchor="middle" class="label-small">1</text>
-                    <text x="180" y="215" text-anchor="middle" class="label-small">2</text>
-                    <text x="240" y="215" text-anchor="middle" class="label-small" style="font-weight: bold;">4</text>
-                    <text x="300" y="215" text-anchor="middle" class="label-small">6</text>
-                    <text x="360" y="215" text-anchor="middle" class="label-small">8</text>
-                    <text x="420" y="215" text-anchor="middle" class="label-small">10</text>
-                    <text x="480" y="215" text-anchor="middle" class="label-small">12</text>
-                </svg>
-                <div class="viz-caption">Красная линия — <strong>CAC</strong>. Зелёная — <strong>накопленный доход</strong>. Точка пересечения — <strong>payback</strong>. Всё, что дальше — чистая прибыль.</div>
-            </div>
-
-            <!-- КОГОРТНАЯ МАТРИЦА -->
-            <div class="viz-card">
-                <div class="viz-title">📊 Блок 3. Когортная матрица: retention по месяцам жизни</div>
-                <svg viewBox="0 0 540 340" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="340" fill="#ffffff"/>
-                    <text x="120" y="25" text-anchor="middle" class="label-strong">Когорта</text>
-                    <text x="200" y="25" text-anchor="middle" class="label-strong">M0</text>
-                    <text x="260" y="25" text-anchor="middle" class="label-strong">M1</text>
-                    <text x="320" y="25" text-anchor="middle" class="label-strong">M2</text>
-                    <text x="380" y="25" text-anchor="middle" class="label-strong">M3</text>
-                    <text x="440" y="25" text-anchor="middle" class="label-strong">M4</text>
-                    <text x="500" y="25" text-anchor="middle" class="label-strong">M5</text>
-                    <rect x="35" y="35" width="170" height="42" rx="4" fill="#f7fafc" stroke="#e2e8f0"/>
-                    <text x="120" y="61" text-anchor="middle" class="label-small" style="font-weight: bold;">Янв 2024</text>
-                    <rect x="175" y="35" width="50" height="42" rx="3" fill="#22543d"/><text x="200" y="61" text-anchor="middle" class="label-white">100%</text>
-                    <rect x="235" y="35" width="50" height="42" rx="3" fill="#48bb78"/><text x="260" y="61" text-anchor="middle" class="label-white">45%</text>
-                    <rect x="295" y="35" width="50" height="42" rx="3" fill="#9ae6b4"/><text x="320" y="61" text-anchor="middle" class="label-strong" fill="#22543d">32%</text>
-                    <rect x="355" y="35" width="50" height="42" rx="3" fill="#c6f6d5"/><text x="380" y="61" text-anchor="middle" class="label-strong" fill="#22543d">25%</text>
-                    <rect x="415" y="35" width="50" height="42" rx="3" fill="#e6fffa"/><text x="440" y="61" text-anchor="middle" class="label-strong" fill="#22543d">22%</text>
-                    <rect x="475" y="35" width="50" height="42" rx="3" fill="#f0fff4"/><text x="500" y="61" text-anchor="middle" class="label-strong" fill="#22543d">20%</text>
-                    <rect x="35" y="82" width="170" height="42" rx="4" fill="#f7fafc" stroke="#e2e8f0"/>
-                    <text x="120" y="108" text-anchor="middle" class="label-small" style="font-weight: bold;">Фев 2024</text>
-                    <rect x="175" y="82" width="50" height="42" rx="3" fill="#22543d"/><text x="200" y="108" text-anchor="middle" class="label-white">100%</text>
-                    <rect x="235" y="82" width="50" height="42" rx="3" fill="#38a169"/><text x="260" y="108" text-anchor="middle" class="label-white">48%</text>
-                    <rect x="295" y="82" width="50" height="42" rx="3" fill="#9ae6b4"/><text x="320" y="108" text-anchor="middle" class="label-strong" fill="#22543d">35%</text>
-                    <rect x="355" y="82" width="50" height="42" rx="3" fill="#c6f6d5"/><text x="380" y="108" text-anchor="middle" class="label-strong" fill="#22543d">28%</text>
-                    <rect x="415" y="82" width="50" height="42" rx="3" fill="#e6fffa"/><text x="440" y="108" text-anchor="middle" class="label-strong" fill="#22543d">24%</text>
-                    <rect x="475" y="82" width="50" height="42" rx="3" fill="#f7fafc"/><text x="500" y="108" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="35" y="129" width="170" height="42" rx="4" fill="#f7fafc" stroke="#e2e8f0"/>
-                    <text x="120" y="155" text-anchor="middle" class="label-small" style="font-weight: bold;">Мар 2024</text>
-                    <rect x="175" y="129" width="50" height="42" rx="3" fill="#22543d"/><text x="200" y="155" text-anchor="middle" class="label-white">100%</text>
-                    <rect x="235" y="129" width="50" height="42" rx="3" fill="#38a169"/><text x="260" y="155" text-anchor="middle" class="label-white">52%</text>
-                    <rect x="295" y="129" width="50" height="42" rx="3" fill="#68d391"/><text x="320" y="155" text-anchor="middle" class="label-strong" fill="#22543d">38%</text>
-                    <rect x="355" y="129" width="50" height="42" rx="3" fill="#f7fafc"/><text x="380" y="155" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="415" y="129" width="50" height="42" rx="3" fill="#f7fafc"/><text x="440" y="155" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="475" y="129" width="50" height="42" rx="3" fill="#f7fafc"/><text x="500" y="155" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="35" y="176" width="170" height="42" rx="4" fill="#f7fafc" stroke="#e2e8f0"/>
-                    <text x="120" y="202" text-anchor="middle" class="label-small" style="font-weight: bold;">Апр 2024</text>
-                    <rect x="175" y="176" width="50" height="42" rx="3" fill="#22543d"/><text x="200" y="202" text-anchor="middle" class="label-white">100%</text>
-                    <rect x="235" y="176" width="50" height="42" rx="3" fill="#38a169"/><text x="260" y="202" text-anchor="middle" class="label-white">50%</text>
-                    <rect x="295" y="176" width="50" height="42" rx="3" fill="#f7fafc"/><text x="320" y="202" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="355" y="176" width="50" height="42" rx="3" fill="#f7fafc"/><text x="380" y="202" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="415" y="176" width="50" height="42" rx="3" fill="#f7fafc"/><text x="440" y="202" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="475" y="176" width="50" height="42" rx="3" fill="#f7fafc"/><text x="500" y="202" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="35" y="223" width="170" height="42" rx="4" fill="#f7fafc" stroke="#e2e8f0"/>
-                    <text x="120" y="249" text-anchor="middle" class="label-small" style="font-weight: bold;">Май 2024</text>
-                    <rect x="175" y="223" width="50" height="42" rx="3" fill="#22543d"/><text x="200" y="249" text-anchor="middle" class="label-white">100%</text>
-                    <rect x="235" y="223" width="50" height="42" rx="3" fill="#2f855a"/><text x="260" y="249" text-anchor="middle" class="label-white">55%</text>
-                    <rect x="295" y="223" width="50" height="42" rx="3" fill="#f7fafc"/><text x="320" y="249" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="355" y="223" width="50" height="42" rx="3" fill="#f7fafc"/><text x="380" y="249" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="415" y="223" width="50" height="42" rx="3" fill="#f7fafc"/><text x="440" y="249" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="475" y="223" width="50" height="42" rx="3" fill="#f7fafc"/><text x="500" y="249" text-anchor="middle" class="label-tiny">—</text>
-                    <rect x="35" y="285" width="490" height="45" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="1.5"/>
-                    <text x="280" y="305" text-anchor="middle" class="label-strong" fill="#276749">✅ Новые когорты держатся лучше → продукт улучшается</text>
-                    <text x="280" y="322" text-anchor="middle" class="label-small" fill="#276749">M1: 45 → 48 → 52 → 50 → 55. M2: 32 → 35 → 38.</text>
-                </svg>
-                <div class="viz-caption"><strong>Когортная матрица</strong>: строки — когорты по месяцу привлечения, столбцы — месяцы жизни. В ячейках — retention rate. Чем темнее — тем выше. Если новые когорты темнее сверху вниз, продукт улучшается.</div>
-            </div>
-
-            <!-- RETENTION CURVES -->
-            <div class="viz-card">
-                <div class="viz-title">📉 Retention curve: форма кривой удержания</div>
-                <svg viewBox="0 0 540 240" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="240" fill="#ffffff"/>
-                    <line x1="50" y1="210" x2="510" y2="210" class="axis"/>
-                    <line x1="50" y1="20" x2="50" y2="210" class="axis"/>
-                    <line x1="50" y1="162" x2="510" y2="162" class="grid-line"/>
-                    <line x1="50" y1="114" x2="510" y2="114" class="grid-line"/>
-                    <line x1="50" y1="66" x2="510" y2="66" class="grid-line"/>
-                    <path d="M 50 30 Q 80 100 130 130 Q 200 148 290 152 Q 380 155 470 156" fill="none" stroke="#38a169" stroke-width="3"/>
-                    <text x="480" y="152" class="label-small" fill="#276749" style="font-weight: bold;">здоровое</text>
-                    <path d="M 50 30 Q 80 130 130 165 Q 200 190 290 200 Q 380 205 470 207" fill="none" stroke="#e53e3e" stroke-width="3" stroke-dasharray="6 3"/>
-                    <text x="480" y="203" class="label-small" fill="#9b2c2c" style="font-weight: bold;">проблемное</text>
-                    <text x="280" y="235" text-anchor="middle" class="label-strong">Месяцы с момента привлечения →</text>
-                    <text x="20" y="115" text-anchor="middle" class="label-strong" transform="rotate(-90 20 115)">Retention, %</text>
-                    <text x="42" y="213" text-anchor="end" class="label-small">0%</text>
-                    <text x="42" y="166" text-anchor="end" class="label-small">25%</text>
-                    <text x="42" y="118" text-anchor="end" class="label-small">50%</text>
-                    <text x="42" y="70" text-anchor="end" class="label-small">75%</text>
-                    <text x="50" y="225" text-anchor="middle" class="label-small">0</text>
-                    <text x="125" y="225" text-anchor="middle" class="label-small">2</text>
-                    <text x="200" y="225" text-anchor="middle" class="label-small">4</text>
-                    <text x="275" y="225" text-anchor="middle" class="label-small">6</text>
-                    <text x="350" y="225" text-anchor="middle" class="label-small">8</text>
-                    <text x="425" y="225" text-anchor="middle" class="label-small">10</text>
-                    <text x="500" y="225" text-anchor="middle" class="label-small">12</text>
-                </svg>
-                <div class="viz-caption"><strong>Здоровая кривая</strong> падает, но выравнивается на плато около 30%. Есть ядро лояльных клиентов. <strong>Проблемная</strong> продолжает падать до нуля. Продукт не создаёт привычку.</div>
-            </div>
-
-            <!-- ВОРОНКА -->
-            <div class="viz-card">
-                <div class="viz-title">🔻 Блок 4. Воронка продаж: конверсия по шагам</div>
-                <svg viewBox="0 0 540 320" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="320" fill="#ffffff"/>
-                    <rect x="120" y="15" width="300" height="45" rx="6" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
-                    <text x="270" y="35" text-anchor="middle" class="label-strong" fill="#2b6cb0">Визиты: 100 000</text>
-                    <text x="270" y="52" text-anchor="middle" class="label-tiny">100%</text>
-                    <text x="270" y="78" text-anchor="middle" class="label-small" fill="#e53e3e">↓ 50%</text>
-                    <rect x="150" y="85" width="240" height="45" rx="6" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
-                    <text x="270" y="105" text-anchor="middle" class="label-strong" fill="#276749">Просмотры товаров: 50 000</text>
-                    <text x="270" y="122" text-anchor="middle" class="label-tiny">50%</text>
-                    <text x="270" y="148" text-anchor="middle" class="label-small" fill="#e53e3e">↓ 20%</text>
-                    <rect x="180" y="155" width="180" height="45" rx="6" fill="#fffaf0" stroke="#d69e2e" stroke-width="2"/>
-                    <text x="270" y="175" text-anchor="middle" class="label-strong" fill="#975a16">В корзину: 10 000</text>
-                    <text x="270" y="192" text-anchor="middle" class="label-tiny">10%</text>
-                    <text x="270" y="218" text-anchor="middle" class="label-small" fill="#e53e3e">↓ 50%</text>
-                    <rect x="210" y="225" width="120" height="45" rx="6" fill="#faf5ff" stroke="#805ad5" stroke-width="2"/>
-                    <text x="270" y="245" text-anchor="middle" class="label-strong" fill="#553c9a">Оформление: 5 000</text>
-                    <text x="270" y="262" text-anchor="middle" class="label-tiny">5%</text>
-                    <text x="270" y="288" text-anchor="middle" class="label-small" fill="#e53e3e">↓ 80%</text>
-                    <rect x="230" y="295" width="80" height="30" rx="6" fill="#c6f6d5" stroke="#38a169" stroke-width="2"/>
-                    <text x="270" y="313" text-anchor="middle" class="label-strong" fill="#276749">Оплата: 4 000</text>
-                </svg>
-                <div class="viz-caption"><strong>Воронка</strong> показывает, как пользователи проходят от визита до оплаты. <strong>Узкое место</strong> — шаг с наименьшей конверсией. В примере переход из просмотра в корзину всего 20%. Решение: улучшить кнопку, упростить выбор.</div>
-            </div>
-
-            <!-- RFM -->
-            <div class="viz-card">
-                <div class="viz-title">🎯 Блок 5. RFM-анализ: сегментация клиентов по ценности</div>
-                <svg viewBox="0 0 540 320" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="320" fill="#ffffff"/>
-                    <line x1="60" y1="270" x2="500" y2="270" class="axis"/>
-                    <line x1="60" y1="30" x2="60" y2="270" class="axis"/>
-                    <text x="280" y="295" text-anchor="middle" class="label-strong">Recency (давность покупки) →</text>
-                    <text x="22" y="150" text-anchor="middle" class="label-strong" transform="rotate(-90 22 150)">Frequency (частота) →</text>
-                    <text x="60" y="285" text-anchor="middle" class="label-tiny">давно</text>
-                    <text x="500" y="285" text-anchor="middle" class="label-tiny">недавно</text>
-                    <text x="50" y="265" text-anchor="end" class="label-tiny">редко</text>
-                    <text x="50" y="35" text-anchor="end" class="label-tiny">часто</text>
-                    <rect x="280" y="30" width="220" height="120" fill="#f0fff4" stroke="#38a169" stroke-width="1" stroke-dasharray="3 2"/>
-                    <text x="390" y="55" text-anchor="middle" class="label-strong" fill="#276749">🏆 Чемпионы (555)</text>
-                    <text x="390" y="70" text-anchor="middle" class="label-tiny">покупают часто и дорого</text>
-                    <rect x="60" y="30" width="220" height="120" fill="#fff5f5" stroke="#e53e3e" stroke-width="1" stroke-dasharray="3 2"/>
-                    <text x="170" y="55" text-anchor="middle" class="label-strong" fill="#9b2c2c">⚠️ Требуют внимания (444)</text>
-                    <text x="170" y="70" text-anchor="middle" class="label-tiny">были лояльными, но давно не покупали</text>
-                    <rect x="280" y="150" width="220" height="120" fill="#fffaf0" stroke="#d69e2e" stroke-width="1" stroke-dasharray="3 2"/>
-                    <text x="390" y="175" text-anchor="middle" class="label-strong" fill="#975a16">🌱 Новички (511)</text>
-                    <text x="390" y="190" text-anchor="middle" class="label-tiny">только пришли</text>
-                    <rect x="60" y="150" width="220" height="120" fill="#faf5ff" stroke="#805ad5" stroke-width="1" stroke-dasharray="3 2"/>
-                    <text x="170" y="175" text-anchor="middle" class="label-strong" fill="#553c9a">😴 Спящие (211)</text>
-                    <text x="170" y="190" text-anchor="middle" class="label-tiny">покупали, но давно</text>
-                </svg>
-                <div class="viz-caption"><strong>RFM</strong> — три оси: Recency (давность), Frequency (частота), Monetary (деньги). Четыре сегмента: <strong>чемпионы</strong>, <strong>требуют внимания</strong>, <strong>новички</strong>, <strong>спящие</strong>. Стратегии разные: VIP, реактивация, онбординг, скидки.</div>
-            </div>
-
-            <!-- NORTH STAR METRIC -->
-            <div class="viz-card">
-                <div class="viz-title">🌟 Блок 6. North Star Metric и дерево метрик</div>
-                <svg viewBox="0 0 540 260" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="260" fill="#ffffff"/>
-                    <rect x="170" y="10" width="200" height="40" rx="8" fill="#faf5ff" stroke="#805ad5" stroke-width="2.5"/>
-                    <text x="270" y="28" text-anchor="middle" class="label-strong" fill="#553c9a">🌟 North Star Metric</text>
-                    <text x="270" y="42" text-anchor="middle" class="label-tiny" fill="#553c9a">Повторные покупки / год</text>
-                    <line x1="270" y1="50" x2="270" y2="70" stroke="#4a5568" stroke-width="2"/>
-                    <line x1="150" y1="70" x2="390" y2="70" stroke="#4a5568" stroke-width="2"/>
-                    <line x1="150" y1="70" x2="150" y2="85" stroke="#4a5568" stroke-width="2"/>
-                    <line x1="390" y1="70" x2="390" y2="85" stroke="#4a5568" stroke-width="2"/>
-                    <rect x="60" y="85" width="180" height="35" rx="6" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
-                    <text x="150" y="100" text-anchor="middle" class="label-strong" fill="#2b6cb0">Новые пользователи</text>
-                    <text x="150" y="114" text-anchor="middle" class="label-tiny">привлечение</text>
-                    <rect x="300" y="85" width="180" height="35" rx="6" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
-                    <text x="390" y="100" text-anchor="middle" class="label-strong" fill="#276749">Удержание</text>
-                    <text x="390" y="114" text-anchor="middle" class="label-tiny">повторные покупки</text>
-                    <line x1="100" y1="120" x2="100" y2="140" stroke="#4a5568" stroke-width="1.5"/>
-                    <line x1="150" y1="120" x2="150" y2="140" stroke="#4a5568" stroke-width="1.5"/>
-                    <line x1="200" y1="120" x2="200" y2="140" stroke="#4a5568" stroke-width="1.5"/>
-                    <rect x="55" y="140" width="90" height="30" rx="4" fill="#ffffff" stroke="#90cdf4" stroke-width="1.5"/>
-                    <text x="100" y="159" text-anchor="middle" class="label-tiny">Трафик</text>
-                    <rect x="105" y="140" width="90" height="30" rx="4" fill="#ffffff" stroke="#90cdf4" stroke-width="1.5"/>
-                    <text x="150" y="159" text-anchor="middle" class="label-tiny">Конверсия</text>
-                    <rect x="155" y="140" width="90" height="30" rx="4" fill="#ffffff" stroke="#90cdf4" stroke-width="1.5"/>
-                    <text x="200" y="159" text-anchor="middle" class="label-tiny">1-я покупка</text>
-                    <line x1="340" y1="120" x2="340" y2="140" stroke="#4a5568" stroke-width="1.5"/>
-                    <line x1="390" y1="120" x2="390" y2="140" stroke="#4a5568" stroke-width="1.5"/>
-                    <line x1="440" y1="120" x2="440" y2="140" stroke="#4a5568" stroke-width="1.5"/>
-                    <rect x="295" y="140" width="90" height="30" rx="4" fill="#ffffff" stroke="#9ae6b4" stroke-width="1.5"/>
-                    <text x="340" y="159" text-anchor="middle" class="label-tiny">Retention</text>
-                    <rect x="345" y="140" width="90" height="30" rx="4" fill="#ffffff" stroke="#9ae6b4" stroke-width="1.5"/>
-                    <text x="390" y="159" text-anchor="middle" class="label-tiny">Частота</text>
-                    <rect x="395" y="140" width="90" height="30" rx="4" fill="#ffffff" stroke="#9ae6b4" stroke-width="1.5"/>
-                    <text x="440" y="159" text-anchor="middle" class="label-tiny">Средний чек</text>
-                    <text x="270" y="210" text-anchor="middle" class="label-small" fill="#4a5568">Дерево метрик: чтобы вырасти, работаем над двумя ветвями и их подметриками</text>
-                </svg>
-                <div class="viz-caption"><strong>North Star Metric</strong> — одна метрика, отражающая ценность продукта и связанная с долгосрочным ростом. <strong>Дерево метрик</strong> показывает, на что влиять: привлечение (трафик, конверсия, 1-я покупка) и удержание (retention, частота, средний чек).</div>
-            </div>
-
-            <!-- МЕТРИКИ И РОЛИ -->
-            <div class="viz-card">
-                <div class="viz-title">👥 Блок 7. Метрики и роли: кому что смотреть</div>
-                <table class="compare-table">
-                    <thead><tr><th style="width:24%;">Роль</th><th style="width:38%;">Ключевые метрики</th><th>Что решает</th></tr></thead>
-                    <tbody>
-                        <tr><td><strong>📈 Аналитик данных</strong></td><td>ARPU, LTV, CAC, LTV/CAC, retention</td><td>Диагностика бизнес-модели, выбор каналов</td></tr>
-                        <tr><td><strong>🚀 Продуктовый аналитик</strong></td><td>DAU/MAU, retention, churn, конверсия воронки</td><td>Узкие места в продукте, проверка гипотез</td></tr>
-                        <tr><td><strong>📣 Маркетинговый аналитик</strong></td><td>CTR, CPC, CPM, CPA, ROAS, конверсия</td><td>Эффективность каналов, распределение бюджета</td></tr>
-                        <tr><td><strong>💰 Финансовый аналитик</strong></td><td>Выручка, маржа, EBITDA, ROI, ROAS</td><td>Прибыльность, инвестиции</td></tr>
-                        <tr><td><strong>📊 BI-аналитик</strong></td><td>Все категории в дашбордах</td><td>Единая картина для руководства</td></tr>
-                        <tr><td><strong>🌐 Веб-аналитик</strong></td><td>CTR, конверсия воронки, поведение</td><td>Узкие места на сайте</td></tr>
-                        <tr><td><strong>💼 Бизнес-аналитик</strong></td><td>North Star Metric, дерево метрик</td><td>Связь метрик с бизнес-целями</td></tr>
-                    </tbody>
-                </table>
-                <div class="viz-caption">Каждая роль смотрит на свой срез, но все сходятся в одном: если <strong>LTV/CAC &lt; 3</strong> — бизнес нездоров. <strong>Guardrail-метрики</strong> — общий язык между ролями.</div>
-            </div>
-
-            <!-- ЖИВЫЕ ПРИМЕРЫ -->
-            <div class="viz-card">
-                <div class="viz-title">🧮 Блок 8. Живые примеры расчёта: пять метрик на числах</div>
-                <div class="grid-2">
-                    <div class="metric-card" style="background:#ebf8ff; border-color:#90cdf4;"><h4>📊 DAU / MAU</h4><div class="formula-small">DAU / MAU × 100%</div><p><strong>Пример:</strong> 30 000 / 100 000 = <strong>30%</strong>.</p><p>Для доставки еды — норма. Для банка — отлично.</p></div>
-                    <div class="metric-card" style="background:#fff5f5; border-color:#fc8181;"><h4>🖱️ CTR</h4><div class="formula-small">CTR = Клики / Показы × 100%</div><p><strong>Пример:</strong> 2 000 / 100 000 = <strong>2%</strong>.</p><p>Средний CTR баннеров — 0.1–0.5%. Но высокий CTR при низкой конверсии — ловушка.</p></div>
-                    <div class="metric-card" style="background:#f0fff4; border-color:#9ae6b4;"><h4>💵 ROAS</h4><div class="formula-small">ROAS = Выручка / Затраты на рекламу</div><p><strong>Пример:</strong> 3 млн / 1 млн = <strong>3</strong>.</p><p>С маржой 30% прибыль 900 тыс. Реклама убыточна.</p></div>
-                    <div class="metric-card" style="background:#fffaf0; border-color:#fbd38d;"><h4>📈 EBITDA</h4><div class="formula-small">EBITDA = Выручка − Операционные расходы</div><p><strong>Пример:</strong> 10 млн − 7 млн = <strong>3 млн ₽</strong>.</p><p>Операционная эффективность до процентов, налогов, амортизации.</p></div>
-                    <div class="metric-card" style="background:#faf5ff; border-color:#d6bcfa; grid-column: span 2;"><h4>🎯 CPA</h4><div class="formula-small">CPA = Затраты / Целевые действия</div><p><strong>Пример:</strong> 200 000 / 1 000 = <strong>200 ₽</strong>. Маржа 300 ₽. Прибыль 100 ₽ с клиента. Кампания окупается.</p><p><strong>Правило:</strong> CPA сравниваем с contribution margin, а не с выручкой.</p></div>
-                </div>
-            </div>
-
-            <!-- A/B: ГИПОТЕЗЫ И ДИЗАЙН -->
-            <div class="viz-card">
-                <div class="viz-title">🧪 Блок 9. A/B-тестирование: гипотезы и дизайн эксперимента</div>
-                <table class="compare-table">
-                    <thead><tr><th style="width:50%;">❌ Плохая гипотеза</th><th>✅ Хорошая гипотеза</th></tr></thead>
-                    <tbody>
-                        <tr><td>Новая кнопка улучшит конверсию</td><td>Если изменить цвет кнопки с серого на оранжевый, конверсия из корзины в заказ вырастет на 5%. Потому что оранжевый привлекает внимание и снижает когнитивную нагрузку</td></tr>
-                    </tbody>
-                </table>
-                <div class="grid-2" style="margin-top:10px;">
-                    <div class="callout ok"><strong>Четыре компонента гипотезы</strong><p>1. Изменение — что меняем. 2. Метрика — что измеряем. 3. Эффект — насколько. 4. Причина — почему это сработает.</p></div>
-                    <div class="callout warn"><strong>Правило одной переменной</strong><p>Меняем только одну переменную за раз. Иначе не узнаем, что сработало. Три изменения — три отдельных эксперимента.</p></div>
-                </div>
-                <div class="viz-caption"><strong>Дизайн:</strong> контрольная группа видит старую версию, тестовая — новую. Сравниваем метрику. Смотрим: различие значимо или случайно.</div>
-            </div>
-
-            <!-- A/B: РАЗМЕР ВЫБОРКИ -->
-            <div class="viz-card">
-                <div class="viz-title">📏 Блок 10. Размер выборки и статистическая мощность</div>
-                <svg viewBox="0 0 540 220" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="220" fill="#ffffff"/>
-                    <line x1="60" y1="180" x2="500" y2="180" class="axis"/>
-                    <line x1="60" y1="20" x2="60" y2="180" class="axis"/>
-                    <path d="M 60 170 Q 150 165 220 120 Q 300 60 400 45 Q 470 42 500 42" fill="none" stroke="#3182ce" stroke-width="3"/>
-                    <line x1="60" y1="60" x2="500" y2="60" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="5 3"/>
-                    <text x="505" y="64" class="label-small" fill="#9b2c2c" style="font-weight: bold;">80%</text>
-                    <line x1="280" y1="20" x2="280" y2="180" stroke="#38a169" stroke-width="1.5" stroke-dasharray="4 3"/>
-                    <circle cx="280" cy="75" r="6" fill="#38a169" stroke="#ffffff" stroke-width="2"/>
-                    <text x="280" y="200" text-anchor="middle" class="label-strong" fill="#276749">нужный размер</text>
-                    <text x="280" y="212" text-anchor="middle" class="label-tiny">выборка →</text>
-                    <text x="22" y="100" text-anchor="middle" class="label-strong" transform="rotate(-90 22 100)">Мощность</text>
-                </svg>
-                <div class="viz-caption"><strong>Мощность</strong> — вероятность обнаружить эффект, если он есть. Порог — 80%. Четыре параметра расчёта: базовая конверсия, минимальный эффект (MDE), уровень значимости (α), мощность. Пример: базовая конверсия 5%, MDE 1%, α=0.05, мощность 80% → <strong>30 000 пользователей на группу</strong>. Чем меньше эффект, тем больше выборка.</div>
-            </div>
-
-            <!-- A/B: ОШИБКИ I И II РОДА -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ Блок 11. Ошибки I и II рода</div>
-                <table class="compare-table">
-                    <thead><tr><th></th><th>Эффекта нет</th><th>Эффект есть</th></tr></thead>
-                    <tbody>
-                        <tr><td><strong>Говорим «нет»</strong></td><td>✅ Правильно</td><td>❌ Ошибка II рода (β)</td></tr>
-                        <tr><td><strong>Говорим «есть»</strong></td><td>❌ Ошибка I рода (α)</td><td>✅ Правильно</td></tr>
-                    </tbody>
-                </table>
-                <div class="callout warn" style="margin-top:10px;"><strong>Пример</strong><p>Фарма: ошибка I рода — сказать, что лекарство работает, когда нет. Опасно. Порог α = 1%. Маркетинг: ошибка I рода — запустить неудачную рекламу. Потери небольшие. Ошибка II рода — не запустить удачную. Потери больше. Порог α = 10%.</p></div>
-                <div class="viz-caption"><strong>Мощность = 1 − β.</strong> Не бывает эксперимента без ошибок. Задача — выбрать пороги, приемлемые для бизнеса.</div>
-            </div>
-
-            <!-- A/B: РАНДОМИЗАЦИЯ И МЕТРИКИ -->
-            <div class="viz-card">
-                <div class="viz-title">🎲 Блок 12. Рандомизация, стратификация и метрики эксперимента</div>
-                <div class="grid-2">
-                    <div class="callout ok"><strong>Рандомизация</strong><p>Случайное распределение по группам. Каждый пользователь с равной вероятностью попадает в контроль или тест. Группы становятся сопоставимыми.</p></div>
-                    <div class="callout ok"><strong>Стратификация</strong><p>Делим на страты по важным признакам (платформа, гео). Внутри каждой страты — отдельная рандомизация. Это гарантирует одинаковую долю мобильных и десктопных в обеих группах.</p></div>
-                </div>
-                <table class="compare-table" style="margin-top:10px;">
-                    <thead><tr><th style="width:24%;">Тип метрики</th><th style="width:30%;">Пример</th><th>Роль</th></tr></thead>
-                    <tbody>
-                        <tr><td><strong>Primary</strong></td><td>Конверсия в покупку</td><td>Главная метрика. Ради неё всё затевается</td></tr>
-                        <tr><td><strong>Secondary</strong></td><td>Средний чек, глубина просмотра</td><td>Показывают побочные эффекты</td></tr>
-                        <tr><td><strong>Guardrail</strong></td><td>Отток, возвраты, время загрузки</td><td>Не должны ухудшаться</td></tr>
-                    </tbody>
-                </table>
-                <div class="viz-caption"><strong>Правило:</strong> если primary выросла, а guardrail упал — решение не принимается. Пример: конверсия выросла, но возвраты тоже. Значит, привлекаем не тех.</div>
-            </div>
-
-            <!-- A/B: СТАТИСТИЧЕСКИЕ КРИТЕРИИ -->
-            <div class="viz-card">
-                <div class="viz-title">🧮 Блок 13. Статистические критерии для A/B</div>
-                <table class="compare-table">
-                    <thead><tr><th style="width:22%;">Критерий</th><th style="width:26%;">Когда применять</th><th>Формула / пример</th></tr></thead>
-                    <tbody>
-                        <tr><td><strong>Z-тест для пропорций</strong></td><td>Метрика — доля (конверсия, CTR)</td><td>Z = (p₁ − p₂) / √(p(1−p)(1/n₁ + 1/n₂)). Пример: конверсия 5% → 5.5%, n=30 000, Z=2.1, p=0.04</td></tr>
-                        <tr><td><strong>T-тест Стьюдента</strong></td><td>Метрика — среднее (чек, время)</td><td>Сравнивает средние. Требует нормальности и однородности дисперсий</td></tr>
-                        <tr><td><strong>Хи-квадрат</strong></td><td>Категориальные исходы</td><td>Проверяет независимость распределений</td></tr>
-                        <tr><td><strong>Доверительный интервал</strong></td><td>Всегда</td><td>95% ДИ для разницы: Δ ± 1.96 × SE. Если ДИ не содержит 0 — эффект значим</td></tr>
-                    </tbody>
-                </table>
-                <div class="viz-caption"><strong>Пример z-теста.</strong> Конверсия в контроле 5%, в тесте 5.5%. Разница 0.5%. Z=2.1. p-value=0.04 &lt; 0.05. Эффект статистически значим. 95% ДИ: [0.03%; 0.97%]. Значит, истинный эффект между 0.03% и 0.97%. Не содержит 0 — значимо.</div>
-            </div>
-
-            <!-- A/B: ПРОБЛЕМЫ -->
-            <div class="viz-card">
-                <div class="viz-title">⚠️ Блок 14. Проблемы A/B-тестирования</div>
-                <div class="grid-2">
-                    <div class="callout warn"><strong>1. Novelty effect</strong><p>Пользователи замечают изменение и ведут себя активнее. Через неделю привыкают. Если тест длится три дня — увидим завышенный эффект. <strong>Решение:</strong> тест не меньше двух недель.</p></div>
-                    <div class="callout warn"><strong>2. Подглядывание (peeking)</strong><p>Смотрим на результаты каждый день и останавливаем при первом значимом. Это увеличивает ложноположительный результат. <strong>Решение:</strong> фиксируем длительность заранее или используем байесовский подход.</p></div>
-                    <div class="callout warn"><strong>3. Множественные сравнения</strong><p>Тестируем 10 метрик. Вероятность хотя бы одного ложноположительного — около 40%. <strong>Решение:</strong> поправка Бонферрони (α/k), Холма, Бенджамини-Хохберга.</p></div>
-                    <div class="callout warn"><strong>4. Регрессия к среднему</strong><p>Если выбрали пик по случайной метрике — следующий период покажет падение. <strong>Решение:</strong> сравнивать с контрольной группой, а не с историей.</p></div>
-                </div>
-            </div>
-
-            <!-- A/B: БАЙЕСОВСКИЙ VS ЧАСТОТНЫЙ -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ Блок 15. Байесовский vs частотный подход</div>
-                <table class="compare-table">
-                    <thead><tr><th style="width:24%;">Критерий</th><th>Частотный</th><th>Байесовский</th></tr></thead>
-                    <tbody>
-                        <tr><td><strong>Вопрос</strong></td><td>Есть ли эффект?</td><td>Какова вероятность, что новая версия лучше?</td></tr>
-                        <tr><td><strong>Выход</strong></td><td>p-value</td><td>Вероятность превосходства</td></tr>
-                        <tr><td><strong>Выборка</strong></td><td>Фиксированная</td><td>Можно смотреть в любой момент</td></tr>
-                        <tr><td><strong>Интерпретация</strong></td><td>Сложная для бизнеса</td><td>Понятная: «на 95% тест лучше»</td></tr>
-                        <tr><td><strong>Подглядывание</strong></td><td>Искажает результат</td><td>Допустимо</td></tr>
-                    </tbody>
-                </table>
-                <div class="viz-caption">Оба подхода работают. <strong>Частотный</strong> — стандарт в науке, строже. <strong>Байесовский</strong> — гибче, понятнее для бизнеса. Выбор зависит от задач и культуры компании.</div>
-            </div>
-
-            <!-- A/B: ИНСТРУМЕНТЫ -->
-            <div class="viz-card">
-                <div class="viz-title">🛠️ Блок 16. Инструменты A/B-тестирования</div>
-                <div class="grid-3">
-                    <div class="metric-card" style="background:#ebf8ff; border-color:#90cdf4;"><h4>Optimizely</h4><p>Коммерческая платформа. Полный цикл: дизайн, запуск, анализ. Подходит крупным компаниям.</p></div>
-                    <div class="metric-card" style="background:#f0fff4; border-color:#9ae6b4;"><h4>GrowthBook</h4><p>Открытая платформа. Гибкая, бесплатная. Хорошо встраивается в стек.</p></div>
-                    <div class="metric-card" style="background:#faf5ff; border-color:#d6bcfa;"><h4>Внутренние платформы</h4><p>На основе Python-библиотек и Spark. Полный контроль, высокая стоимость разработки.</p></div>
-                </div>
-                <div class="viz-caption">Выбор зависит от масштаба. Небольшая компания — готовая платформа. Крупная — собственная разработка.</div>
-            </div>
-
-            <!-- ПРАКТИЧЕСКИЙ КЕЙС -->
-            <div class="viz-card">
-                <div class="viz-title">💼 Блок 17. Практический кейс: от метрик к эксперименту</div>
-                <svg viewBox="0 0 540 200" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="540" height="200" fill="#ffffff"/>
-                    <rect x="20" y="20" width="150" height="100" rx="8" fill="#fff5f5" stroke="#e53e3e" stroke-width="2"/>
-                    <text x="95" y="45" text-anchor="middle" class="label-strong" fill="#9b2c2c">Проблема</text>
-                    <text x="95" y="65" text-anchor="middle" class="label-small">выручка +15%/мес</text>
-                    <text x="95" y="82" text-anchor="middle" class="label-small">но LTV/CAC = 1.8</text>
-                    <text x="95" y="99" text-anchor="middle" class="label-small">payback = 24 мес</text>
-                    <text x="185" y="75" text-anchor="middle" class="label-strong" fill="#4a5568" style="font-size: 22px;">→</text>
-                    <rect x="200" y="20" width="150" height="100" rx="8" fill="#fffaf0" stroke="#d69e2e" stroke-width="2"/>
-                    <text x="275" y="45" text-anchor="middle" class="label-strong" fill="#975a16">Анализ</text>
-                    <text x="275" y="65" text-anchor="middle" class="label-small">когорты хуже</text>
-                    <text x="275" y="82" text-anchor="middle" class="label-small">M1: 40 → 35 → 28</text>
-                    <text x="275" y="99" text-anchor="middle" class="label-small">paid retention 15%</text>
-                    <text x="365" y="75" text-anchor="middle" class="label-strong" fill="#4a5568" style="font-size: 22px;">→</text>
-                    <rect x="380" y="20" width="150" height="100" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
-                    <text x="455" y="45" text-anchor="middle" class="label-strong" fill="#276749">Эксперимент</text>
-                    <text x="455" y="65" text-anchor="middle" class="label-small">новый онбординг</text>
-                    <text x="455" y="82" text-anchor="middle" class="label-small">retention M1</text>
-                    <text x="455" y="99" text-anchor="middle" class="label-small">guardrail: возвраты</text>
-                    <rect x="20" y="140" width="510" height="50" rx="8" fill="#f7fafc" stroke="#e2e8f0"/>
-                    <text x="275" y="160" text-anchor="middle" class="label-strong">Разбивка по каналам привлечения</text>
-                    <text x="40" y="180" class="label-tiny" fill="#9b2c2c">Платная реклама: retention 15% · CAC 2 500 ₽</text>
-                    <text x="280" y="180" class="label-tiny" fill="#276749">Контент: retention 40% · CAC 800 ₽</text>
-                    <text x="460" y="180" class="label-tiny" fill="#2b6cb0">Рефералы: 60% · 300 ₽</text>
-                </svg>
-                <div class="viz-caption"><strong>Кейс.</strong> Выручка растёт, но unit-экономика отрицательная. Когорты хуже. Платная реклама даёт retention 15%, контент — 40%, рефералы — 60%. <strong>Гипотеза:</strong> новый онбординг поднимет retention M1 на 3%. <strong>Эксперимент:</strong> контроль и тест, 40 000 пользователей на группу. Primary — retention M1. Guardrail — возвраты. Если retention выросла, а возвраты не выросли — решение принимается.</div>
-            </div>
-
-            <!-- ТИПИЧНЫЕ ОШИБКИ -->
-            <div>
-                <div class="viz-title" style="margin-bottom: 10px;">⚠️ Шесть типичных ошибок в unit-экономике и экспериментах</div>
-                <div class="grid-2">
-                    <div class="callout warn"><strong>❌ Средние по больнице</strong><p>Средний чек вырос за счёт одного клиента. <strong>Решение:</strong> медиана, квартили, сегменты.</p></div>
-                    <div class="callout warn"><strong>❌ Survivorship bias</strong><p>LTV только по оставшимся → завышен. <strong>Решение:</strong> по всей когорте, включая ушедших.</p></div>
-                    <div class="callout warn"><strong>❌ Simpson's paradox</strong><p>В группах улучшение, в целом ухудшение. <strong>Решение:</strong> смотреть разбивку.</p></div>
-                    <div class="callout warn"><strong>❌ LTV по выручке</strong><p>Сравнение с CAC некорректно. <strong>Решение:</strong> LTV по contribution margin.</p></div>
-                    <div class="callout warn"><strong>❌ CAC без зарплат</strong><p>Только реклама → CAC занижен. <strong>Решение:</strong> включать все затраты.</p></div>
-                    <div class="callout warn"><strong>❌ Игнорирование сезонности</strong><p>Август с июлем без поправки → ложные выводы. <strong>Решение:</strong> год-к-году.</p></div>
-                </div>
-            </div>
-
-            <!-- ТАБЛИЦА НОРМ -->
-            <div>
-                <div class="viz-title" style="margin-bottom: 8px;">📊 Нормы unit-экономики и экспериментов</div>
-                <table class="compare-table">
-                    <thead><tr><th>Метрика / параметр</th><th>Здоровый бизнес</th><th>На грани</th><th>Убыточный / риск</th></tr></thead>
-                    <tbody>
-                        <tr class="winner"><td><strong>LTV / CAC</strong></td><td>≥ 3</td><td>1–3</td><td>&lt; 1</td></tr>
-                        <tr class="winner"><td><strong>Payback period</strong></td><td>≤ 12 мес</td><td>12–24 мес</td><td>&gt; 24 мес</td></tr>
-                        <tr><td><strong>Retention M1</strong></td><td>&gt; 40%</td><td>25–40%</td><td>&lt; 25%</td></tr>
-                        <tr><td><strong>Retention M3</strong></td><td>&gt; 25%</td><td>15–25%</td><td>&lt; 15%</td></tr>
-                        <tr><td><strong>Contribution Margin</strong></td><td>&gt; 60%</td><td>30–60%</td><td>&lt; 30%</td></tr>
-                        <tr><td><strong>Churn (мес)</strong></td><td>&lt; 3%</td><td>3–7%</td><td>&gt; 7%</td></tr>
-                        <tr><td><strong>Мощность теста</strong></td><td>≥ 80%</td><td>70–80%</td><td>&lt; 70%</td></tr>
-                        <tr><td><strong>Уровень значимости</strong></td><td>≤ 5%</td><td>5–10%</td><td>&gt; 10%</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- CALL-OUT -->
-            <div class="callout ok">
-                <strong>💡 Главный вывод</strong>
-                <p>Метрики, unit-экономика, когорты и эксперименты — это <strong>единая система</strong>. Метрики показывают, что происходит. Unit-экономика и когорты — где болит. A/B-тестирование — что сработает. Без измерений эксперимент слеп. Без эксперимента измерения субъективны. Смотрите на LTV/CAC, когорты, guardrail-метрики и North Star Metric.</p>
+                <strong style="color: #553c9a;">🔮 Перспективы: что будет расти</strong>
+                <p><strong>1. Качество данных</strong> — без чистых данных аналитика не работает.<br>
+                <strong>2. Пользовательский опыт</strong> — удобство выходит на первый план.<br>
+                <strong>3. Скорость принятия решений</strong> — конкурентное преимущество.<br>
+                <strong>4. Экономическая эффективность</strong> — что работает, а что нет.<br>
+                <strong>5. Этика и риски</strong> — ИИ требует новых измерений.<br>
+                <strong>6. Устойчивость</strong> — готовность бизнеса к сбоям.</p>
             </div>
 
             <!-- ВИДЕОПЛЕЕР -->
@@ -684,249 +502,372 @@
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 4. Метрики и эксперименты</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 3. Ключевые показатели и метрики</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 4: «Метрики, unit-экономика, когортный анализ и A/B-тестирование»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 3: «Ключевые показатели и метрики аналитики»
         </div>
     </div>
 
-    <!-- ПРАВАЯ ПАНЕЛЬ -->
-    <div class="speaker-notes">
+    <!-- ПРАВАЯ ПАНЕЛЬ (1/3): СКРИПТ ПРЕПОДАВАТЕЛЯ -->
+     <div class="speaker-notes">
+        <!-- Фиксированная верхняя часть с плеером -->
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
-            <div class="notes-header" style="display: block; padding-bottom: 15px;">
-                <audio id="lecture-audio" preload="auto" controls
-                       src="https://archive.org/download/03_20261110_20261110/04.mp3"
-                       style="width: 100%; height: 32px; border-radius: 4px;"></audio>
+                       <div class="notes-header" style="display: block; padding-bottom: 15px;">
+               <audio id="lecture-audio" preload="auto" controls
+                      src="https://archive.org/download/03_20261110_20261110/03.mp3"
+                      style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
-                <iframe id="right-lecture-player" src="https://archive.org/embed/20261020_20261020_0955?autoplay=true&loop=true&muted=true" allow="clipboard-write; autoplay" width="100%" height="100%" frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen style="border: none;"></iframe>
-            </div>
+             <iframe id="right-lecture-player" src="https://archive.org/embed/20261020_20261020_0955?autoplay=true&loop=true&muted=true"  allow="clipboard-write; autoplay" width="100%" height="100%" frameborder="0" allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen style="border: none;"></iframe>
+
+                           </div>
         </div>
 
         <div class="lecture-text" style="margin-top: 20px;">
 
-            <h3>📌 Введение</h3>
+            <h3>📌 1. Введение</h3>
 
-            <p>Добрый день, коллеги. Мы начинаем очередную лекцию нашего курса. Она объединяет две темы. Сначала — метрики, unit-экономика и когортный анализ. Затем — A/B-тестирование и планирование экспериментов.</p>
+            <p>Добрый день, коллеги. Сегодня мы начинаем разговор о ключевых показателях и метриках в аналитике. Цель нашей лекции — систематизировать знания о метриках и показателях. С ними работает каждый из одиннадцати типов аналитиков. Мы увидим, что у разных специалистов свои задачи и свои инструменты. Но всех их объединяет одно: умение измерять и оценивать.</p>
 
-            <p>Почему эти темы рядом. Потому что они отвечают на два главных вопроса бизнеса. Первый: зарабатываем ли мы на своих клиентах. Второй: сработает ли изменение, которое мы хотим внести. Метрики и unit-экономика отвечают на первый. A/B-тестирование — на второй. Без измерений эксперимент слеп. Без эксперимента измерения субъективны.</p>
+            <p>Давайте сразу определимся с понятием. Метрика — это измеримый показатель. Он позволяет оценить состояние процесса, продукта, системы или бизнеса в целом. Метрика отвечает на вопрос «что происходит?» и «насколько хорошо?». Без метрик работа аналитика превращается в догадки. Поэтому так важно понимать, какие показатели существуют и как их использовать.</p>
 
-            <p>Давайте сразу обозначим главную мысль. Выручка — это не прибыль. Количество клиентов — это не успех. И изменение, которое кажется хорошим, не всегда работает. Нужны метрики и эксперименты.</p>
+            <p>Все метрики можно разделить на несколько групп. Первая группа — бизнес-метрики. Они показывают общее состояние компании. Вторая группа — продуктовые метрики. Они отражают, как пользователи взаимодействуют с продуктом. Третья группа — веб-метрики. Они описывают поведение посетителей на сайте. Четвёртая группа — финансовые метрики. Они оценивают прибыльность и устойчивость. Пятая группа — метрики качества процессов. Они показывают, насколько эффективно устроена работа. Шестая группа — метрики требований. Они нужны для контроля качества проектирования. И седьмая группа — метрики пользовательского опыта. Они говорят об удобстве и удовлетворённости. Каждая группа важна для своего специалиста.</p>
 
-            <p>Представьте ситуацию. Подписочный сервис растёт на пятнадцать процентов в месяц. Руководство довольно. Но LTV/CAC равно одной целой восьми десятым. Бизнес работает в минус. А руководство этого не видит, потому что смотрит только на выручку.</p>
+            <p>Теперь поговорим о важности выбора правильных метрик. Неправильная метрика ведёт к ошибочным управленческим решениям. Представьте, что вы оцениваете успех рекламной кампании только по количеству кликов. Кликов может быть много, но покупок — мало. Или вы смотрите только на выручку, забывая о прибыли. Выручка растёт, а компания работает в убыток. Поэтому нужно выбирать метрики, которые действительно отражают прогресс к цели. Они должны быть измеримыми, однозначными, достижимыми, релевантными и привязанными ко времени.</p>
 
-            <p>Или другой пример. Компания запустила рекламную кампанию. Пришло много клиентов. Но когортный анализ показывает, что новые клиенты уходят через месяц. Значит, реклама привлекает не тех. Деньги потрачены зря.</p>
+            <p>Наконец, кратко обзор методов, которые помогают работать с метриками. Аналитики используют описательную статистику. Она помогает описать данные в целом. Проверка гипотез позволяет делать выводы о различиях. Сравнительное тестирование двух вариантов показывает, какой вариант лучше. Регрессионный анализ выявляет связи между показателями. Кластерный анализ помогает найти группы похожих объектов. Когортный анализ отслеживает поведение групп с течением времени. Анализ временных рядов показывает динамику и тренды. Анализ по группам и категориям помогает упорядочить данные. Все эти методы мы будем рассматривать дальше, когда перейдём к конкретным ролям.</p>
 
-            <p>А теперь третий пример. Команда решила изменить кнопку на сайте. Уверены, что новая версия лучше. Как проверить? Запустить A/B-тест. Контрольная группа видит старую кнопку, тестовая — новую. Сравниваем конверсию. Смотрим: различие значимо или случайно.</p>
+            <p>Итак, мы с вами выяснили, что такое метрика. Увидели, какие группы метрик существуют. Поняли, почему важно выбирать правильные показатели. И узнали, какие методы помогают с ними работать. В следующих разделах мы подробно разберём каждую роль аналитика и её ключевые метрики.</p>
 
-            <p>Сегодня мы разберём семнадцать блоков. Первые восемь — про метрики, unit-экономику, когорты, воронку, RFM, North Star Metric. Следующие девять — про A/B-тестирование. Гипотезы, дизайн, размер выборки, мощность, ошибки I и II рода, рандомизация, метрики эксперимента, статистические критерии, проблемы, байесовский и частотный подход, инструменты.</p>
+            <h3>📌 2. Общая классификация метрик</h3>
 
-            <p>Обратите внимание. Каждая тема опирается на предыдущую. Чтобы спланировать эксперимент, нужно знать метрики. Чтобы понять результат — нужно знать unit-экономику. Всё связано.</p>
+            <p>Теперь давайте наведём порядок в мире метрик. Их очень много, и без классификации легко запутаться. Мы разберём несколько оснований для деления. Это поможет вам быстро понимать, с каким показателем вы имеете дело.</p>
 
-            <h3>📌 Блок 1. Что такое unit-экономика</h3>
+            <p>Первое основание — природа метрики. По природе метрики бывают количественными и качественными. Количественные — это числа. Например, выручка, количество пользователей, время выполнения задачи. Качественные — это категории или описания. Например, тип клиента, причина отказа, уровень удовлетворённости по шкале «низкий, средний, высокий». Качественные метрики часто переводят в количественные для анализа. Но важно помнить, что за числами стоят смыслы.</p>
 
-            <p>Unit-экономика — это расчёт прибыли или убытка на одну единицу бизнеса. Единицей может быть клиент, заказ, товар, подписка. Главное — чтобы единица была измеримой и однородной.</p>
+            <p>Второе основание — уровень управления. По уровню метрики делятся на стратегические, тактические и операционные. Стратегические метрики показывают, достигаем ли мы глобальных целей. Их ещё называют ключевыми показателями эффективности. Они смотрят на долгосрочные результаты. Тактические метрики помогают управлять среднесрочными задачами. Они связывают стратегию с ежедневной работой. Операционные метрики отражают текущие процессы. Они нужны для контроля здесь и сейчас. Например, количество обработанных заявок за день.</p>
 
-            <p>Пример с интернет-магазином. Мы хотим понять, зарабатываем ли на каждом заказе. Считаем, сколько приносит один заказ и сколько уходит на его обработку. Если приходит больше — unit-экономика положительная.</p>
+            <p>Третье основание — область применения. По области метрики делятся на финансовые, маркетинговые, продуктовые, технические, процессные и пользовательские. Финансовые метрики оценивают деньги и устойчивость. Маркетинговые — эффективность продвижения. Продуктовые — взаимодействие с продуктом. Технические — работу систем. Процессные — качество и скорость операций. Пользовательские — опыт и удовлетворённость. Один и тот же бизнес может использовать метрики из разных областей. Главное — понимать, на какой вопрос отвечает каждая группа.</p>
 
-            <p>Пример с подписочным сервисом. Считаем unit-экономику клиента. Сколько он приносит за всё время подписки и сколько потрачено на привлечение и обслуживание.</p>
+            <p>Четвёртое основание — способ расчёта. По способу расчёта метрики бывают абсолютными, относительными, средними, медианными и процентильными. Абсолютные показывают конкретное значение. Например, выручка в рублях. Относительные сравнивают два показателя. Например, доля рынка или конверсия. Средние описывают типичное значение. Медианные устойчивы к выбросам. Процентили помогают понять распределение. Например, девяносто пятый процентиль времени отклика. Выбор способа расчёта зависит от задачи и характера данных.</p>
 
-            <p>Зачем это нужно. Unit-экономика показывает, масштабируется ли бизнес. Если положительная — можно увеличивать бюджет на привлечение. Если отрицательная — рост только ухудшает ситуацию.</p>
+            <p>Наконец, к любой метрике предъявляются требования. Метрика должна быть измеримой. То есть её можно выразить числом или однозначной категорией. Она должна быть однозначной. Все специалисты должны понимать её одинаково. Она должна быть достижимой. Нельзя ставить цель, которую невозможно выполнить. Она должна быть релевантной. То есть соответствовать текущим задачам. И она должна быть привязана ко времени. Нельзя сравнивать показатели за разные периоды без приведения к одному сроку. Соблюдение этих требований делает метрику надёжным инструментом управления.</p>
 
-            <h3>📌 Блок 2. Ключевые метрики unit-экономики</h3>
+            <p>Мы рассмотрели четыре основания классификации. По природе, по уровню, по области и по способу расчёта. А также обсудили требования к метрикам. Теперь у вас есть каркас, на который можно нанизывать любые показатели. В следующем разделе мы перейдём к конкретным ролям аналитиков. И увидим, какие метрики важны для каждой из них.</p>
 
-            <p>ARPU — Average Revenue Per User. Выручка за период, делённая на активных пользователей. Пример: 1 млн рублей / 10 000 = 100 рублей на пользователя.</p>
+            <h3>📌 Аналитик данных</h3>
 
-            <p>ARPPU — Average Revenue Per Paying User. Выручка, делённая на платящих. Пример: 1 млн / 2 000 = 500 рублей. Разница между ARPU и ARPPU показывает долю бесплатных.</p>
+            <p>Начнём с аналитика данных. Это базовая и во многом универсальная роль. Именно этот специалист закладывает фундамент, на котором строят свою работу остальные. Его метрики образуют четыре слоя. Первый слой описывает сами данные. Второй слой проверяет гипотезы. Третий слой оценивает качество моделей. И четвёртый слой отвечает за надёжность выводов.</p>
 
-            <p>LTV — Lifetime Value. Сколько клиент приносит за всё время. Пример: 500 рублей в месяц × 24 месяца = 12 000 рублей. Три способа: простой, когортный, прогнозный.</p>
+            <p>Первая метрика — среднее значение. Это сумма всех наблюдений, делённая на их количество. Среднее удобно и привычно. Но у него есть серьёзный недостаток. Оно очень чувствительно к крайним значениям. Один крупный выброс может сильно сдвинуть среднее. Поэтому аналитик данных никогда не смотрит только на среднее.</p>
 
-            <p>CAC — Customer Acquisition Cost. Все затраты на маркетинг и продажи, делённые на количество привлечённых. Пример: 200 000 / 100 = 2 000 рублей. Три вида: общий, paid, organic.</p>
+            <p>Вторая метрика — медиана. Это значение, которое делит упорядоченный ряд пополам. Медиана устойчива к выбросам. Если в данных есть несколько очень больших значений, медиана почти не изменится. Именно поэтому для доходов, времени отклика и чеков медиана часто информативнее среднего. Сравнение среднего и медианы сразу показывает асимметрию распределения.</p>
 
-            <p>Payback period — время, за которое клиент окупит CAC. Пример: 2 000 / 500 = 4 месяца. Если больше 12 месяцев — деньги замораживаются надолго.</p>
+            <p>Третья метрика — мода. Это самое часто встречающееся значение. Мода особенно полезна для категориальных данных. Например, она показывает самый популярный тариф или самый частый тип обращения. Для непрерывных данных моду считают по интервалам.</p>
 
-            <p>LTV/CAC — отношение ценности к стоимости привлечения. Пример: 6 000 / 2 000 = 3. Больше трёх — здоров. От одного до трёх — на грани. Меньше единицы — убыточен.</p>
+            <p>Для оценки разброса используют дисперсию и стандартное отклонение. Дисперсия — это средний квадрат отклонения наблюдений от среднего. Стандартное отклонение — корень из дисперсии. Оно измеряется в тех же единицах, что и исходные данные. Поэтому стандартное отклонение удобнее для объяснения бизнесу.</p>
 
-            <p>Contribution Margin — выручка минус переменные затраты. Пример: 500 − 100 = 400 рублей. Правило: LTV считаем по марже, а не по выручке.</p>
+            <p>Следующая группа метрик — корреляция. Коэффициент корреляции показывает силу и направление связи между двумя показателями. Значение близко к единице означает сильную прямую связь. Значение близко к минус единице означает сильную обратную связь. Значение около нуля означает, что линейной связи почти нет. Аналитик данных использует два основных коэффициента. Первый — коэффициент корреляции Пирсона. Он измеряет линейную связь. Второй — коэффициент ранговой корреляции Спирмена. Он работает не с самими значениями, а с их рангами. Поэтому он устойчив к выбросам.</p>
 
-            <h3>📌 Блок 3. Полная система метрик</h3>
+            <p>Аналитик данных должен помнить главное правило. Корреляция не означает причинно-следственную связь. Классический пример — рост продаж мороженого и рост числа утоплений. Они коррелируют, но мороженое не топит людей. Общая причина — жаркая погода.</p>
 
-            <p>Три категории метрик. Продуктовые: DAU/MAU, retention, churn, ARPU, LTV, CAC. Финансовые: выручка, маржа, EBITDA, ROI, ROAS. Маркетинговые: CTR, CPC, CPM, CPA, конверсия.</p>
+            <p>Ещё одна метрика — доля выбросов. Выброс — это наблюдение, которое сильно отличается от остальных. Но аналитик данных не должен слепо удалять выбросы. Дело в том, что выбросы бывают двух видов. Первый вид — ошибка. Второй вид — реальный сигнал. Например, крупный клиент с необычно большим заказом.</p>
 
-            <p>Продуктовые показывают взаимодействие с продуктом. Финансовые — влияние на деньги. Маркетинговые — эффективность привлечения. LTV/CAC — мост между продуктовыми и финансовыми.</p>
+            <p>Если аналитик данных проверяет гипотезы, он использует сравнительное тестирование двух вариантов. Для корректного вывода нужны три метрики. Первая — достигнутый уровень значимости. Он показывает вероятность получить такой результат случайно. Вторая — размер эффекта. Она показывает, насколько велика разница. Третья — мощность теста. Она показывает вероятность обнаружить эффект, если он действительно есть.</p>
 
-            <p>Пример. Компания потратила 1 млн на рекламу. Получила 3 млн выручки. ROAS = 3. Но с маржой 30% прибыль 900 тыс. Реклама убыточна. Правильный показатель — ROAS с учётом маржи.</p>
+            <p>Для моделей классификации важны точность, полнота и комплексная оценка. Для регрессии — ошибки предсказания. И конечно, доверительные интервалы. Они показывают надёжность оценки. Критерии успеха для аналитика данных — это достоверность выводов, статистическая значимость и воспроизводимость результатов.</p>
 
-            <h3>📌 Блок 4. Когортный анализ</h3>
+            <p>Аналитик данных — это не тот, кто считает числа. Это тот, кто отвечает за достоверность этих чисел. Именно на его результаты опираются все остальные специалисты. Поэтому качество его работы определяет качество решений всей компании.</p>
 
-            <p>Когорта — группа клиентов, объединённых общим признаком. Чаще всего месяцем первой покупки. Когортный анализ отслеживает поведение каждой когорты во времени.</p>
+            <h3>📌 Финансовый аналитик</h3>
 
-            <p>Когортная матрица. Строки — когорты. Столбцы — месяцы жизни. В ячейках — retention rate. Когорта января 45% через месяц. Февраля 48%. Марта 52%. Значит, продукт улучшается.</p>
+            <p>Теперь перейдём к финансовому аналитику. Специфика этой роли в том, что она работает с деньгами компании. Здесь ошибка стоит особенно дорого. Финансовый аналитик отвечает на вопросы о прибыльности, устойчивости и платёжеспособности бизнеса.</p>
 
-            <p>Кривая удержания. Здоровая падает, но выравнивается на плато. Есть ядро лояльных. Проблемная продолжает падать до нуля. Продукт не создаёт привычку.</p>
+            <p>Первая метрика — выручка. Это сумма всех денег, которые компания получила от продажи товаров или услуг. Важно понимать, что рост выручки сам по себе не означает успех. Выручка может расти, а прибыль падать. Поэтому выручку всегда смотрят вместе с прибылью и с затратами.</p>
 
-            <h3>📌 Блок 5. Воронка продаж</h3>
+            <p>Вторая метрика — валовая прибыль. Это выручка минус себестоимость проданных товаров. Валовая прибыль показывает, сколько денег остаётся до покрытия накладных расходов. Третья метрика — операционная прибыль. Это валовая прибыль минус коммерческие и управленческие расходы. Четвёртая метрика — чистая прибыль. Это прибыль после уплаты всех налогов и процентов. Финансовый аналитик всегда смотрит на всю цепочку прибыли.</p>
 
-            <p>Воронка — последовательность шагов: визит, просмотр товара, добавление в корзину, оформление, оплата. На каждом шаге часть отсеивается. Конверсия по шагам показывает узкое место.</p>
+            <p>Теперь перейдём к рентабельности. Первая метрика — рентабельность продаж. Это операционная или чистая прибыль, делённая на выручку. Вторая метрика — рентабельность активов. Это чистая прибыль, делённая на среднегодовую стоимость активов. Третья метрика — рентабельность собственного капитала. Это чистая прибыль, делённая на среднегодовой собственный капитал. Для понимания факторов рентабельности используют модель Дюпон. Она показывает, что рентабельность собственного капитала складывается из трёх компонентов. Рентабельность продаж, оборачиваемость активов и финансовый рычаг.</p>
 
-            <p>Пример. Магазин увидел узкое место между просмотром и корзиной. Конверсия 20%. Кнопка плохо видна на мобильных. Исправили. Конверсия выросла до 35%. Выручка на 15%.</p>
+            <p>Перейдём к ликвидности. Первая метрика — коэффициент текущей ликвидности. Это отношение оборотных активов к краткосрочным обязательствам. Вторая метрика — коэффициент быстрой ликвидности. Он похож на предыдущий, но из оборотных активов исключаются запасы. Третья метрика — коэффициент абсолютной ликвидности. Это отношение денежных средств к краткосрочным обязательствам. Он самый строгий из трёх.</p>
 
-            <h3>📌 Блок 6. RFM-анализ</h3>
+            <p>Теперь поговорим о финансовой устойчивости. Первая метрика — коэффициент автономии. Это отношение собственного капитала к общей сумме средств компании. Вторая метрика — коэффициент обеспеченности собственными средствами. Третья метрика — коэффициент финансового рычага. Это отношение заёмного капитала к собственному. Четвёртая метрика — отношение долга к прибыли до вычета процентов и налогов.</p>
 
-            <p>RFM — три параметра: Recency (давность), Frequency (частота), Monetary (сумма). Балл от одного до пяти по каждому. Комбинация даёт сегмент.</p>
+            <p>Перейдём к деловой активности. Первая метрика — оборачиваемость активов. Вторая метрика — оборачиваемость запасов. Третья метрика — оборачиваемость дебиторской задолженности. Четвёртая метрика — оборачиваемость кредиторской задолженности. Разница между ними называется финансовым циклом. Чем короче цикл, тем меньше денег нужно компании для работы.</p>
 
-            <p>Чемпионы — часто и недавно. Требуют внимания — часто, но давно. Новички — пришли недавно. Спящие — давно и редко. Стратегии разные.</p>
+            <p>Теперь перейдём к инвестиционным показателям. Первая метрика — чистая приведённая стоимость. Она учитывает все будущие денежные потоки проекта и приводит их к сегодняшнему дню. Вторая метрика — внутренняя норма доходности. Это ставка, при которой чистая приведённая стоимость равна нулю. Третья метрика — срок окупаемости. Это время, за которое проект вернёт вложенные деньги. Четвёртая метрика — индекс доходности инвестиций.</p>
 
-            <h3>📌 Блок 7. North Star Metric и дерево метрик</h3>
+            <p>Сформулируем критерии успеха для финансового аналитика. Первый критерий — финансовая стабильность компании. Второй — инвестиционная привлекательность. Третий — минимизация рисков. Четвёртый — максимизация стоимости компании.</p>
 
-            <p>North Star Metric — одна метрика, отражающая ценность продукта. Для интернет-магазина — повторные покупки. Для соцсети — активные пользователи.</p>
+            <p>Запомните главное. Финансовый аналитик — это не бухгалтер. Бухгалтер фиксирует прошлое. А финансовый аналитик смотрит в будущее. И его метрики должны помогать принимать решения, а не просто описывать отчётность.</p>
 
-            <p>Дерево метрик. Сверху North Star. Ниже — две ветви: новые пользователи и удержание. У новых — трафик, конверсия, 1-я покупка. У удержания — retention, частота, средний чек. Каждая подветвь — метрика, на которую можно влиять.</p>
+            <h3>📌 Продуктовый аналитик</h3>
 
-            <h3>📌 Блок 8. Метрики и роли</h3>
+            <p>Теперь перейдём к продуктовому аналитику. Специфика этой роли в том, что он отвечает за жизненный цикл пользователя внутри цифрового продукта. Это может быть мобильное приложение, веб-сервис, онлайн-платформа или внутренняя корпоративная система. Продуктовый аналитик отвечает на главный вопрос: приносит ли продукт ценность пользователю и бизнесу одновременно.</p>
 
-            <p>Аналитик данных — ARPU, LTV, CAC. Продуктовый — DAU/MAU, retention, конверсия. Маркетинговый — CTR, CPC, ROAS. Финансовый — выручка, маржа, EBITDA. BI — все категории в дашборде. Веб — CTR и воронка. Бизнес — North Star и дерево.</p>
+            <p>Начнём с экономики пользователя. Первая метрика — средний доход на пользователя. Она показывает, сколько денег в среднем приносит один пользователь за период. Вторая метрика — пожизненная ценность пользователя. Она показывает, сколько денег пользователь принесёт за всё время взаимодействия с продуктом. Третья метрика — стоимость привлечения клиента. Она показывает, сколько денег компания тратит, чтобы привести одного клиента. Стоимость привлечения и пожизненная ценность сравниваются между собой. Отношение пожизненной ценности к стоимости привлечения — ключевой показатель здоровья продукта. Если отношение больше трёх, продукт обычно считается здоровым.</p>
 
-            <p>Но все сходятся в одном. LTV/CAC меньше трёх — бизнес нездоров. Guardrail-метрики — общий язык.</p>
+            <p>Теперь перейдём к вовлечённости и удержанию. Первая метрика — активные пользователи за день и за месяц. Вторая метрика — отношение активных пользователей за день к активным пользователям за месяц. Это отношение показывает, как часто пользователи возвращаются. Третья метрика — удержание пользователей. Она показывает, какая доля пользователей остаётся с продуктом через определённый период. Для измерения удержания используют когорты. Четвёртая метрика — отток пользователей. Пятая метрика — коэффициент возврата. Шестая метрика — частота сессий. Седьмая метрика — время в продукте.</p>
 
-            <h3>📌 Блок 9. A/B-тестирование: гипотезы и дизайн</h3>
+            <p>Перейдём к воронке и конверсии. Первая метрика — конверсия воронки. Она показывает, какая доля пользователей проходит каждый шаг воронки. Вторая метрика — конверсия в первый платёж. Третья метрика — конверсия из бесплатного тарифа в платный. Четвёртая метрика — конверсия повторных покупок.</p>
 
-            <p>Любой эксперимент начинается с гипотезы. Плохая: «новая кнопка улучшит конверсию». Хорошая: «если изменить цвет кнопки с серого на оранжевый, конверсия вырастет на 5%, потому что оранжевый привлекает внимание».</p>
+            <p>Перейдём к качеству привлечения. Первая метрика — доля пользователей из целевой аудитории. Вторая метрика — источник привлечения. Третья метрика — стоимость привлечения по каналам.</p>
 
-            <p>Четыре компонента: изменение, метрика, эффект, причина. Правило одной переменной. Меняем только одно. Иначе не узнаем, что сработало.</p>
+            <p>Перейдём к удовлетворённости. Первая метрика — индекс потребительской лояльности. Он основан на одном вопросе. Насколько вероятно, что вы порекомендуете продукт другу или коллеге. Вторая метрика — оценка после взаимодействия. Третья метрика — доля пользователей, столкнувшихся с ошибкой. Четвёртая метрика — количество обращений в поддержку на пользователя. Пятая метрика — время ответа поддержки.</p>
 
-            <p>Дизайн. Контрольная группа видит старую версию. Тестовая — новую. Сравниваем метрику. Смотрим: различие значимо или случайно.</p>
+            <p>Сформулируем критерии успеха для продуктового аналитика. Первый критерий — рост удержания. Второй — увеличение пожизненной ценности. Третий — снижение оттока. Четвёртый — повышение конверсии. Пятый — оптимизация стоимости привлечения. Шестой — сбалансированность метрик.</p>
 
-            <h3>📌 Блок 10. Размер выборки и мощность</h3>
+            <p>Запомните главное. Продуктовый аналитик — это не тот, кто считает клики. Это тот, кто понимает путь пользователя и связывает его с экономикой продукта. Без этого понимания продукт развивается вслепую.</p>
 
-            <p>Мощность — вероятность обнаружить эффект, если он есть. Порог 80%. Четыре параметра: базовая конверсия, MDE, α, мощность.</p>
+            <h3>📌 Веб-аналитик</h3>
 
-            <p>Пример. Базовая 5%, MDE 1%, α=0.05, мощность 80% → 30 000 пользователей на группу. Чем меньше эффект, тем больше выборка.</p>
+            <p>Теперь перейдём к веб-аналитику. Специфика этой роли в том, что он работает с поведением посетителей на сайте или в веб-приложении. Веб-аналитик отвечает на вопросы о том, как люди попадают на сайт, что они там делают и почему уходят.</p>
 
-            <p>Если эффект маленький (0.5%), нужно 120 000 на группу. Это важно планировать заранее.</p>
+            <p>Начнём с трафика. Первая метрика — визиты. Визит — это сессия пользователя на сайте. Вторая метрика — уникальные посетители. Третья метрика — просмотры страниц. Четвёртая метрика — источники трафика. Пятая метрика — каналы привлечения.</p>
 
-            <h3>📌 Блок 11. Ошибки I и II рода</h3>
+            <p>Теперь перейдём к поведению на сайте. Первая метрика — показатель отказов. Это доля визитов, в которых пользователь покинул сайт, не совершив никаких действий. Вторая метрика — глубина просмотра. Третья метрика — время на сайте. Четвёртая метрика — время до первого действия. Пятая метрика — карты кликов. Шестая метрика — карты скроллинга. Седьмая метрика — записи сессий.</p>
 
-            <p>Ошибка I рода — ложноположительный результат. Говорим «эффект есть», а его нет. Вероятность — α. Обычно 5%.</p>
+            <p>Теперь перейдём к конверсии и целям. Первая метрика — конверсия. Это доля посетителей, которые совершили целевое действие. Вторая метрика — конверсия по шагам. Третья метрика — количество достигнутых целей. Четвёртая метрика — стоимость цели. Пятая метрика — ценность цели.</p>
 
-            <p>Ошибка II рода — ложноотрицательный. Говорим «эффекта нет», а он есть. Вероятность — β. Обычно 20%. Мощность = 1 − β = 80%.</p>
+            <p>Перейдём к эффективности рекламы. Первая метрика — кликабельность объявления. Вторая метрика — стоимость клика. Третья метрика — стоимость показа. Четвёртая метрика — возврат инвестиций в рекламу. Пятая метрика — доля рекламных расходов в выручке.</p>
 
-            <p>Пример с фармой. Ошибка I рода опаснее — сказать, что лекарство работает, когда нет. Порог α = 1%. В маркетинге наоборот: ошибка II рода дороже — упустить удачную рекламу. Порог α = 10%.</p>
+            <p>Теперь перейдём к техническому качеству. Первая метрика — скорость загрузки страницы. Вторая метрика — время ответа сервера. Третья метрика — доля ошибок. Четвёртая метрика — доступность сайта. Пятая метрика — доля мобильного трафика. Шестая метрика — конверсия на мобильных устройствах.</p>
 
-            <h3>📌 Блок 12. Рандомизация и метрики эксперимента</h3>
+            <p>Сформулируем критерии успеха для веб-аналитика. Первый критерий — рост конверсии. Второй — снижение стоимости привлечения. Третий — повышение возврата инвестиций. Четвёртый — улучшение поведенческих факторов. Пятый — техническое качество. Шестой — точность данных.</p>
 
-            <p>Рандомизация — случайное распределение по группам. Каждый с равной вероятностью. Группы сопоставимы.</p>
+            <p>Запомните главное. Веб-аналитик — это не тот, кто просто смотрит отчёты. Это тот, кто связывает поведение пользователей с бизнес-результатом. И помогает команде принимать решения на основе данных, а не догадок.</p>
 
-            <p>Стратификация — делим на страты по важным признакам. Внутри каждой — отдельная рандомизация. Гарантирует одинаковую долю мобильных в обеих группах.</p>
+            <h3>📌 BI-аналитик</h3>
 
-            <p>Метрики эксперимента. Primary — главная, ради неё всё. Secondary — побочные эффекты. Guardrail — не должны ухудшаться. Если primary выросла, а guardrail упал — решение не принимается.</p>
+            <p>Теперь перейдём к бизнес-аналитику в области данных. Эту роль часто называют специалистом по аналитике бизнес-данных. Специфика этой роли в том, что она находится между бизнесом и данными. Бизнес-аналитик в области данных не просто считает показатели. Он отвечает за то, чтобы бизнес получал нужные цифры вовремя и в понятном виде.</p>
 
-            <h3>📌 Блок 13. Статистические критерии для A/B</h3>
+            <p>Начнём с ключевых показателей подразделений. Первая метрика — продажи. Вторая метрика — выручка. Третья метрика — маржинальность. Четвёртая метрика — ключевые показатели эффективности подразделений. Пятая метрика — показатели эффективности инвестиций. Шестая метрика — финансовые и операционные показатели в разрезах.</p>
 
-            <p>Z-тест для пропорций. Метрика — доля (конверсия, CTR). Формула: Z = (p₁ − p₂) / √(p(1−p)(1/n₁ + 1/n₂)).</p>
+            <p>Перейдём к отклонению факта от плана. Первая метрика — абсолютное отклонение. Вторая метрика — относительное отклонение. Третья метрика — выполнение плана. Четвёртая метрика — количество периодов с невыполнением плана. Пятая метрика — точность планирования. Шестая метрика — скорость закрытия периода.</p>
 
-            <p>Пример. Конверсия 5% → 5.5%. n=30 000. Z=2.1. p-value=0.04. Значимо.</p>
+            <p>Перейдём к динамике показателей. Первая метрика — темп роста. Вторая метрика — темп прироста. Третья метрика — средний темп роста за несколько периодов. Четвёртая метрика — ускорение или замедление роста. Пятая метрика — вклад подразделений в общий рост. Шестая метрика — сравнение с рынком.</p>
 
-            <p>T-тест Стьюдента. Метрика — среднее (чек, время). Требует нормальности и однородности дисперсий.</p>
+            <p>Перейдём к качеству данных и отчётности. Первая метрика — полнота данных. Вторая метрика — точность данных. Третья метрика — своевременность данных. Четвёртая метрика — согласованность данных. Пятая метрика — количество ошибок в отчётности. Шестая метрика — скорость подготовки отчётности. Седьмая метрика — доля автоматизированной отчётности.</p>
 
-            <p>Хи-квадрат. Категориальные исходы. Проверяет независимость.</p>
+            <p>Перейдём к востребованности аналитики. Первая метрика — количество пользователей дашбордов. Вторая метрика — частота использования дашбордов. Третья метрика — количество активных пользователей. Четвёртая метрика — глубина использования. Пятая метрика — количество запросов на новые отчёты. Шестая метрика — время ответа на запрос.</p>
 
-            <p>Доверительный интервал. 95% ДИ для разницы. Если не содержит 0 — эффект значим. Пример: разница 0.5%, ДИ [0.03%; 0.97%]. Не содержит 0.</p>
+            <p>Перейдём к удовлетворённости заказчиков. Первая метрика — удовлетворённость внутренних заказчиков. Вторая метрика — количество повторных обращений. Третья метрика — количество жалоб. Четвёртая метрика — оценка полезности отчётов. Пятая метрика — доля заказчиков, использующих аналитику регулярно.</p>
 
-            <h3>📌 Блок 14. Проблемы A/B-тестирования</h3>
+            <p>Перейдём к прогнозным значениям. Первая метрика — точность прогноза. Вторая метрика — горизонт прогнозирования. Третья метрика — интервал прогноза. Четвёртая метрика — количество пересмотров прогноза. Пятая метрика — использование прогнозов в решениях.</p>
 
-            <p>Novelty effect. Пользователи замечают изменение, ведут себя активнее. Через неделю привыкают. Тест не меньше двух недель.</p>
+            <p>Сформулируем критерии успеха для бизнес-аналитика в области данных. Первый критерий — своевременность отчётности. Второй — точность отчётности. Третий — удовлетворённость бизнеса. Четвёртый — снижение трудозатрат на подготовку данных. Пятый — повышение качества управленческих решений. Шестой — рост востребованности аналитики. Седьмой — согласованность показателей.</p>
 
-            <p>Подглядывание (peeking). Смотрим каждый день и останавливаем при первом значимом. Это увеличивает ложноположительный результат. Фиксируем длительность заранее или используем байесовский подход.</p>
+            <p>Запомните главное. Бизнес-аналитик в области данных — это не просто составитель отчётов. Это переводчик между миром данных и миром бизнеса. Он помогает руководителям видеть правду в цифрах. И принимать решения на основе фактов, а не ощущений.</p>
 
-            <p>Множественные сравнения. Тестируем 10 метрик. Вероятность хотя бы одного ложноположительного — около 40%. Поправка Бонферрони: α/k. Или Холма, Бенджамини-Хохберга.</p>
+            <h3>📌 Аналитик больших данных</h3>
 
-            <p>Регрессия к среднему. Если выбрали пик по случайной метрике — следующий период покажет падение. Сравниваем с контролем, а не с историей.</p>
+            <p>Теперь перейдём к аналитику больших данных. Специфика этой роли в том, что он работает с данными, которые не помещаются в память одного компьютера. Это данные огромного объёма, которые поступают очень быстро и имеют разную структуру.</p>
 
-            <h3>📌 Блок 15. Байесовский vs частотный подход</h3>
+            <p>Начнём с характеристик данных. Первое измерение — объём данных. Второе измерение — скорость обработки. Третье измерение — многообразие данных. Четвёртая метрика — доля пропущенных значений. Пятая метрика — доля дубликатов. Шестая метрика — доля аномальных значений. Седьмая метрика — актуальность данных. Восьмая метрика — коэффициент сжатия.</p>
 
-            <p>Частотный. Отвечает: «есть ли эффект». Выход — p-value. Выборка фиксированная. Строже, стандарт в науке.</p>
+            <p>Перейдём к качеству моделей машинного обучения. Первая метрика — точность. Вторая метрика — точность предсказания положительного класса. Третья метрика — полнота. Четвёртая метрика — комплексная оценка. Пятая метрика — площадь под кривой ошибок. Шестая метрика — площадь под кривой точности и полноты. Седьмая метрика — средняя абсолютная ошибка. Восьмая метрика — корень из средней квадратичной ошибки. Девятая метрика — средняя абсолютная ошибка в процентах. Десятая метрика — коэффициент детерминации.</p>
 
-            <p>Байесовский. Отвечает: «какова вероятность, что новая версия лучше». Выход — вероятность превосходства. Можно смотреть в любой момент. Понятнее для бизнеса.</p>
+            <p>Перейдём к производительности обработки. Первая метрика — количество обработанных записей в секунду. Вторая метрика — задержка обработки. Третья метрика — время выполнения задачи. Четвёртая метрика — использование вычислительных ресурсов. Пятая метрика — масштабируемость. Шестая метрика — отказоустойчивость. Седьмая метрика — время восстановления после сбоя.</p>
 
-            <p>Оба работают. Выбор зависит от задач и культуры компании.</p>
+            <p>Перейдём к качеству кластеризации. Первая метрика — коэффициент силуэта. Вторая метрика — индекс Дэвиса и Болдина. Третья метрика — индекс Калински и Харабаса. Четвёртая метрика — устойчивость кластеризации.</p>
 
-            <h3>📌 Блок 16. Инструменты A/B-тестирования</h3>
+            <p>Перейдём к качеству рекомендательных систем. Первая метрика — точность на первых позициях. Вторая метрика — полнота на первых позициях. Третья метрика — средняя обратная позиция. Четвёртая метрика — средняя точность. Пятая метрика — покрытие каталога. Шестая метрика — новизна рекомендаций. Седьмая метрика — конверсия рекомендаций.</p>
 
-            <p>Optimizely — коммерческая платформа. Полный цикл. GrowthBook — открытая, гибкая. Внутренние платформы — на Python и Spark. Выбор зависит от масштаба.</p>
+            <p>Перейдём к практической ценности. Первая метрика — экономический эффект модели. Вторая метрика — срок внедрения модели. Третья метрика — стоимость поддержки модели. Четвёртая метрика — частота переобучения. Пятая метрика — доля автоматических решений.</p>
 
-            <h3>📌 Блок 17. Практический кейс</h3>
+            <p>Сформулируем критерии успеха для аналитика больших данных. Первый критерий — качество моделей. Второй — скорость обработки. Третий — масштабируемость. Четвёртый — отказоустойчивость. Пятый — практическая ценность выводов. Шестой — полная стоимость владения. Седьмой — воспроизводимость результатов.</p>
 
-            <p>Подписочный сервис. Выручка растёт на 15%. Но LTV/CAC 1.8. Payback 24 месяца. Бизнес нездоров.</p>
+            <p>Запомните главное. Аналитик больших данных — это не тот, кто просто обучает модели. Это тот, кто отвечает за всю цепочку работы с данными. От сбора до внедрения. И от внедрения до поддержки. Его метрики должны быть не только техническими. Но и экономическими.</p>
 
-            <p>Когорты показывают: новые хуже. Платная реклама даёт retention 15%. Контент — 40%. Рефералы — 60%.</p>
+            <h3>📌 Бизнес-аналитик</h3>
 
-            <p>Гипотеза: новый онбординг поднимет retention M1 на 3%. Эксперимент: 40 000 пользователей на группу. Primary — retention M1. Guardrail — возвраты. Если retention выросла, возвраты нет — решение принимается.</p>
+            <p>Теперь перейдём к бизнес-аналитику. Это классическая роль, которая существует в компаниях уже несколько десятилетий. Специфика этой роли в том, что она работает не с техническими системами и не с пользователями напрямую. Бизнес-аналитик работает с процессами.</p>
 
-            <h3>📌 Типичные ошибки</h3>
+            <p>Начнём с времени и скорости процессов. Первая метрика — время выполнения процесса. Вторая метрика — пропускная способность процесса. Третья метрика — коэффициент загрузки процесса. Четвёртая метрика — количество операций в процессе. Пятая метрика — время на передачу между этапами. Шестая метрика — время на согласование.</p>
 
-            <p>Средние по больнице. Survivorship bias. Парадокс Симпсона. LTV по выручке. CAC без зарплат. Игнорирование сезонности. Каждая искажает картину.</p>
+            <p>Перейдём к стоимости процессов. Первая метрика — стоимость процесса. Вторая метрика — стоимость ошибки. Третья метрика — стоимость ручной работы. Четвёртая метрика — стоимость несоответствия. Пятая метрика — экономия от оптимизации. Шестая метрика — возврат инвестиций от оптимизации процесса.</p>
 
-            <h3>📌 Нормы</h3>
+            <p>Перейдём к качеству процессов. Первая метрика — количество ошибок в процессе. Вторая метрика — доля ошибок от общего числа операций. Третья метрика — количество дефектов, обнаруженных клиентом. Четвёртая метрика — количество повторных обращений. Пятая метрика — коэффициент выполнения в срок. Шестая метрика — стабильность процесса. Седьмая метрика — соответствие процесса регламентам.</p>
 
-            <p>LTV/CAC больше трёх. Payback меньше 12 месяцев. Retention M1 больше 40%. Retention M3 больше 25%. Contribution margin больше 60%. Churn меньше 3%. Мощность теста больше 80%. Уровень значимости меньше 5%.</p>
+            <p>Перейдём к загрузке сотрудников. Первая метрика — загрузка сотрудников. Вторая метрика — количество задач на сотрудника. Третья метрика — сверхурочные часы. Четвёртая метрика — текучесть кадров. Пятая метрика — время на обучение нового сотрудника. Шестая метрика — количество ошибок на нового сотрудника.</p>
 
-            <h3>📌 Заключение</h3>
+            <p>Перейдём к удовлетворённости заказчика. Первая метрика — удовлетворённость заказчика. Вторая метрика — количество жалоб. Третья метрика — время ответа на жалобу. Четвёртая метрика — доля решённых жалоб. Пятая метрика — повторные жалобы. Шестая метрика — готовность рекомендовать.</p>
 
-            <p>Мы разобрали семнадцать блоков. Метрики unit-экономики. Полную систему. Когорты. Воронку. RFM. North Star Metric. Метрики по ролям. Живые примеры. A/B-тестирование: гипотезы, дизайн, выборка, мощность, ошибки, рандомизация, метрики, критерии, проблемы, подходы, инструменты. Практический кейс.</p>
+            <p>Перейдём к эффективности изменений. Первая метрика — количество изменений требований. Вторая метрика — количество изменений после внедрения. Третья метрика — время на согласование изменений. Четвёртая метрика — доля успешных изменений. Пятая метрика — сопротивление изменениям. Шестая метрика — скорость внедрения изменений.</p>
 
-            <p>Главный вывод. Метрики и эксперименты — единая система. Метрики показывают, что происходит. Unit-экономика и когорты — где болит. A/B-тестирование — что сработает. Без измерений эксперимент слеп. Без эксперимента измерения субъективны.</p>
+            <p>Перейдём к соответствию требованиям. Первая метрика — соответствие процесса регламентам. Вторая метрика — соответствие внешним стандартам. Третья метрика — количество аудиторских замечаний. Четвёртая метрика — срок устранения замечаний. Пятая метрика — количество внутренних проверок. Шестая метрика — доля процессов, охваченных проверками.</p>
 
-            <p>Спасибо за внимание. Я готов ответить на ваши вопросы.</p>
+            <p>Перейдём к скорости вывода продукта на рынок. Первая метрика — время вывода продукта на рынок. Вторая метрика — время на исследование требований. Третья метрика — количество итераций. Четвёртая метрика — количество изменений после запуска. Пятая метрика — удовлетворённость заказчика после запуска. Шестая метрика — доля проектов, завершённых в срок.</p>
 
-            <!-- СЛОВАРЬ -->
+            <p>Сформулируем критерии успеха для бизнес-аналитика. Первый критерий — оптимизация процессов. Второй — снижение издержек. Третий — повышение удовлетворённости заказчика. Четвёртый — соответствие требованиям. Пятый — достижение целей проекта. Шестой — устойчивость изменений. Седьмой — вовлечённость сотрудников. Восьмой — измеримость результатов.</p>
+
+            <p>Запомните главное. Бизнес-аналитик — это не тот, кто рисует схемы. Это тот, кто понимает, как работает компания. И находит способы сделать эту работу лучше. Его метрики должны быть связаны с деньгами и с клиентами.</p>
+
+            <h3>📌 Системный аналитик</h3>
+
+            <p>Теперь перейдём к системному аналитику. Специфика этой роли в том, что он находится между бизнесом и разработкой. Системный аналитик переводит потребности бизнеса на язык требований к системе.</p>
+
+            <p>Начнём с метрик требований. Первая метрика — количество требований. Требования бывают двух видов. Функциональные и нефункциональные. Вторая метрика — покрытие требований тестами. Третья метрика — количество дефектов, связанных с требованиями. Четвёртая метрика — время на согласование требований. Пятая метрика — полнота требований. Шестая метрика — непротиворечивость требований. Седьмая метрика — трассируемость требований. Восьмая метрика — количество изменений требований после утверждения. Девятая метрика — доля требований, изменённых после утверждения.</p>
+
+            <p>Перейдём к метрикам качества документации. Первая метрика — полнота документации. Вторая метрика — актуальность документации. Третья метрика — понятность документации. Четвёртая метрика — время на чтение документации. Пятая метрика — количество ошибок в документации. Шестая метрика — соответствие документации стандартам. Седьмая метрика — количество обращений к документации.</p>
+
+            <p>Перейдём к метрикам дефектов. Первая метрика — общее количество дефектов. Вторая метрика — количество дефектов по этапам. Третья метрика — плотность дефектов. Четвёртая метрика — время обнаружения дефекта. Пятая метрика — время исправления дефекта. Шестая метрика — доля повторных дефектов. Седьмая метрика — количество дефектов, найденных заказчиком.</p>
+
+            <p>Перейдём к метрикам сложности системы. Первая метрика — количество компонентов. Вторая метрика — количество интеграций. Третья метрика — связанность компонентов. Четвёртая метрика — количество интерфейсов. Пятая метрика — количество сущностей данных. Шестая метрика — глубина вложенности.</p>
+
+            <p>Перейдём к метрикам производительности и надёжности. Первая метрика — время отклика. Вторая метрика — пропускная способность. Третья метрика — коэффициент доступности. Четвёртая метрика — среднее время между отказами. Пятая метрика — среднее время восстановления. Шестая метрика — количество инцидентов. Седьмая метрика — время обнаружения инцидента.</p>
+
+            <p>Перейдём к метрикам соответствия стандартам. Первая метрика — соответствие архитектурным стандартам. Вторая метрика — соответствие стандартам качества. Третья метрика — соответствие стандартам документации. Четвёртая метрика — количество отклонений от стандартов. Пятая метрика — время на устранение отклонений. Шестая метрика — количество проверок соответствия.</p>
+
+            <p>Перейдём к метрикам изменений. Первая метрика — количество изменений требований после утверждения. Вторая метрика — время на обработку изменения. Третья метрика — количество изменений, вызвавших дефекты. Четвёртая метрика — доля изменений, реализованных без дефектов. Пятая метрика — количество изменений в архитектуре. Шестая метрика — время на согласование изменений. Седьмая метрика — количество отклонённых изменений.</p>
+
+            <p>Сформулируем критерии успеха для системного аналитика. Первый критерий — корректность требований. Второй — полнота требований. Третий — снижение числа доработок. Четвёртый — соответствие системы бизнес-требованиям. Пятый — качество документации. Шестой — прослеживаемость требований. Седьмой — управляемость изменений. Восьмой — снижение количества дефектов, связанных с требованиями.</p>
+
+            <p>Запомните главное. Системный аналитик — это не тот, кто пишет документацию. Это тот, кто переводит потребности бизнеса на язык системы. И следит за тем, чтобы система соответствовала этим потребностям.</p>
+
+            <h3>📌 Аналитик 1С</h3>
+
+            <p>Теперь перейдём к аналитику учётной системы один эс. Специфика этой роли в том, что он работает на стыке бухгалтерии, управления и информационных технологий. Его предмет — учётная система, в которой компания ведёт финансовый, налоговый, складской и кадровый учёт.</p>
+
+            <p>Начнём со скорости выполнения операций. Первая метрика — время выполнения типовой операции. Вторая метрика — время формирования отчёта. Третья метрика — время закрытия периода. Четвёртая метрика — время отклика интерфейса. Пятая метрика — количество операций в единицу времени. Шестая метрика — время восстановления после сбоя.</p>
+
+            <p>Перейдём к качеству ввода данных. Первая метрика — количество ошибок при вводе данных. Вторая метрика — доля ошибок от общего числа операций. Третья метрика — количество ошибок, обнаруженных при сверке. Четвёртая метрика — качество справочников. Пятая метрика — количество операций, требующих ручной корректировки. Шестая метрика — время на исправление ошибки.</p>
+
+            <p>Перейдём к стоимости автоматизации и экономии. Первая метрика — стоимость автоматизации. Вторая метрика — экономия времени после внедрения. Третья метрика — сокращение трудозатрат. Четвёртая метрика — стоимость обработки одной операции. Пятая метрика — стоимость поддержки системы. Шестая метрика — доля автоматизированных операций.</p>
+
+            <p>Перейдём к возврату инвестиций от внедрения. Первая метрика — возврат инвестиций. Вторая метрика — срок окупаемости. Третья метрика — чистая приведённая стоимость проекта. Четвёртая метрика — экономия на фонде оплаты труда. Пятая метрика — экономия на штрафах и пенях. Шестая метрика — экономия на сверках с контрагентами.</p>
+
+            <p>Перейдём к пользователям и нагрузке на систему. Первая метрика — количество пользователей системы. Вторая метрика — количество одновременных подключений. Третья метрика — загрузка сервера. Четвёртая метрика — объём базы данных. Пятая метрика — количество активных сессий. Шестая метрика — количество обращений пользователей в поддержку.</p>
+
+            <p>Перейдём к соответствию учётной политике и законодательству. Первая метрика — соответствие учётной политике. Вторая метрика — соответствие требованиям законодательства. Третья метрика — количество обновлений за период. Четвёртая метрика — время на внедрение изменений законодательства. Пятая метрика — количество замечаний от аудиторов. Шестая метрика — количество ошибок в регламентированной отчётности.</p>
+
+            <p>Перейдём к доработкам после внедрения. Первая метрика — количество доработок после внедрения. Вторая метрика — стоимость доработок. Третья метрика — время на доработку. Четвёртая метрика — количество доработок, вызванных ошибками. Пятая метрика — количество доработок, вызванных новыми требованиями. Шестая метрика — доля доработок, реализованных без ошибок.</p>
+
+            <p>Перейдём к удовлетворённости пользователей и поддержке. Первая метрика — удовлетворённость пользователей. Вторая метрика — количество жалоб пользователей. Третья метрика — время решения обращения. Четвёртая метрика — доля решённых обращений с первого раза. Пятая метрика — количество активных пользователей. Шестая метрика — количество обученных пользователей. Седьмая метрика — текучесть пользователей.</p>
+
+            <p>Сформулируем критерии успеха для аналитика учётной системы. Первый критерий — автоматизация рутинных операций. Второй — снижение трудозатрат. Третий — повышение точности учёта. Четвёртый — соответствие законодательству. Пятый — своевременность отчётности. Шестой — удовлетворённость пользователей. Седьмой — экономическая эффективность. Восьмой — устойчивость системы.</p>
+
+            <p>Запомните главное. Аналитик учётной системы — это не тот, кто просто настраивает программу. Это тот, кто понимает учёт, законодательство и бизнес одновременно. Его метрики должны быть связаны со скоростью, точностью и экономией.</p>
+
+            <h3>📌 UX-аналитик</h3>
+
+            <p>Теперь перейдём к аналитику пользовательского опыта. Специфика этой роли в том, что он смотрит на продукт глазами пользователя. Его интересует не только то, работает ли система технически. Его интересует, удобно ли человеку решать свою задачу.</p>
+
+            <p>Начнём с эффективности выполнения задач. Первая метрика — успешность выполнения задачи. Вторая метрика — время выполнения задачи. Третья метрика — количество шагов до цели. Четвёртая метрика — доля пользователей, дошедших до ключевого шага. Пятая метрика — коэффициент завершения задачи с первой попытки. Шестая метрика — равномерность выполнения задачи. Седьмая метрика — время до первого действия.</p>
+
+            <p>Перейдём к удовлетворённости пользователей. Первая метрика — индекс удовлетворённости. Второй — индекс потребительской лояльности. Третья метрика — оценка после взаимодействия. Четвёртая метрика — эмоциональная оценка. Пятая метрика — доля пользователей, которые рекомендуют продукт. Шестая метрика — доля жалоб на интерфейс.</p>
+
+            <p>Перейдём к вовлечённости. Первая метрика — время на странице. Вторая метрика — глубина прокрутки. Третья метрика — количество просмотренных экранов. Четвёртая метрика — частота возвратов. Пятая метрика — количество сессий на пользователя. Шестая метрика — доля активных пользователей. Седьмая метрика — коэффициент удержания.</p>
+
+            <p>Перейдём к ошибкам пользователей. Первая метрика — количество ошибок пользователя. Вторая метрика — доля ошибок от общего числа действий. Третья метрика — количество повторных ошибок. Четвёртая метрика — время на исправление ошибки. Пятая метрика — количество отменённых действий. Шестая метрика — доля успешных исправлений. Седьмая метрика — количество тупиковых ситуаций.</p>
+
+            <p>Перейдём к поведенческим данным. Первая метрика — тепловые карты кликов. Вторая метрика — тепловые карты скроллинга. Третья метрика — карты движения взгляда. Четвёртая метрика — записи сессий. Пятая метрика — пути пользователя. Шестая метрика — точки выхода. Седьмая метрика — точки возврата.</p>
+
+            <p>Перейдём к обращениям в поддержку. Первая метрика — количество обращений по интерфейсу. Вторая метрика — доля обращений, связанных с интерфейсом. Третья метрика — время ответа поддержки. Четвёртая метрика — доля решённых обращений с первого раза. Пятая метрика — удовлетворённость после обращения. Шестая метрика — количество обращений на пользователя. Седьмая метрика — доля пользователей, обратившихся повторно.</p>
+
+            <p>Перейдём к результатам сравнительного тестирования. Первая метрика — конверсия в тесте. Вторая метрика — успешность выполнения задачи в тесте. Третья метрика — время выполнения задачи в тесте. Четвёртая метрика — количество ошибок в тесте. Пятая метрика — удовлетворённость в тесте. Шестая метрика — защитные метрики. Седьмая метрика — размер эффекта в тесте. Восьмая метрика — устойчивость результата.</p>
+
+            <p>Сформулируем критерии успеха для аналитика пользовательского опыта. Первый критерий — улучшение пользовательского опыта. Второй — повышение конверсии. Третий — снижение когнитивной нагрузки. Четвёртый — удовлетворённость пользователей. Пятый — снижение количества ошибок. Шестой — снижение обращений в поддержку. Седьмой — рост удержания. Восьмой — измеримость результатов.</p>
+
+            <p>Запомните главное. Аналитик пользовательского опыта — это не тот, кто рисует красивые интерфейсы. Это тот, кто понимает, как человек думает и действует. Его метрики должны быть связаны с реальным опытом пользователя.</p>
+
+            <h3>📌 Маркетинговый аналитик</h3>
+
+            <p>Теперь перейдём к маркетинговому аналитику. Специфика этой роли в том, что он отвечает за эффективность привлечения и продвижения. Маркетинговый аналитик смотрит на то, как компания тратит деньги на рекламу, какие каналы работают, какие нет, и как эти вложения возвращаются в выручку.</p>
+
+            <p>Начнём со стоимости привлечения. Первая метрика — стоимость привлечения клиента. Вторая метрика — стоимость привлечения по каналам. Третья метрика — стоимость привлечения платящего клиента. Четвёртая метрика — стоимость привлечения по сегментам. Пятая метрика — динамика стоимости привлечения. Шестая метрика — доля затрат на привлечение в выручке.</p>
+
+            <p>Перейдём к возврату инвестиций в маркетинг. Первая метрика — возврат инвестиций в рекламу. Вторая метрика — возврат инвестиций в маркетинг. Третья метрика — возврат инвестиций по каналам. Четвёртая метрика — срок окупаемости маркетинговых инвестиций. Пятая метрика — чистая приведённая стоимость маркетинговых кампаний. Шестая метрика — доля маркетинговых затрат, которые окупились.</p>
+
+            <p>Перейдём к эффективности рекламных каналов. Первая метрика — кликабельность объявления. Вторая метрика — стоимость клика. Третья метрика — стоимость показа. Четвёртая метрика — частота показов. Пятая метрика — охват аудитории. Шестая метрика — доля целевой аудитории в охвате. Седьмая метрика — конверсия клика в целевое действие. Восьмая метрика — качество трафика.</p>
+
+            <p>Перейдём к конверсии по каналам. Первая метрика — конверсия по каналам. Вторая метрика — конверсия по типам кампаний. Третья метрика — конверсия по аудиториям. Четвёртая метрика — конверсия по креативам. Пятая метрика — конверсия по устройствам. Шестая метрика — конверсия по регионам. Седьмая метрика — конверсия по времени.</p>
+
+            <p>Перейдём к ценности клиента. Первая метрика — пожизненная ценность клиента. Вторая метрика — ценность клиента по каналам. Третья метрика — ценность клиента по сегментам. Четвёртая метрика — соотношение ценности клиента и стоимости привлечения. Пятая метрика — маржинальность клиента. Шестая метрика — срок жизни клиента. Седьмая метрика — отток клиентов.</p>
+
+            <p>Перейдём к доле рынка и узнаваемости бренда. Первая метрика — доля рынка. Вторая метрика — относительная доля рынка. Третья метрика — узнаваемость бренда. Четвёртая метрика — привлекательность бренда. Пятая метрика — доля голоса. Шестая метрика — индекс развития бренда. Седьмая метрика — стоимость бренда.</p>
+
+            <p>Перейдём к вовлечённости аудитории. Первая метрика — вовлечённость в социальных сетях. Вторая метрика — охват в социальных сетях. Третья метрика — коэффициент вовлечённости. Четвёртая метрика — рост подписчиков. Пятая метрика — доля активных подписчиков. Шестая метрика — виральность контента. Седьмая метрика — тональность упоминаний.</p>
+
+            <p>Перейдём к стоимости лида. Первая метрика — стоимость лида. Вторая метрика — стоимость квалифицированного лида. Третья метрика — конверсия лида в клиента. Четвёртая метрика — стоимость привлечения клиента через лиды. Пятая метрика — время от лида до клиента. Шестая метрика — доля лидов, ставших клиентами. Седьмая метрика — стоимость лида по каналам.</p>
+
+            <p>Сформулируем критерии успеха для маркетингового аналитика. Первый критерий — эффективность каналов. Второй — снижение стоимости привлечения. Третий — рост возврата инвестиций. Четвёртый — увеличение доли рынка. Пятый — повышение узнаваемости. Шестой — рост ценности клиента. Седьмой — снижение оттока. Восьмой — точность прогнозов. Девятый — обоснованность решений. Десятый — прозрачность отчётности.</p>
+
+            <p>Запомните главное. Маркетинговый аналитик — это не тот, кто просто считает клики. Это тот, кто связывает маркетинг с деньгами. Он показывает, какие каналы работают, какие нет, и почему. Его метрики должны помогать принимать решения.</p>
+
+            <h3>📌 4. Заключение</h3>
+
+            <p>Мы подошли к завершению нашей лекции. Давайте подведём итоги и вспомним главное. Мы начали с определения метрики. Метрика — это измеримый показатель. Он позволяет оценить состояние процесса, продукта, системы или бизнеса. Мы увидели, что метрики бывают разными. Они делятся по природе, по уровню, по области и по способу расчёта. И к каждой метрике предъявляются требования. Измеримость, однозначность, достижимость, релевантность и привязка ко времени. Без соблюдения этих требований метрика превращается в бесполезное число.</p>
+
+            <p>Затем мы подробно разобрали одиннадцать ролей аналитиков. Мы увидели, что каждая роль имеет свои ключевые показатели. Аналитик данных отвечает за достоверность и статистическую значимость. Финансовый аналитик — за устойчивость и прибыльность. Продуктовый аналитик — за ценность пользователя и удержание. Веб-аналитик — за поведение на сайте и конверсию. Бизнес-аналитик в области данных — за отчётность и качество данных. Аналитик больших данных — за модели и масштабируемость. Бизнес-аналитик — за процессы и их эффективность. Системный аналитик — за требования и качество системы. Аналитик учётной системы — за точность и скорость учёта. Аналитик пользовательского опыта — за удобство и удовлетворённость. Маркетинговый аналитик — за привлечение и возврат инвестиций.</p>
+
+            <p>Мы также увидели, что метрики разных ролей пересекаются. Продуктовый и веб-аналитик используют сравнительное тестирование двух вариантов. Финансовый аналитик и бизнес-аналитик в области данных применяют план-факт анализ. Бизнес-аналитик и системный аналитик работают с метриками требований. Аналитик данных и аналитик больших данных используют одни и те же метрики качества моделей. Это пересечение важно понимать. Оно помогает выстраивать диалог между специалистами. И не дублировать работу.</p>
+
+            <p>Теперь давайте сформулируем главные выводы. Первый вывод. Метрики — это инструмент управления, а не самоцель. Нельзя гнаться за красивыми цифрами. Нужно понимать, какую задачу решает метрика. И как она связана с бизнес-результатом. Второй вывод. Важно выбирать адекватные метрики под задачу. Одна и та же метрика может быть полезной в одном контексте. И вредной в другом. Третий вывод. Метрики должны удовлетворять требованиям. Измеримость, релевантность, своевременность и достоверность. Без этого они не заслуживают доверия. Четвёртый вывод. Нельзя улучшать одну метрику за счёт другой. Нужно смотреть на систему показателей в целом. И проверять, не ухудшилось ли что-то важное. Пятый вывод. Метрики должны быть понятны бизнесу. Если руководитель не понимает, что означает показатель, он не сможет принять решение. Шестой вывод. Метрики должны быть связаны с деньгами. Или с клиентами. Иначе они остаются абстракцией.</p>
+
+            <p>Отдельно скажем о перспективах. В будущем значение некоторых групп метрик будет расти. Первая группа — метрики качества данных. Без чистых и полных данных никакая аналитика не работает. Вторая группа — метрики пользовательского опыта. Продукты становятся сложнее. Пользователи становятся требовательнее. Третья группа — метрики скорости. Бизнес ускоряется. Быстрота принятия решений становится конкурентным преимуществом. Четвёртая группа — метрики экономической эффективности. В условиях ограниченных ресурсов важно понимать, что работает, а что нет. Пятая группа — метрики этики и рисков. Искусственный интеллект и автоматизация поднимают новые вопросы. Шестая группа — метрики устойчивости. Бизнес должен быть готов к сбоям.</p>
+
+            <p>Теперь давайте вспомним, что вы уносите с этой лекции. Вы уносите понимание того, что метрика — это не просто число. Это инструмент, который помогает принимать решения. Вы уносите знание о том, какие метрики важны для разных ролей. И как они связаны между собой. Вы уносите умение задавать правильные вопросы. Зачем нужна эта метрика. Как она считается. Что она показывает. И что она не показывает. Вы уносите понимание того, что хорошая метрика должна быть измеримой, однозначной, достижимой, релевантной и привязанной ко времени. И вы уносите главное. Метрики должны служить бизнесу. А не наоборот.</p>
+
+            <p>На этом наша лекция завершена. Спасибо за внимание. Я готов ответить на ваши вопросы.</p>
+
+            <!-- СЛОВАРЬ ТЕРМИНОВ -->
             <div class="dark-block">
                 <div class="dark-block-title">📖 Словарь терминов и аббревиатур</div>
                 <table class="dark-table">
-                    <thead><tr><th style="width:22%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr></thead>
+                    <thead>
+                        <tr><th style="width:16%;">Термин</th><th style="width:34%;">Расшифровка</th><th>Пояснение</th></tr>
+                    </thead>
                     <tbody>
-                        <tr><td class="term">Unit-экономика</td><td>Unit Economics</td><td>Расчёт прибыли/убытка на единицу бизнеса</td></tr>
+                        <tr><td class="term">KPI</td><td>Key Performance Indicator</td><td>Ключевой показатель эффективности</td></tr>
                         <tr><td class="term">ARPU</td><td>Average Revenue Per User</td><td>Средний доход на пользователя</td></tr>
-                        <tr><td class="term">ARPPU</td><td>Average Revenue Per Paying User</td><td>Средний доход на платящего</td></tr>
-                        <tr><td class="term">LTV</td><td>Lifetime Value</td><td>Пожизненная ценность клиента</td></tr>
+                        <tr><td class="term">LTV</td><td>Lifetime Value</td><td>Пожизненная ценность пользователя</td></tr>
+                        <tr><td class="term">Retention</td><td>Retention Rate</td><td>Удержание пользователей</td></tr>
+                        <tr><td class="term">Churn</td><td>Churn Rate</td><td>Отток пользователей</td></tr>
                         <tr><td class="term">CAC</td><td>Customer Acquisition Cost</td><td>Стоимость привлечения клиента</td></tr>
-                        <tr><td class="term">Payback period</td><td>Срок окупаемости</td><td>Время, за которое клиент окупит CAC</td></tr>
-                        <tr><td class="term">Contribution Margin</td><td>Маржинальная прибыль</td><td>Выручка минус переменные затраты</td></tr>
-                        <tr><td class="term">DAU / MAU</td><td>Daily / Monthly Active Users</td><td>Stickiness — доля дневной от месячной</td></tr>
-                        <tr><td class="term">Retention</td><td>Удержание</td><td>Доля оставшихся клиентов когорты</td></tr>
-                        <tr><td class="term">Churn</td><td>Отток</td><td>Доля ушедших клиентов когорты</td></tr>
-                        <tr><td class="term">EBITDA</td><td>Earnings Before Interest, Taxes, Depreciation and Amortization</td><td>Прибыль до процентов, налогов, амортизации</td></tr>
-                        <tr><td class="term">ROI</td><td>Return on Investment</td><td>Рентабельность инвестиций</td></tr>
-                        <tr><td class="term">ROAS</td><td>Return on Ad Spend</td><td>Рентабельность рекламы</td></tr>
-                        <tr><td class="term">CTR</td><td>Click-Through Rate</td><td>Кликабельность</td></tr>
-                        <tr><td class="term">CPC</td><td>Cost Per Click</td><td>Цена за клик</td></tr>
-                        <tr><td class="term">CPM</td><td>Cost Per Mille</td><td>Цена за тысячу показов</td></tr>
-                        <tr><td class="term">CPA</td><td>Cost Per Action</td><td>Цена за целевое действие</td></tr>
-                        <tr><td class="term">Когорта</td><td>Cohort</td><td>Группа клиентов с общим признаком</td></tr>
-                        <tr><td class="term">Cohort matrix</td><td>Когортная таблица</td><td>Строки = когорты, столбцы = месяцы</td></tr>
-                        <tr><td class="term">Retention curve</td><td>Кривая удержания</td><td>График retention по месяцам</td></tr>
-                        <tr><td class="term">RFM</td><td>Recency, Frequency, Monetary</td><td>Давность, частота, сумма</td></tr>
-                        <tr><td class="term">North Star Metric</td><td>Главная метрика</td><td>Одна метрика, отражающая ценность</td></tr>
-                        <tr><td class="term">Guardrail-метрика</td><td>Ограничительная</td><td>Метрика, которая не должна ухудшаться</td></tr>
-                        <tr><td class="term">A/B-тест</td><td>A/B Testing</td><td>Эксперимент с контрольной и тестовой группой</td></tr>
-                        <tr><td class="term">MDE</td><td>Minimum Detectable Effect</td><td>Минимальный обнаруживаемый эффект</td></tr>
-                        <tr><td class="term">Мощность</td><td>Statistical Power</td><td>Вероятность обнаружить эффект, если он есть</td></tr>
-                        <tr><td class="term">α (альфа)</td><td>Уровень значимости</td><td>Вероятность ошибки I рода</td></tr>
-                        <tr><td class="term">β (бета)</td><td>Вероятность ошибки II рода</td><td>Мощность = 1 − β</td></tr>
-                        <tr><td class="term">p-value</td><td>Уровень значимости</td><td>Вероятность случайно увидеть эффект</td></tr>
-                        <tr><td class="term">Novelty effect</td><td>Эффект новизны</td><td>Завышение эффекта из-за новизны</td></tr>
-                        <tr><td class="term">Peeking</td><td>Подглядывание</td><td>Проверка результатов до конца теста</td></tr>
-                        <tr><td class="term">Multiple comparisons</td><td>Множественные сравнения</td><td>Тестирование многих метрик одновременно</td></tr>
-                        <tr><td class="term">Бонферрони</td><td>Bonferroni correction</td><td>α делим на число метрик</td></tr>
-                        <tr><td class="term">Байесовский подход</td><td>Bayesian approach</td><td>Вероятность превосходства, а не p-value</td></tr>
-                        <tr><td class="term">Optimizely / GrowthBook</td><td>Инструменты A/B</td><td>Платформы для экспериментов</td></tr>
+                        <tr><td class="term">ROI</td><td>Return on Investment</td><td>Возврат инвестиций</td></tr>
+                        <tr><td class="term">ROMI</td><td>Return on Marketing Investment</td><td>Возврат инвестиций в маркетинг</td></tr>
+                        <tr><td class="term">CTR</td><td>Click-Through Rate</td><td>Кликабельность рекламы</td></tr>
+                        <tr><td class="term">CPC</td><td>Cost Per Click</td><td>Стоимость клика</td></tr>
+                        <tr><td class="term">CPM</td><td>Cost Per Mille</td><td>Стоимость тысячи показов</td></tr>
+                        <tr><td class="term">NPS</td><td>Net Promoter Score</td><td>Индекс потребительской лояльности</td></tr>
+                        <tr><td class="term">SUS</td><td>System Usability Scale</td><td>Шкала удобства использования</td></tr>
+                        <tr><td class="term">A/B-тест</td><td>A/B Testing</td><td>Сравнительное тестирование двух вариантов</td></tr>
+                        <tr><td class="term">p-value</td><td>Достигнутый уровень значимости</td><td>Вероятность получить результат случайно</td></tr>
+                        <tr><td class="term">RMSE</td><td>Root Mean Square Error</td><td>Корень из средней квадратичной ошибки</td></tr>
+                        <tr><td class="term">MAE</td><td>Mean Absolute Error</td><td>Средняя абсолютная ошибка</td></tr>
+                        <tr><td class="term">MAPE</td><td>Mean Absolute Percentage Error</td><td>Средняя абсолютная ошибка в процентах</td></tr>
+                        <tr><td class="term">ROC-AUC</td><td>Area Under ROC Curve</td><td>Площадь под кривой ошибок</td></tr>
+                        <tr><td class="term">BPMN</td><td>Business Process Model and Notation</td><td>Нотация моделирования бизнес-процессов</td></tr>
+                        <tr><td class="term">UML</td><td>Unified Modeling Language</td><td>Унифицированный язык моделирования</td></tr>
+                        <tr><td class="term">CJM</td><td>Customer Journey Map</td><td>Карта пути клиента</td></tr>
+                        <tr><td class="term">RFM</td><td>Recency, Frequency, Monetary</td><td>Давность, частота, деньги</td></tr>
+                        <tr><td class="term">ABC/XYZ</td><td>ABC/XYZ-анализ</td><td>Группировка по важности и стабильности</td></tr>
+                        <tr><td class="term">DCF</td><td>Discounted Cash Flow</td><td>Дисконтирование денежных потоков</td></tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- ИСТОЧНИКИ -->
+            <div class="dark-block">
+                <div class="dark-block-title">📚 Источники и литература</div>
+                <div class="src-group">📊 Нормативные документы</div>
+                <ol>
+                    <li>ISO/IEC 25010 — характеристики качества программного обеспечения.</li>
+                    <li>ISO/IEC 5259 — качество данных для аналитики и машинного обучения.</li>
+                    <li>BABOK — свод знаний по бизнес-анализу.</li>
+                </ol>
+                <div class="src-group">📖 Учебная литература и обзоры</div>
+                <ol start="4">
+                    <li>Учебная литература по анализу данных, финансовому анализу, продуктовой аналитике, веб-аналитике, бизнес-анализу.</li>
+                    <li>Документация Microsoft, Google, Яндекс.</li>
+                    <li>Обзоры рынка BI и аналитических платформ: TAdviser, CNews.</li>
+                </ol>
             </div>
 
         </div>
@@ -938,125 +879,285 @@
         }
     </script>
 
-    <nav class="lecture-nav" id="lectureNav">
+    <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
+<nav class="lecture-nav" id="lectureNav">
     <div class="nav-progress" id="navProgress" style="width: 0%;"></div>
     <a href="Лекция (N-1).html" class="nav-btn-arrow" id="prevBtn">
         <span class="arrow-icon">←</span>
-        <span class="arrow-label"><small>Назад</small><span class="arrow-title" id="prevTitle">Лекция (N-1)</span></span>
+        <span class="arrow-label">
+            <small>Назад</small>
+            <span class="arrow-title" id="prevTitle">Лекция (N-1)</span>
+        </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
-        <span class="arrow-label" style="align-items: flex-end;"><small>Вперёд</small><span class="arrow-title" id="nextTitle">Лекция (N+1)</span></span>
+        <span class="arrow-label" style="align-items: flex-end;">
+            <small>Вперёд</small>
+            <span class="arrow-title" id="nextTitle">Лекция (N+1)</span>
+        </span>
         <span class="arrow-icon">→</span>
     </a>
 </nav>
 
-    <script>
-    (function () {
-        'use strict';
-        const TOTAL_LECTURES = 25;
-        const totalDurationMs = (52 * 60) * 1000;
-        const autoNextDelayMs = 2000;
-        const AUTOSTART_PARAM = 'autostart';
 
-        const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-        let currentLecture = 5;
-        const match = fileName.match(/Лекция\s*(\d+)\.html/i);
-        if (match) currentLecture = parseInt(match[1], 10);
-        else { const el = document.getElementById('currentNum'); if (el) currentLecture = parseInt(el.textContent, 10) || 4; }
-        if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
-        if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
 
-        const prev = currentLecture > 1 ? currentLecture - 1 : null;
-        const next = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+<script>
+(function () {
+    'use strict';
 
-        const currentNumEl = document.getElementById('currentNum');
-        if (currentNumEl) currentNumEl.textContent = currentLecture;
-        const navProgress = document.getElementById('navProgress');
-        if (navProgress) navProgress.style.width = (currentLecture / TOTAL_LECTURES * 100) + '%';
+    // =========================================================
+    // НАСТРОЙКИ
+    // =========================================================
+    const TOTAL_LECTURES = 26;                         // всего лекций в курсе
+    const totalDurationMs = (69 * 60 + 30) * 1000;     // длительность автопрокрутки
+    const autoNextDelayMs = 2000;                      // задержка автоперехода
+    const AUTOSTART_PARAM = 'autostart';
 
-        const prevBtn = document.getElementById('prevBtn');
-        if (prevBtn) {
-            if (prev) { prevBtn.href = 'Лекция ' + prev + '.html'; document.getElementById('prevTitle').textContent = 'Лекция ' + prev; prevBtn.style.opacity = '1'; prevBtn.onclick = null; }
-            else { prevBtn.removeAttribute('href'); prevBtn.style.opacity = '0.35'; prevBtn.style.cursor = 'not-allowed'; prevBtn.onclick = (e) => e.preventDefault(); document.getElementById('prevTitle').textContent = 'Это первая лекция'; }
+    // =========================================================
+    // ОПРЕДЕЛЕНИЕ НОМЕРА ТЕКУЩЕЙ ЛЕКЦИИ
+    // =========================================================
+    const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
+    let currentLecture = 4;
+
+    // 1) Пытаемся извлечь номер из имени файла "Лекция 7.html"
+    const match = fileName.match(/Лекция\s*(\d+)\.html/i);
+    if (match) {
+        currentLecture = parseInt(match[1], 10);
+    } else {
+        // 2) Fallback: берём из HTML-счётчика
+        const el = document.getElementById('currentNum');
+        if (el) currentLecture = parseInt(el.textContent, 10) || 1;
+    }
+
+    // Ограничиваем допустимым диапазоном
+    if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
+    if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
+
+    // =========================================================
+    // ОПРЕДЕЛЕНИЕ СОСЕДНИХ ЛЕКЦИЙ
+    // =========================================================
+    const prev = currentLecture > 1 ? currentLecture - 1 : null;
+    const next = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+
+    // =========================================================
+    // ОБНОВЛЕНИЕ СЧЁТЧИКА И ПРОГРЕСС-БАРА
+    // =========================================================
+    const currentNumEl = document.getElementById('currentNum');
+    if (currentNumEl) currentNumEl.textContent = currentLecture;
+
+    const navProgress = document.getElementById('navProgress');
+    if (navProgress) {
+        navProgress.style.width = (currentLecture / TOTAL_LECTURES * 100) + '%';
+    }
+
+    // =========================================================
+    // НАСТРОЙКА КНОПКИ "НАЗАД"
+    // =========================================================
+    const prevBtn = document.getElementById('prevBtn');
+    if (prevBtn) {
+        if (prev) {
+            prevBtn.href = 'Лекция ' + prev + '.html';
+            const t = document.getElementById('prevTitle');
+            if (t) t.textContent = 'Лекция ' + prev;
+            prevBtn.style.opacity = '1';
+            prevBtn.style.cursor = 'pointer';
+            prevBtn.onclick = null;
+        } else {
+            prevBtn.removeAttribute('href');
+            prevBtn.style.opacity = '0.35';
+            prevBtn.style.cursor = 'not-allowed';
+            prevBtn.onclick = (e) => e.preventDefault();
+            const t = document.getElementById('prevTitle');
+            if (t) t.textContent = 'Это первая лекция';
         }
-        const nextBtn = document.getElementById('nextBtn');
-        if (nextBtn) {
-            if (next) { nextBtn.href = 'Лекция ' + next + '.html'; document.getElementById('nextTitle').textContent = 'Лекция ' + next; nextBtn.style.opacity = '1'; nextBtn.onclick = null; }
-            else { nextBtn.removeAttribute('href'); nextBtn.style.opacity = '0.35'; nextBtn.style.cursor = 'not-allowed'; nextBtn.onclick = (e) => e.preventDefault(); document.getElementById('nextTitle').textContent = 'Это последняя лекция'; }
+    }
+
+    // =========================================================
+    // НАСТРОЙКА КНОПКИ "ВПЕРЁД"
+    // =========================================================
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) {
+        if (next) {
+            nextBtn.href = 'Лекция ' + next + '.html';
+            const t = document.getElementById('nextTitle');
+            if (t) t.textContent = 'Лекция ' + next;
+            nextBtn.style.opacity = '1';
+            nextBtn.style.cursor = 'pointer';
+            nextBtn.onclick = null;
+        } else {
+            nextBtn.removeAttribute('href');
+            nextBtn.style.opacity = '0.35';
+            nextBtn.style.cursor = 'not-allowed';
+            nextBtn.onclick = (e) => e.preventDefault();
+            const t = document.getElementById('nextTitle');
+            if (t) t.textContent = 'Это последняя лекция';
+        }
+    }
+
+    // =========================================================
+    // КЛАВИАТУРНАЯ НАВИГАЦИЯ
+    // =========================================================
+    document.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'ArrowLeft' && prev) {
+            window.location.href = 'Лекция ' + prev + '.html';
+        } else if (e.key === 'ArrowRight' && next) {
+            window.location.href = 'Лекция ' + next + '.html';
+        } else if (e.key === 'Home') {
+            window.location.href = 'index.html';
+        }
+    });
+
+    // =========================================================
+    // АВТОПРОКРУТКА И СИНХРОНИЗАЦИЯ ПАНЕЛЕЙ
+    // =========================================================
+    function initScroll() {
+        const studentBlock = document.querySelector('.student-view');
+        const speakerBlock = document.querySelector('.speaker-notes');
+        const badge = document.getElementById('scroll-status-badge');
+        const audio = document.getElementById('lecture-audio');
+        if (!studentBlock || !speakerBlock) return;
+
+        const studentBehavior = studentBlock.style.scrollBehavior;
+        const speakerBehavior = speakerBlock.style.scrollBehavior;
+        let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
+        let startS = 0, startP = 0, maxS = 0, maxP = 0;
+
+        function setBadge(text, color) {
+            if (!badge) return;
+            badge.style.display = 'block';
+            badge.textContent = text;
+            badge.style.borderColor = color;
+        }
+        function measure() {
+            maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0);
+            maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0);
+        }
+        function fmt(ms) {
+            const m = Math.floor(ms / 60000);
+            const s = Math.floor((ms % 60000) / 1000);
+            return m + ':' + String(s).padStart(2, '0');
+        }
+        function playAudio() {
+            if (!audio) return;
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(err => {
+                    console.warn('[AutoAudio]', err.message);
+                    setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308');
+                });
+            }
+        }
+        function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
+        function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
+
+        function animate() {
+            if (!isRunning) return;
+            const elapsed = pausedElapsed + (performance.now() - startedAt);
+            const fraction = Math.min(elapsed / totalDurationMs, 1);
+            measure();
+            studentBlock.scrollTop = startS + (maxS - startS) * fraction;
+            speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
+            if (badge) {
+                badge.textContent = '▶ ' + fmt(elapsed) + ' / 25:00';
+                badge.style.borderColor = '#16a34a';
+            }
+            if (fraction >= 1) { finish(); return; }
+            rafId = requestAnimationFrame(animate);
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-            if (e.key === 'ArrowLeft' && prev) window.location.href = 'Лекция ' + prev + '.html';
-            else if (e.key === 'ArrowRight' && next) window.location.href = 'Лекция ' + next + '.html';
-            else if (e.key === 'Home') window.location.href = 'index.html';
+        function startOrResume() {
+            if (completed) {
+                pausedElapsed = 0; completed = false;
+                studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0;
+                resetAudio();
+            }
+            measure();
+            startS = studentBlock.scrollTop;
+            startP = speakerBlock.scrollTop;
+            startedAt = performance.now();
+            isRunning = true;
+            studentBlock.style.scrollBehavior = 'auto';
+            speakerBlock.style.scrollBehavior = 'auto';
+            cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(animate);
+            playAudio();
+        }
+        function pause() {
+            if (isRunning) pausedElapsed += performance.now() - startedAt;
+            isRunning = false;
+            cancelAnimationFrame(rafId);
+            setBadge('⏸ ПАУЗА ' + fmt(pausedElapsed), '#dc2626');
+            studentBlock.style.scrollBehavior = studentBehavior;
+            speakerBlock.style.scrollBehavior = speakerBehavior;
+            pauseAudio();
+        }
+        function finish() {
+            isRunning = false; completed = true;
+            cancelAnimationFrame(rafId);
+            measure();
+            studentBlock.scrollTop = maxS;
+            speakerBlock.scrollTop = maxP;
+            studentBlock.style.scrollBehavior = studentBehavior;
+            speakerBlock.style.scrollBehavior = speakerBehavior;
+
+            const nextLec = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+            if (nextLec) {
+                setBadge('✅ ГОТОВО → Лекция ' + nextLec, '#16a34a');
+                setTimeout(() => {
+                    location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1';
+                }, autoNextDelayMs);
+            } else {
+                setBadge('✅ КУРС ЗАВЕРШЕН', '#16a34a');
+                pauseAudio();
+            }
+        }
+        function toggle() { isRunning ? pause() : startOrResume(); }
+
+        // Пробел — старт/пауза
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const t = e.target; const tag = t && t.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+            }
+        }, true);
+
+        if (badge) badge.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        [studentBlock, speakerBlock].forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (e.target.closest('a,button,iframe,input,textarea,select,video,audio')) return;
+                if (window.getSelection().toString().length > 0) return;
+                toggle();
+            });
         });
 
-        function initScroll() {
-            const studentBlock = document.querySelector('.student-view');
-            const speakerBlock = document.querySelector('.speaker-notes');
-            const audio = document.getElementById('lecture-audio');
-            if (!studentBlock || !speakerBlock) return;
-            const studentBehavior = studentBlock.style.scrollBehavior;
-            const speakerBehavior = speakerBlock.style.scrollBehavior;
-            let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
-            let startS = 0, startP = 0, maxS = 0, maxP = 0;
-
-            function measure() { maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0); maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0); }
-            function fmt(ms) { const m = Math.floor(ms / 60000); const s = Math.floor((ms % 60000) / 1000); return m + ':' + String(s).padStart(2, '0'); }
-            function playAudio() { if (!audio) return; const p = audio.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); }
-            function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
-            function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
-
-            function animate() {
-                if (!isRunning) return;
-                const elapsed = pausedElapsed + (performance.now() - startedAt);
-                const fraction = Math.min(elapsed / totalDurationMs, 1);
-                measure();
-                studentBlock.scrollTop = startS + (maxS - startS) * fraction;
-                speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
-                if (fraction >= 1) { finish(); return; }
-                rafId = requestAnimationFrame(animate);
-            }
-
-            function startOrResume() {
-                if (completed) { pausedElapsed = 0; completed = false; studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0; resetAudio(); }
-                measure(); startS = studentBlock.scrollTop; startP = speakerBlock.scrollTop;
-                startedAt = performance.now(); isRunning = true;
-                studentBlock.style.scrollBehavior = 'auto'; speakerBlock.style.scrollBehavior = 'auto';
-                cancelAnimationFrame(rafId); rafId = requestAnimationFrame(animate); playAudio();
-            }
-            function pause() { if (isRunning) pausedElapsed += performance.now() - startedAt; isRunning = false; cancelAnimationFrame(rafId); studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior; pauseAudio(); }
-            function finish() { isRunning = false; completed = true; cancelAnimationFrame(rafId); measure(); studentBlock.scrollTop = maxS; speakerBlock.scrollTop = maxP; studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior; if (currentLecture < TOTAL_LECTURES) setTimeout(() => { location.href = 'Лекция ' + (currentLecture + 1) + '.html?' + AUTOSTART_PARAM + '=1'; }, autoNextDelayMs); }
-            function toggle() { isRunning ? pause() : startOrResume(); }
-
-            window.addEventListener('keydown', (e) => {
-                if (e.repeat) return;
-                const t = e.target; const tag = t && t.tagName;
-                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-                if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggle(); }
-            }, true);
-
-            [studentBlock, speakerBlock].forEach(el => {
-                el.addEventListener('click', (e) => {
-                    if (e.target.closest('a,button,iframe,input,textarea,select,video,audio')) return;
-                    if (window.getSelection().toString().length > 0) return;
-                    toggle();
-                });
-            });
-
-            const params = new URLSearchParams(location.search);
-            if (params.get(AUTOSTART_PARAM) === '1') { params.delete(AUTOSTART_PARAM); const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash; history.replaceState(null, '', clean); setTimeout(startOrResume, 500); }
+        // Автостарт при переходе с предыдущей лекции
+        const params = new URLSearchParams(location.search);
+        if (params.get(AUTOSTART_PARAM) === '1') {
+            params.delete(AUTOSTART_PARAM);
+            const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+            history.replaceState(null, '', clean);
+            setTimeout(startOrResume, 500);
+        } else {
+            setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568');
         }
+    }
 
-        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initScroll, { once: true }); }
-        else { initScroll(); }
-    })();
-    </script>
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScroll, { once: true });
+    } else {
+        initScroll();
+    }
+})();
+</script>
 
 </body>
 </html>

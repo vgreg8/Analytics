@@ -3,45 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 13. Линейная регрессия: самый простой и самый важный алгоритм</title>
+    <title>Лекция 13. Основные подходы к машинному обучению: от линейной регрессии до ансамблей</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
+
         .student-view { width: 66.66%; height: 100vh; background: #ffffff; padding: 35px 40px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px solid #e2e8f0; overflow-y: auto; scroll-behavior: smooth; }
         .speaker-notes { width: 33.34%; height: 100%; background: #1a202c; color: #edf2f7; padding: 30px; overflow-y: auto; }
-        .slide-header { font-size: 24px; color: #0f172a; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #2563eb; padding-bottom: 12px; }
-        .slide-body { flex-grow: 1; display: flex; flex-direction: column; gap: 18px; padding: 5px 0; }
-        .slide-footer { font-size: 13px; color: #64748b; text-align: right; margin-top: 12px; }
-        .chart-box { background: #f8fafc; border: 2.5px dashed #94a3b8; padding: 20px; border-radius: 12px; }
-        .viz-card { background: #ffffff; border: 2px solid #cbd5e0; border-radius: 12px; padding: 18px; box-shadow: 0 4px 10px rgba(15,23,42,0.06); }
-        .viz-title { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-        .viz-caption { font-size: 12.5px; color: #334155; margin-top: 10px; line-height: 1.55; }
-        .viz-caption strong { color: #0f172a; font-weight: 700; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .formula-box { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f1f5f9; padding: 16px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 14px rgba(15,23,42,0.3); }
-        .formula-main { font-family: 'Courier New', monospace; font-size: 15px; letter-spacing: 0.5px; color: #93c5fd; font-weight: 700; }
-        .formula-example { font-size: 12px; color: #e2e8f0; margin-top: 8px; line-height: 1.5; }
-        .role-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .role-table th { background: #0f172a; color: white; padding: 10px 12px; text-align: left; font-weight: 700; }
-        .role-table td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; vertical-align: top; line-height: 1.45; }
-        .role-table tr:nth-child(even) td { background: #f8fafc; }
-        .role-table .role-emoji { font-size: 16px; }
-        .callout { background: #fef3c7; border-left: 5px solid #d97706; padding: 14px 18px; border-radius: 6px; }
-        .callout strong { color: #78350f; font-size: 14px; }
-        .callout p { font-size: 13px; color: #451a03; margin-top: 5px; line-height: 1.5; }
 
-        /* SVG styles — усиленный контраст */
-        .axis { stroke: #334155; stroke-width: 2; }
-        .grid-line { stroke: #cbd5e0; stroke-width: 1; }
-        .point { fill: #1e40af; stroke: #ffffff; stroke-width: 2; }
-        .point-highlight { fill: #dc2626; stroke: #ffffff; stroke-width: 2.5; }
-        .reg-line { stroke: #dc2626; stroke-width: 3; stroke-dasharray: 8 4; }
-        .residual { stroke: #334155; stroke-width: 1.8; stroke-dasharray: 4 3; opacity: 0.9; }
-        .label { font-family: 'Segoe UI', sans-serif; font-size: 12px; fill: #1e293b; }
-        .label-strong { font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
-        .label-small { font-family: 'Segoe UI', sans-serif; font-size: 11px; fill: #475569; }
-        .label-bold-small { font-family: 'Segoe UI', sans-serif; font-size: 11.5px; font-weight: 700; }
+        .slide-header { font-size: 24px; color: #1a365d; font-weight: bold; line-height: 1.3; margin-bottom: 18px; border-bottom: 4px solid #3182ce; padding-bottom: 12px; }
+        .slide-body { flex-grow: 1; display: flex; flex-direction: column; gap: 18px; padding: 5px 0; }
+        .slide-footer { font-size: 13px; color: #a0aec0; text-align: right; margin-top: 12px; }
+
+        .chart-box { background: #f7fafc; border: 2.5px dashed #cbd5e0; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .chart-box strong { font-size: 16px; display: block; margin-bottom: 6px; }
+        .chart-box p { font-size: 13px; color: #4a5568; line-height: 1.45; }
+        .chart-box .source { color: #a0aec0; font-size: 11px; font-style: italic; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-box { border-radius: 10px; padding: 14px; text-align: center; border: 2px solid; }
+        .stat-box .stat-icon { font-size: 28px; }
+        .stat-box .stat-number { font-size: 15px; font-weight: 900; margin-top: 4px; }
+        .stat-box .stat-label { font-size: 11px; color: #4a5568; margin-top: 2px; line-height: 1.3; }
+        .stat-box.supervised { background: #ebf8ff; border-color: #90cdf4; }
+        .stat-box.supervised .stat-number { color: #2b6cb0; }
+        .stat-box.unsupervised { background: #f0fff4; border-color: #9ae6b4; }
+        .stat-box.unsupervised .stat-number { color: #276749; }
+        .stat-box.reinforcement { background: #faf5ff; border-color: #d6bcfa; }
+        .stat-box.reinforcement .stat-number { color: #553c9a; }
+
+        .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .cat-card { border-radius: 10px; padding: 14px 16px; border: 2px solid #e2e8f0; }
+        .cat-card.regression { background: #ebf8ff; border-color: #90cdf4; }
+        .cat-card.classification { background: #fffaf0; border-color: #fbd38d; }
+        .cat-card.clustering { background: #f0fff4; border-color: #9ae6b4; }
+        .cat-card.info { background: #f7fafc; border-color: #e2e8f0; }
+        .cat-card.warn { background: #fff5f5; border-color: #fc8181; }
+        .cat-card.ok { background: #f0fff4; border-color: #9ae6b4; }
+        .cat-card h4 { font-size: 14px; margin-bottom: 8px; color: #1a365d; display: flex; align-items: center; gap: 8px; }
+        .cat-card .label { font-size: 10px; font-weight: bold; color: #4a5568; margin-top: 7px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .cat-card ul { margin: 0; padding-left: 14px; font-size: 11.5px; color: #2d3748; line-height: 1.45; }
+        .cat-card .stack-icon { font-size: 22px; }
+
+        .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; font-weight: 500; }
+        .tag.green { background: #f0fff4; color: #276749; }
+        .tag.orange { background: #fffaf0; color: #975a16; }
+        .tag.purple { background: #faf5ff; color: #553c9a; }
+        .tag.warn { background: #fed7d7; color: #9b2c2c; }
+
+        .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
+        .compare-table td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
+        .compare-table tr:nth-child(even) td { background: #f7fafc; }
+        .compare-table .group-row td { background: #ebf8ff; font-weight: bold; color: #1a365d; font-size: 12.5px; }
+
+        .flow-diagram { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 14px; background: #f7fafc; border-radius: 12px; border: 2px dashed #cbd5e0; flex-wrap: wrap; }
+        .flow-step { flex: 1; min-width: 100px; text-align: center; padding: 8px 6px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; }
+        .flow-step .flow-icon { font-size: 20px; }
+        .flow-step .flow-title { font-size: 11px; font-weight: bold; color: #1a365d; margin-top: 3px; }
+        .flow-step .flow-sub { font-size: 9.5px; color: #718096; }
+        .flow-arrow { font-size: 18px; color: #3182ce; font-weight: bold; }
+
+        .split-visual { display: flex; gap: 4px; margin-top: 8px; border-radius: 8px; overflow: hidden; height: 48px; }
+        .split-piece { display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; }
+        .split-piece.train { background: #3182ce; flex: 6; }
+        .split-piece.val { background: #d69e2e; flex: 2; }
+        .split-piece.test { background: #38a169; flex: 2; }
+
+        .concept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .concept-card { background: #f7fafc; border-left: 4px solid #3182ce; padding: 10px 12px; border-radius: 6px; }
+        .concept-card h5 { font-size: 12px; color: #1a365d; margin-bottom: 4px; }
+        .concept-card p { font-size: 11px; color: #4a5568; line-height: 1.4; }
+        .concept-card.warn { border-left-color: #e53e3e; }
+        .concept-card.ok { border-left-color: #38a169; }
+        .concept-card.warn h5 { color: #9b2c2c; }
+        .concept-card.ok h5 { color: #276749; }
 
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
@@ -50,8 +86,8 @@
         .video-btn:hover { transform: translateY(-2px); }
         .rt-btn { background: #00a877; }
         .rt-btn:hover { background: #008f65; }
-        .stop-btn { background: #dc2626; }
-        .stop-btn:hover { background: #b91c1c; }
+        .stop-btn { background: #dc143c; }
+        .stop-btn:hover { background: #b01030; }
 
         .notes-header { font-size: 17px; color: #63b3ed; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4a5568; padding-bottom: 10px; }
         .lecture-text { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; text-align: justify; }
@@ -60,6 +96,8 @@
         .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
+        .lecture-text .source { color: #a0aec0; font-size: 12px; font-style: italic; }
+        .lecture-text .action-hint { color: #fbd38d; font-style: italic; background: #2d3748; padding: 10px 14px; border-radius: 6px; border-left: 4px solid #fbd38d; margin: 16px 0; font-size: 13px; line-height: 1.4; }
 
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
         .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
@@ -68,10 +106,13 @@
         .dark-table td { padding: 6px 9px; border-bottom: 1px solid #2d3748; color: #cbd5e0; vertical-align: top; line-height: 1.4; }
         .dark-table tr:nth-child(even) td { background: #2a3242; }
         .dark-table .term { font-weight: bold; color: #90cdf4; white-space: nowrap; }
+        .dark-block ol { margin: 0 0 12px 18px; padding: 0; font-size: 12px; color: #cbd5e0; line-height: 1.5; }
+        .dark-block ol li { margin-bottom: 5px; }
+        .dark-block .src-group { font-weight: bold; color: #fbd38d; font-size: 12px; margin: 12px 0 6px; }
 
-        .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); }
+        .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); font-family: 'Segoe UI', Tahoma, sans-serif; }
         .lecture-nav .nav-progress { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); border-radius: 0 3px 3px 0; }
-        .lecture-nav .nav-btn-arrow { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .lecture-nav .nav-btn-arrow { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; }
         .lecture-nav .nav-btn-arrow:hover:not(:disabled) { background: rgba(59, 130, 246, 0.25); border-color: rgba(59, 130, 246, 0.6); color: white; transform: translateY(-2px); }
         .lecture-nav .nav-btn-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
         .lecture-nav .nav-btn-arrow .arrow-icon { font-size: 16px; line-height: 1; }
@@ -88,514 +129,357 @@
             .lecture-nav { padding: 10px 12px; gap: 8px; }
             .lecture-nav .nav-btn-arrow { padding: 8px 12px; }
             .lecture-nav .nav-btn-arrow .arrow-label .arrow-title { max-width: 90px; font-size: 11px; }
-            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .cat-grid, .concept-grid, .stat-grid { grid-template-columns: 1fr; }
+            .flow-diagram { flex-direction: column; }
         }
-        @keyframes rollDown {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(150px, 62px); }
-        }
-        .gd-ball { animation: rollDown 3s ease-in-out infinite alternate; transform-origin: center; }
-        @keyframes pulse {
-            0%, 100% { r: 6; opacity: 1; }
-            50% { r: 8; opacity: 0.85; }
-        }
-        .pulse { animation: pulse 2s ease-in-out infinite; }
     </style>
 </head>
 <body>
 
+    <!-- ЛЕВАЯ ПАНЕЛЬ (2/3): ЭКРАН ДЛЯ СТУДЕНТОВ -->
     <div class="student-view">
         <div class="slide-header">
-            Лекция 13. Линейная регрессия: самый простой и самый важный алгоритм
+            Лекция 13. Основные подходы к машинному обучению: от линейной регрессии до ансамблей
         </div>
 
         <div class="slide-body">
 
-            <div class="formula-box">
-                <div class="formula-main">ŷ = β₀ + β₁·x₁ + β₂·x₂ + … + βₙ·xₙ</div>
-                <div class="formula-example">Цена квартиры = базовое значение + вес площади × площадь + вес этажа × этаж + вес расстояния × расстояние</div>
+            <!-- ВВЕДЕНИЕ: ЗАЧЕМ НУЖНО МАШИННОЕ ОБУЧЕНИЕ -->
+            <div class="chart-box" style="background: #faf5ff; border-color: #d6bcfa;">
+                <strong style="color: #553c9a;">🎯 Зачем нужно машинное обучение?</strong>
+                <p>В седьмой лекции мы разобрали, чем Data Science отличается от аналитики и как устроен жизненный цикл проекта. Теперь перейдём к конкретике. <strong>Машинное обучение</strong> — это не один универсальный алгоритм, а семейство подходов. У каждого своя логика, свои сильные стороны и свои ограничения. Сегодня мы наведём порядок в этом множестве методов.</p>
             </div>
 
-            <!-- ВИЗ 1 -->
-            <div class="viz-card">
-                <div class="viz-title">📈 Как выглядит линейная регрессия: точки данных, линия и остатки</div>
-                <svg viewBox="0 0 520 320" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="520" height="320" fill="#ffffff"/>
-                    <line x1="60" y1="223" x2="460" y2="223" class="grid-line"/>
-                    <line x1="60" y1="187" x2="460" y2="187" class="grid-line"/>
-                    <line x1="60" y1="150" x2="460" y2="150" class="grid-line"/>
-                    <line x1="60" y1="113" x2="460" y2="113" class="grid-line"/>
-                    <line x1="60" y1="77"  x2="460" y2="77"  class="grid-line"/>
-                    <line x1="60" y1="40"  x2="460" y2="40"  class="grid-line"/>
-                    <line x1="140" y1="40" x2="140" y2="260" class="grid-line"/>
-                    <line x1="220" y1="40" x2="220" y2="260" class="grid-line"/>
-                    <line x1="300" y1="40" x2="300" y2="260" class="grid-line"/>
-                    <line x1="380" y1="40" x2="380" y2="260" class="grid-line"/>
-                    <line x1="50" y1="260" x2="470" y2="260" class="axis"/>
-                    <line x1="50" y1="40"  x2="50"  y2="260" class="axis"/>
-                    <text x="260" y="295" text-anchor="middle" class="label-strong">Площадь квартиры (кв. м)</text>
-                    <text x="20" y="150" text-anchor="middle" class="label-strong" transform="rotate(-90 20 150)">Цена (млн руб.)</text>
-                    <text x="60"  y="280" text-anchor="middle" class="label-small">20</text>
-                    <text x="140" y="280" text-anchor="middle" class="label-small">40</text>
-                    <text x="220" y="280" text-anchor="middle" class="label-small">60</text>
-                    <text x="300" y="280" text-anchor="middle" class="label-small">80</text>
-                    <text x="380" y="280" text-anchor="middle" class="label-small">100</text>
-                    <text x="460" y="280" text-anchor="middle" class="label-small">120</text>
-                    <text x="42" y="227" text-anchor="end" class="label-small">3</text>
-                    <text x="42" y="191" text-anchor="end" class="label-small">4</text>
-                    <text x="42" y="154" text-anchor="end" class="label-small">5</text>
-                    <text x="42" y="117" text-anchor="end" class="label-small">6</text>
-                    <text x="42" y="81"  text-anchor="end" class="label-small">7</text>
-                    <text x="42" y="44"  text-anchor="end" class="label-small">8</text>
-                    <line x1="60" y1="220" x2="460" y2="18" class="reg-line"/>
-                    <line x1="80"  y1="190" x2="80"  y2="210" class="residual"/>
-                    <line x1="140" y1="198" x2="140" y2="180" class="residual"/>
-                    <line x1="220" y1="157" x2="220" y2="139" class="residual"/>
-                    <line x1="300" y1="117" x2="300" y2="99"  class="residual"/>
-                    <line x1="380" y1="77"  x2="380" y2="59"  class="residual"/>
-                    <line x1="440" y1="45"  x2="440" y2="28"  class="residual"/>
-                    <circle cx="80"  cy="190" r="5" class="point"/>
-                    <circle cx="100" cy="220" r="5" class="point"/>
-                    <circle cx="120" cy="165" r="5" class="point"/>
-                    <circle cx="140" cy="198" r="5" class="point"/>
-                    <circle cx="160" cy="146" r="5" class="point"/>
-                    <circle cx="180" cy="172" r="5" class="point"/>
-                    <circle cx="200" cy="124" r="5" class="point"/>
-                    <circle cx="220" cy="157" r="5" class="point"/>
-                    <circle cx="240" cy="102" r="5" class="point"/>
-                    <circle cx="260" cy="135" r="5" class="point"/>
-                    <circle cx="280" cy="84"  r="5" class="point"/>
-                    <circle cx="300" cy="117" r="5" class="point"/>
-                    <circle cx="320" cy="66"  r="5" class="point"/>
-                    <circle cx="340" cy="95"  r="5" class="point"/>
-                    <circle cx="360" cy="47"  r="5" class="point"/>
-                    <circle cx="380" cy="77"  r="5" class="point"/>
-                    <circle cx="400" cy="45"  r="5" class="point"/>
-                    <circle cx="420" cy="58"  r="5" class="point"/>
-                    <circle cx="440" cy="45"  r="5" class="point pulse"/>
-                    <circle cx="70" cy="308" r="5" class="point"/>
-                    <text x="82" y="312" class="label-small">Данные</text>
-                    <line x1="140" y1="308" x2="170" y2="308" class="reg-line"/>
-                    <text x="176" y="312" class="label-small">Линия регрессии</text>
-                    <line x1="290" y1="308" x2="310" y2="308" class="residual"/>
-                    <text x="316" y="312" class="label-small">Остатки (ошибки)</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>Синие точки</strong> — реальные наблюдения. <strong>Красная пунктирная линия</strong> — предсказания модели. <strong>Серые вертикальные отрезки</strong> — остатки: разница между фактом и прогнозом. Метод наименьших квадратов ищет такую линию, при которой сумма квадратов этих отрезков минимальна.
-                </div>
-            </div>
-
-            <!-- ВИЗ 2 -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ Как интерпретировать веса модели</div>
-                <svg viewBox="0 0 500 230" width="100%" style="display: block;">
-    <rect x="0" y="0" width="500" height="230" fill="#ffffff"/>
-    <line x1="250" y1="15" x2="250" y2="205" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="250" y="12" text-anchor="middle" class="label-small">0</text>
-    
-    <!-- Площадь (положительный) -->
-    <rect x="250" y="30" width="160" height="26" fill="#16a34a" rx="3"/>
-    <text x="245" y="48" text-anchor="end" class="label-bold-small" fill="#0f172a">Площадь</text>
-    <!-- Значение внутри полосы -->
-    <text x="405" y="48" text-anchor="end" class="label-bold-small" fill="#ffffff">+2.4 млн / кв. м</text>
-    
-    <!-- Этаж (положительный) -->
-    <rect x="250" y="72" width="65" height="26" fill="#22c55e" rx="3"/>
-    <text x="245" y="90" text-anchor="end" class="label-bold-small" fill="#0f172a">Этаж</text>
-    <!-- Значение внутри полосы (полоса расширена до 65, чтобы влез текст) -->
-    <text x="307" y="90" text-anchor="end" class="label-bold-small" fill="#ffffff">+0.3 млн</text>
-    
-    <!-- Расстояние (отрицательный) -->
-    <rect x="110" y="114" width="140" height="26" fill="#dc2626" rx="3"/>
-    <!-- Название признака слева от полосы -->
-    <text x="105" y="132" text-anchor="end" class="label-bold-small" fill="#0f172a">Расстояние</text>
-    <!-- Значение внутри полосы (выровнено по левому краю полосы) -->
-    <text x="120" y="132" text-anchor="start" class="label-bold-small" fill="#ffffff">−0.5 млн / км</text>
-    
-    <!-- Возраст дома (отрицательный) -->
-    <rect x="160" y="156" width="90" height="26" fill="#ef4444" rx="3"/>
-    <!-- Название признака слева от полосы -->
-    <text x="155" y="174" text-anchor="end" class="label-bold-small" fill="#0f172a">Возраст дома</text>
-    <!-- Значение внутри полосы -->
-    <text x="170" y="174" text-anchor="start" class="label-bold-small" fill="#ffffff">−0.2 млн / год</text>
-    
-    <text x="250" y="220" text-anchor="middle" class="label-small">← снижает цену   |   повышает цену →</text>
-</svg>
-                <div class="viz-caption">
-                    <strong>Положительный вес</strong> (зелёный) — рост признака увеличивает целевую переменную. <strong>Отрицательный вес</strong> (красный) — рост признака уменьшает её. Чем длиннее полоса, тем сильнее влияние. Такую модель легко объяснить заказчику.
-                </div>
-            </div>
-
-            <!-- ВИЗ 3 -->
-            <div class="viz-card">
-                <div class="viz-title">📐 Почему «наименьших квадратов»: квадраты остатков</div>
-                <svg viewBox="0 0 500 290" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="500" height="290" fill="#ffffff"/>
-                    <line x1="50" y1="230" x2="450" y2="230" class="axis"/>
-                    <line x1="50" y1="30"  x2="50"  y2="230" class="axis"/>
-                    <line x1="60" y1="200" x2="440" y2="60" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 4"/>
-                    <rect x="120" y="150" width="28" height="28" fill="#fecaca" fill-opacity="0.45" stroke="#dc2626" stroke-width="2.5"/>
-                    <line x1="120" y1="150" x2="120" y2="178" stroke="#dc2626" stroke-width="2"/>
-                    <rect x="220" y="95" width="46" height="46" fill="#fecaca" fill-opacity="0.45" stroke="#dc2626" stroke-width="2.5"/>
-                    <line x1="220" y1="95" x2="220" y2="141" stroke="#dc2626" stroke-width="2"/>
-                    <rect x="320" y="104" width="51" height="51" fill="#fecaca" fill-opacity="0.45" stroke="#dc2626" stroke-width="2.5"/>
-                    <line x1="320" y1="104" x2="320" y2="155" stroke="#dc2626" stroke-width="2"/>
-                    <circle cx="120" cy="150" r="5" fill="#1e40af" stroke="#ffffff" stroke-width="2"/>
-                    <circle cx="220" cy="95"  r="5" fill="#1e40af" stroke="#ffffff" stroke-width="2"/>
-                    <circle cx="320" cy="155" r="5" fill="#1e40af" stroke="#ffffff" stroke-width="2"/>
-                    <circle cx="400" cy="75"  r="5" fill="#1e40af" stroke="#ffffff" stroke-width="2"/>
-                    <text x="134" y="170" text-anchor="middle" class="label-bold-small" fill="#7f1d1d">28²</text>
-                    <text x="243" y="122" text-anchor="middle" class="label-bold-small" fill="#7f1d1d">46²</text>
-                    <text x="345" y="133" text-anchor="middle" class="label-bold-small" fill="#7f1d1d">51²</text>
-                    <text x="250" y="275" text-anchor="middle" class="label-strong">Сумма квадратов = 28² + 46² + 51² → минимально</text>
-                </svg>
-                <div class="viz-caption">
-                    Каждый остаток возводится в квадрат — это <strong>площадь квадрата</strong> на графике. Большие ошибки штрафуются сильнее (51² = 2601, а 28² = 784). Метод наименьших квадратов подбирает такую линию, чтобы сумма этих площадей была минимальной.
-                </div>
-            </div>
-
-            <!-- ВИЗ 4 -->
-            <div class="viz-card">
-                <div class="viz-title">⛰️ Градиентный спуск: как модель ищет минимум ошибки</div>
-                <svg viewBox="0 0 500 240" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="500" height="240" fill="#ffffff"/>
-                    <path d="M 50 40 Q 250 260 450 40" fill="none" stroke="#1e40af" stroke-width="3.5"/>
-                    <text x="250" y="230" text-anchor="middle" class="label-strong">Значение веса</text>
-                    <text x="22" y="120" text-anchor="middle" class="label-strong" transform="rotate(-90 22 120)">Ошибка</text>
-                    <circle cx="130" cy="110" r="5" fill="#dc2626" opacity="0.9"/>
-                    <circle cx="165" cy="140" r="5" fill="#dc2626" opacity="0.9"/>
-                    <circle cx="200" cy="160" r="5" fill="#dc2626" opacity="0.9"/>
-                    <circle cx="235" cy="170" r="5" fill="#dc2626" opacity="0.9"/>
-                    <circle cx="265" cy="173" r="5" fill="#dc2626" opacity="0.9"/>
-                    <circle class="gd-ball" cx="100" cy="88" r="9" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
-                    <line x1="250" y1="175" x2="250" y2="195" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="3 3"/>
-                    <text x="250" y="212" text-anchor="middle" class="label-bold-small" fill="#15803d">минимум ошибки</text>
-                    <text x="100" y="72" text-anchor="middle" class="label-bold-small" fill="#991b1b">старт</text>
-                </svg>
-                <div class="viz-caption">
-                    Модель начинает со случайных весов. На каждом шаге вычисляет градиент — направление, в котором ошибка убывает быстрее всего. И делает маленький шаг вниз. <strong>Скорость обучения</strong> задаёт размер шага: слишком большой — можно перескочить минимум, слишком маленький — обучение будет долгим.
-                </div>
-            </div>
-
-            <!-- ВИЗ 5 -->
+            <!-- ТРИ ТИПА ОБУЧЕНИЯ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 10px;">📏 Три метрики качества: MAE, MSE, R²</div>
-                <div class="grid-3">
-                    <div class="viz-card" style="padding: 14px;">
-                        <div style="font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 8px;">Средняя абс. ошибка</div>
-                        <svg viewBox="0 0 160 110" width="100%">
-                            <line x1="10" y1="90" x2="150" y2="90" stroke="#334155" stroke-width="1.5"/>
-                            <line x1="10" y1="10" x2="10" y2="90" stroke="#334155" stroke-width="1.5"/>
-                            <path d="M 10 10 L 80 90 L 150 10" fill="none" stroke="#1e40af" stroke-width="3.5"/>
-                            <text x="80" y="105" text-anchor="middle" class="label-small">ошибка →</text>
-                            <text x="5" y="50" text-anchor="middle" class="label-small" transform="rotate(-90 5 50)">штраф →</text>
-                        </svg>
-                        <div style="font-size: 11.5px; color: #334155; margin-top: 6px; line-height: 1.45;">В исходных единицах. Легко объяснить заказчику: «в среднем ошибаемся на N рублей».</div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🎓 Три типа машинного обучения</div>
+                <div class="stat-grid">
+                    <div class="stat-box supervised">
+                        <div class="stat-icon">👨‍🏫</div>
+                        <div class="stat-number">С учителем</div>
+                        <div class="stat-label">есть правильные ответы в исторических данных</div>
                     </div>
-                    <div class="viz-card" style="padding: 14px;">
-                        <div style="font-size: 13px; font-weight: 700; color: #b45309; margin-bottom: 8px;">Средняя кв. ошибка</div>
-                        <svg viewBox="0 0 160 110" width="100%">
-                            <line x1="10" y1="90" x2="150" y2="90" stroke="#334155" stroke-width="1.5"/>
-                            <line x1="10" y1="10" x2="10" y2="90" stroke="#334155" stroke-width="1.5"/>
-                            <path d="M 10 10 Q 80 170 150 10" fill="none" stroke="#d97706" stroke-width="3.5"/>
-                            <text x="80" y="105" text-anchor="middle" class="label-small">ошибка →</text>
-                            <text x="5" y="50" text-anchor="middle" class="label-small" transform="rotate(-90 5 50)">штраф →</text>
-                        </svg>
-                        <div style="font-size: 11.5px; color: #334155; margin-top: 6px; line-height: 1.45;">Сильнее штрафует большие ошибки. Чувствительна к выбросам.</div>
+                    <div class="stat-box unsupervised">
+                        <div class="stat-icon">🔍</div>
+                        <div class="stat-number">Без учителя</div>
+                        <div class="stat-label">ответов нет, ищем скрытую структуру</div>
                     </div>
-                    <div class="viz-card" style="padding: 14px;">
-                        <div style="font-size: 13px; font-weight: 700; color: #15803d; margin-bottom: 8px;">Коэффициент детерминации</div>
-                        <svg viewBox="0 0 160 110" width="100%">
-                            <line x1="10" y1="90" x2="150" y2="90" stroke="#334155" stroke-width="1.5"/>
-                            <line x1="10" y1="10" x2="10" y2="90" stroke="#334155" stroke-width="1.5"/>
-                            <line x1="15" y1="85" x2="145" y2="15" stroke="#16a34a" stroke-width="2" stroke-dasharray="3 2"/>
-                            <circle cx="30" cy="78" r="4" fill="#1e40af"/>
-                            <circle cx="55" cy="62" r="4" fill="#1e40af"/>
-                            <circle cx="80" cy="50" r="4" fill="#1e40af"/>
-                            <circle cx="105" cy="38" r="4" fill="#1e40af"/>
-                            <circle cx="130" cy="25" r="4" fill="#1e40af"/>
-                            <text x="80" y="105" text-anchor="middle" class="label-small">факт →</text>
-                            <text x="5" y="50" text-anchor="middle" class="label-small" transform="rotate(-90 5 50)">прогноз →</text>
-                        </svg>
-                        <div style="font-size: 11.5px; color: #334155; margin-top: 6px; line-height: 1.45;">Доля объяснённой дисперсии. От 0 до 1. Чем ближе к 1 — тем лучше.</div>
+                    <div class="stat-box reinforcement">
+                        <div class="stat-icon">🎮</div>
+                        <div class="stat-number">С подкреплением</div>
+                        <div class="stat-label">агент учится через награды и штрафы</div>
                     </div>
                 </div>
             </div>
 
-            <!-- ВИЗ 6 -->
-            <div class="viz-card">
-                <div class="viz-title">🎯 Что показывает R²: факт против прогноза</div>
-                <svg viewBox="0 0 500 260" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="500" height="260" fill="#ffffff"/>
-                    <line x1="50" y1="230" x2="460" y2="230" class="axis"/>
-                    <line x1="50" y1="30"  x2="50"  y2="230" class="axis"/>
-                    <line x1="60" y1="220" x2="450" y2="40" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6 3"/>
-                    <circle cx="90"  cy="210" r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="130" cy="190" r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="170" cy="175" r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="210" cy="155" r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="250" cy="130" r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="290" cy="115" r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="330" cy="90"  r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="370" cy="75"  r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="410" cy="55"  r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <circle cx="450" cy="40"  r="6" fill="#1e40af" stroke="#fff" stroke-width="2"/>
-                    <text x="250" y="252" text-anchor="middle" class="label-strong">Реальные значения</text>
-                    <text x="22" y="130" text-anchor="middle" class="label-strong" transform="rotate(-90 22 130)">Предсказания</text>
-                    <text x="440" y="30" text-anchor="end" class="label-bold-small" fill="#15803d">идеал: y = x</text>
-                </svg>
-                <div class="viz-caption">
-                    Каждая точка — объект. По горизонтали — реальное значение, по вертикали — предсказание. Если модель идеальна, все точки лежат на зелёной диагонали. R² показывает, какая доля разброса объяснена моделью: <strong>чем ближе точки к диагонали — тем выше R²</strong>.
-                </div>
-            </div>
-
-            <!-- ВИЗ 7 -->
-            <div class="viz-card">
-                <div class="viz-title">⚠️ Мультиколлинеарность: когда признаки дублируют друг друга</div>
-                <div class="grid-2">
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #15803d; margin-bottom: 8px; text-align: center;">✅ Хорошо: признаки независимы</div>
-                        <svg viewBox="0 0 240 190" width="100%">
-                            <line x1="30" y1="160" x2="230" y2="160" stroke="#334155" stroke-width="1.5"/>
-                            <line x1="30" y1="10"  x2="30"  y2="160" stroke="#334155" stroke-width="1.5"/>
-                            <circle cx="60" cy="140" r="5" fill="#1e40af"/><circle cx="90" cy="80" r="5" fill="#1e40af"/>
-                            <circle cx="120" cy="130" r="5" fill="#1e40af"/><circle cx="150" cy="60" r="5" fill="#1e40af"/>
-                            <circle cx="70" cy="60" r="5" fill="#1e40af"/><circle cx="100" cy="110" r="5" fill="#1e40af"/>
-                            <circle cx="160" cy="130" r="5" fill="#1e40af"/><circle cx="180" cy="50" r="5" fill="#1e40af"/>
-                            <circle cx="130" cy="40" r="5" fill="#1e40af"/><circle cx="210" cy="110" r="5" fill="#1e40af"/>
-                            <circle cx="190" cy="140" r="5" fill="#1e40af"/><circle cx="50" cy="100" r="5" fill="#1e40af"/>
-                            <circle cx="215" cy="60" r="5" fill="#1e40af"/><circle cx="170" cy="90" r="5" fill="#1e40af"/>
-                            <text x="130" y="178" text-anchor="middle" class="label-small">Признак 1 →</text>
-                            <text x="15" y="85" text-anchor="middle" class="label-small" transform="rotate(-90 15 85)">Признак 2 →</text>
-                        </svg>
-                        <div style="font-size: 11.5px; color: #334155; text-align: center; margin-top: 6px;">Каждый признак несёт уникальную информацию</div>
-                    </div>
-                    <div>
-                        <div style="font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 8px; text-align: center;">❌ Плохо: признаки сильно коррелируют</div>
-                        <svg viewBox="0 0 240 190" width="100%">
-                            <line x1="30" y1="160" x2="230" y2="160" stroke="#334155" stroke-width="1.5"/>
-                            <line x1="30" y1="10"  x2="30"  y2="160" stroke="#334155" stroke-width="1.5"/>
-                            <circle cx="50" cy="145" r="5" fill="#dc2626"/><circle cx="70" cy="130" r="5" fill="#dc2626"/>
-                            <circle cx="90" cy="115" r="5" fill="#dc2626"/><circle cx="110" cy="100" r="5" fill="#dc2626"/>
-                            <circle cx="130" cy="85"  r="5" fill="#dc2626"/><circle cx="150" cy="70" r="5" fill="#dc2626"/>
-                            <circle cx="170" cy="55"  r="5" fill="#dc2626"/><circle cx="190" cy="40" r="5" fill="#dc2626"/>
-                            <circle cx="205" cy="25"  r="5" fill="#dc2626"/><circle cx="220" cy="15" r="5" fill="#dc2626"/>
-                            <line x1="42" y1="150" x2="228" y2="12" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
-                            <text x="130" y="178" text-anchor="middle" class="label-small">Признак 1 →</text>
-                            <text x="15" y="85" text-anchor="middle" class="label-small" transform="rotate(-90 15 85)">Признак 2 →</text>
-                        </svg>
-                        <div style="font-size: 11.5px; color: #334155; text-align: center; margin-top: 6px;">Признаки дублируют друг друга → веса нестабильны</div>
-                    </div>
-                </div>
-                <div class="viz-caption">
-                    <strong>Мультиколлинеарность</strong> возникает, когда признаки сильно коррелируют. Модель не может однозначно разделить их влияние: веса становятся огромными и меняют знак. Решения: удалить лишние признаки, объединить их или использовать <strong>регуляризацию</strong>.
-                </div>
-            </div>
-
-            <!-- ВИЗ 8 -->
-            <div class="viz-card">
-                <div class="viz-title">🛡️ Регуляризация: Ridge vs Lasso</div>
-                <svg viewBox="0 0 520 270" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="520" height="270" fill="#ffffff"/>
-                    <text x="95"  y="22" text-anchor="middle" class="label-strong" fill="#475569">Исходные веса</text>
-                    <text x="260" y="22" text-anchor="middle" class="label-strong" fill="#6d28d9">Ridge (L2)</text>
-                    <text x="425" y="22" text-anchor="middle" class="label-strong" fill="#991b1b">Lasso (L1)</text>
-                    <line x1="30"  y1="45" x2="160" y2="45" stroke="#334155" stroke-width="1.5"/>
-                    <line x1="195" y1="45" x2="325" y2="45" stroke="#334155" stroke-width="1.5"/>
-                    <line x1="360" y1="45" x2="490" y2="45" stroke="#334155" stroke-width="1.5"/>
-                    <rect x="95" y="60" width="50" height="18" fill="#1e40af" rx="2"/>
-                    <text x="30" y="74" class="label-bold-small" fill="#0f172a">β₁</text>
-                    <rect x="95" y="100" width="30" height="18" fill="#1e40af" rx="2"/>
-                    <text x="30" y="114" class="label-bold-small" fill="#0f172a">β₂</text>
-                    <rect x="50" y="140" width="45" height="18" fill="#1e40af" rx="2"/>
-                    <text x="30" y="154" class="label-bold-small" fill="#0f172a">β₃</text>
-                    <rect x="95" y="180" width="40" height="18" fill="#1e40af" rx="2"/>
-                    <text x="30" y="194" class="label-bold-small" fill="#0f172a">β₄</text>
-                    <rect x="260" y="60" width="35" height="18" fill="#7c3aed" rx="2"/>
-                    <rect x="260" y="100" width="21" height="18" fill="#7c3aed" rx="2"/>
-                    <rect x="230" y="140" width="30" height="18" fill="#7c3aed" rx="2"/>
-                    <rect x="260" y="180" width="28" height="18" fill="#7c3aed" rx="2"/>
-                    <rect x="425" y="60" width="40" height="18" fill="#dc2626" rx="2"/>
-                    <line x1="425" y1="109" x2="465" y2="109" stroke="#dc2626" stroke-width="2.5"/>
-                    <text x="445" y="113" text-anchor="middle" class="label-bold-small" fill="#991b1b">β₂=0</text>
-                    <line x1="425" y1="149" x2="465" y2="149" stroke="#dc2626" stroke-width="2.5"/>
-                    <text x="445" y="153" text-anchor="middle" class="label-bold-small" fill="#991b1b">β₃=0</text>
-                    <rect x="425" y="180" width="32" height="18" fill="#dc2626" rx="2"/>
-                    <text x="95"  y="232" text-anchor="middle" class="label-small">все ненулевые</text>
-                    <text x="260" y="232" text-anchor="middle" class="label-small">все уменьшились, но не обнулились</text>
-                    <text x="425" y="232" text-anchor="middle" class="label-small">часть признаков отброшена</text>
-                    <text x="260" y="255" text-anchor="middle" class="label-bold-small" fill="#475569">Ridge борется с мультиколлинеарностью · Lasso делает отбор признаков</text>
-                </svg>
-            </div>
-
-            <!-- ВИЗ 9 -->
-            <div class="viz-card">
-                <div class="viz-title">⚖️ Компромисс между смещением и разбросом</div>
-                <svg viewBox="0 0 500 260" width="100%" style="display: block;">
-                    <rect x="0" y="0" width="500" height="260" fill="#ffffff"/>
-                    <line x1="50" y1="220" x2="470" y2="220" class="axis"/>
-                    <line x1="50" y1="20"  x2="50"  y2="220" class="axis"/>
-                    <path d="M 60 40 Q 150 70 255 170 Q 360 210 460 220" fill="none" stroke="#1e40af" stroke-width="3"/>
-                    <path d="M 60 220 Q 180 210 280 130 Q 380 60 460 30" fill="none" stroke="#d97706" stroke-width="3"/>
-                    <path d="M 60 35 Q 150 62 255 95 Q 360 45 460 25" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="8 4"/>
-                    <line x1="255" y1="20" x2="255" y2="220" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 3"/>
-                    <circle cx="255" cy="95" r="8" fill="#16a34a" stroke="#ffffff" stroke-width="2.5"/>
-                    <text x="255" y="243" text-anchor="middle" class="label-bold-small" fill="#15803d">оптимум</text>
-                    <text x="65"  y="32" class="label-bold-small" fill="#1e40af">Смещение²</text>
-                    <text x="200" y="56" text-anchor="middle" class="label-bold-small" fill="#991b1b">Общая ошибка</text>
-                    <text x="455" y="26" text-anchor="end" class="label-bold-small" fill="#b45309">Разброс</text>
-                    <text x="130" y="253" text-anchor="middle" class="label-small">простая модель</text>
-                    <text x="390" y="253" text-anchor="middle" class="label-small">сложная модель</text>
-                    <text x="260" y="15" text-anchor="middle" class="label-strong">Сложность модели →</text>
-                </svg>
-                <div class="viz-caption">
-                    <strong>Смещение</strong> падает с ростом сложности модели. <strong>Разброс</strong> растёт. <strong>Общая ошибка</strong> имеет минимум. Задача специалиста — найти эту «золотую середину» между недообучением (слева) и переобучением (справа).
-                </div>
-            </div>
-
-            <!-- ТАБЛИЦА РОЛЕЙ -->
+            <!-- ДВЕ ГЛАВНЫЕ ЗАДАЧИ С УЧИТЕЛЕМ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">👥 Кто и для каких задач использует линейную регрессию</div>
-                <table class="role-table">
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🎯 Две главные задачи обучения с учителем</div>
+                <div class="cat-grid">
+                    <div class="cat-card regression">
+                        <h4><span class="stack-icon">📈</span> Регрессия</h4>
+                        <div class="label">Что предсказываем</div>
+                        <ul>
+                            <li><strong>Непрерывное число</strong></li>
+                            <li>Может принимать любое значение в диапазоне</li>
+                        </ul>
+                        <div class="label">Примеры</div>
+                        <span class="tag">Цена квартиры</span>
+                        <span class="tag">Объём продаж</span>
+                        <span class="tag">Температура</span>
+                        <span class="tag">Время доставки</span>
+                    </div>
+                    <div class="cat-card classification">
+                        <h4><span class="stack-icon">🏷️</span> Классификация</h4>
+                        <div class="label">Что предсказываем</div>
+                        <ul>
+                            <li><strong>Категорию (класс)</strong></li>
+                            <li>Выбор из готового списка вариантов</li>
+                        </ul>
+                        <div class="label">Примеры</div>
+                        <span class="tag orange">Спам / не спам</span>
+                        <span class="tag orange">Уйдёт / останется</span>
+                        <span class="tag orange">Болен / здоров</span>
+                        <span class="tag orange">Категория новости</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ГЛАВНАЯ ЗАДАЧА БЕЗ УЧИТЕЛЯ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🔍 Главная задача обучения без учителя</div>
+                <div class="cat-grid" style="grid-template-columns: 1fr;">
+                    <div class="cat-card clustering">
+                        <h4><span class="stack-icon">🗂️</span> Кластеризация</h4>
+                        <div class="label">Что делаем</div>
+                        <ul>
+                            <li>Разбиваем объекты на группы схожих между собой</li>
+                            <li>Группы называются <strong>кластерами</strong></li>
+                            <li>Заранее неизвестно, сколько кластеров и какие они</li>
+                        </ul>
+                        <div class="label">Пример</div>
+                        <span class="tag green">Сегментация клиентов по поведению</span>
+                        <span class="tag green">Группы товаров по спросу</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- КЛЮЧЕВЫЕ ПОНЯТИЯ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🔑 Ключевые понятия, общие для всех алгоритмов</div>
+                <div class="concept-grid">
+                    <div class="concept-card">
+                        <h5>Признак и целевая переменная</h5>
+                        <p><strong>Признак</strong> — характеристика объекта (возраст, доход, площадь). <strong>Целевая переменная</strong> — то, что предсказываем.</p>
+                    </div>
+                    <div class="concept-card ok">
+                        <h5>Три выборки</h5>
+                        <p><strong>Обучающая</strong> — модель учится. <strong>Валидационная</strong> — настраиваем гиперпараметры. <strong>Тестовая</strong> — финальная оценка.</p>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <div style="font-size: 11px; color: #4a5568; margin-bottom: 4px;"><strong>Разбиение данных:</strong> 60% обучающая · 20% валидационная · 20% тестовая</div>
+                    <div class="split-visual">
+                        <div class="split-piece train">Обучающая 60%</div>
+                        <div class="split-piece val">Вал. 20%</div>
+                        <div class="split-piece test">Тест 20%</div>
+                    </div>
+                </div>
+                <div class="concept-grid" style="margin-top: 10px;">
+                    <div class="concept-card warn">
+                        <h5>⚠️ Переобучение</h5>
+                        <p>Модель запомнила обучающие данные, но плохо работает на новых. Выучила шумы вместо закономерностей.</p>
+                    </div>
+                    <div class="concept-card warn">
+                        <h5>⚠️ Недообучение</h5>
+                        <p>Модель слишком простая. Не уловила даже основных закономерностей. Плохо работает и на старых, и на новых данных.</p>
+                    </div>
+                </div>
+                <div class="concept-grid" style="margin-top: 10px;">
+                    <div class="concept-card">
+                        <h5>⚖️ Смещение и разброс</h5>
+                        <p><strong>Смещение</strong> — систематическая ошибка (модель слишком простая). <strong>Разброс</strong> — чувствительность к данным (модель слишком сложная).</p>
+                    </div>
+                    <div class="concept-card">
+                        <h5>⚙️ Гиперпараметры</h5>
+                        <p>Задаются человеком до обучения. Не настраиваются моделью. Примеры: глубина дерева, число соседей, сила регуляризации.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СРАВНЕНИЕ ЗАДАЧ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">⚖️ Сравнение трёх типов задач</div>
+                <table class="compare-table">
                     <thead>
-                        <tr><th style="width: 32%;">Роль аналитика</th><th>Типичные задачи</th></tr>
+                        <tr><th>Критерий</th><th>Регрессия</th><th>Классификация</th><th>Кластеризация</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td><td>Прогноз выручки, обращений, среднего чека; оценка влияния скидок и каналов</td></tr>
-                        <tr><td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td><td>Прогноз выручки и затрат, оценка окупаемости, чувствительность к курсу валют</td></tr>
-                        <tr><td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td><td>Прогноз удержания, ARPU, числа активных; оценка влияния новых функций</td></tr>
-                        <tr><td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td><td>Прогноз конверсии, глубины просмотра; оценка рекламных кампаний</td></tr>
-                        <tr><td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td><td>Прогнозные линии на дашбордах; сравнение факта с ожидаемыми значениями</td></tr>
-                        <tr><td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td><td>Базовая линия перед сложными моделями; отбор признаков через Lasso</td></tr>
-                        <tr><td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td><td>Оценка эффективности каналов, прогноз продаж от бюджета, расчёт ROI</td></tr>
-                        <tr><td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td><td>Прогноз времени выполнения процессов, оценка влияния изменений</td></tr>
-                        <tr><td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td><td>Прогноз нагрузки на систему, объёма данных</td></tr>
-                        <tr><td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td><td>Прогноз удовлетворённости от времени загрузки, числа шагов сценария</td></tr>
+                        <tr><td><strong>Тип обучения</strong></td><td>С учителем</td><td>С учителем</td><td>Без учителя</td></tr>
+                        <tr><td><strong>Целевая переменная</strong></td><td>Непрерывное число</td><td>Категория (класс)</td><td>Отсутствует</td></tr>
+                        <tr><td><strong>Что ищем</strong></td><td>Значение на шкале</td><td>Выбор из списка</td><td>Скрытые группы</td></tr>
+                        <tr><td><strong>Пример</strong></td><td>Цена квартиры</td><td>Спам / не спам</td><td>Сегменты клиентов</td></tr>
+                        <tr><td><strong>Метрика</strong></td><td>Средняя ошибка, R²</td><td>Точность, полнота, F-мера</td><td>Внутрикластерное расстояние</td></tr>
                     </tbody>
                 </table>
             </div>
 
-            <div class="callout">
-                <strong>💡 Главный вывод</strong>
-                <p>Линейная регрессия — это не «слабый» алгоритм. Это <strong>базовая линия</strong>, с которой нужно сравнивать любую сложную модель. Если сложная модель не лучше линейной — она не нужна. Простота и интерпретируемость — это её главные преимущества, особенно в бизнес-задачах, где важно объяснить решение.</p>
-            </div>
-
+            <!-- ВИДЕОПЛЕЕР -->
             <div class="video-section">
                 <div class="video-container">
                     <iframe id="lecture-player" src="https://rutube.ru" width="100%" height="100%" frameborder="0" allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 13. Линейная регрессия</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 8. Основные подходы к ML</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 13: «Линейная регрессия: самый простой и самый важный алгоритм»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 8: «Основные подходы к машинному обучению: от линейной регрессии до ансамблей»
         </div>
     </div>
 
+    <!-- ПРАВАЯ ПАНЕЛЬ (1/3): СКРИПТ ПРЕПОДАВАТЕЛЯ -->
     <div class="speaker-notes">
+        <!-- Фиксированная верхняя часть с плеером -->
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
-            <div class="notes-header" style="display: block; padding-bottom: 15px;">
-                <audio id="lecture-audio" preload="auto" controls
-                       src="https://archive.org/download/03_20261110_20261110/13.mp3"
-                       style="width: 100%; height: 32px; border-radius: 4px;"></audio>
+                       <div class="notes-header" style="display: block; padding-bottom: 15px;">
+               <audio id="lecture-audio" preload="auto" controls
+                      src="https://archive.org/download/03_20261110_20261110/12.mp3"
+                      style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
-                <iframe id="right-lecture-player" src="https://archive.org/embed/20261020_20261020_0955?autoplay=true&loop=true&muted=true" allow="clipboard-write; autoplay" width="100%" height="100%" frameborder="0" allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen style="border: none;"></iframe>
-            </div>
+             <iframe id="right-lecture-player" src="https://archive.org/embed/20261020_20261020_0955?autoplay=true&loop=true&muted=true"  allow="clipboard-write; autoplay" width="100%" height="100%" frameborder="0" allow="clipboard-write; autoplay" webkitallowfullscreen mozallowfullscreen allowfullscreen style="border: none;"></iframe>
+
+                           </div>
         </div>
 
         <div class="lecture-text" style="margin-top: 20px;">
-            <h3>📌 Линейная регрессия: самый простой и самый важный алгоритм</h3>
-            <p>Перейдём к конкретным алгоритмам. И первым будет линейная регрессия. Это самый простой алгоритм машинного обучения. И одновременно самый важный. Без понимания линейной регрессии невозможно понять более сложные методы. Поэтому разберём её подробно. Как в учебнике.</p>
-            <h4>Определение и основная идея</h4>
-            <p>Дадим определение. Линейная регрессия — это алгоритм машинного обучения с учителем. Он используется для задач регрессии. То есть для предсказания непрерывного числового значения. Название «линейная» означает, что алгоритм предполагает линейную зависимость между признаками и целевой переменной.</p>
-            <p>Поясним это на примере. Представьте, что мы хотим предсказать цену квартиры. У нас есть признаки. Площадь квартиры. Этаж. Расстояние до метро. Год постройки дома. Линейная регрессия предполагает, что цена складывается из этих признаков с некоторыми весами. Чем больше площадь — тем выше цена. Чем дальше от метро — тем ниже цена. И так далее.</p>
-            <p>Теперь дадим математическое описание. Но не пугайтесь. Мы опишем его словами. Линейная регрессия ищет такую формулу. Целевая переменная равна сумме нескольких слагаемых. Каждое слагаемое — это произведение одного признака на его вес. Плюс свободный член. Свободный член — это базовое значение, которое не зависит от признаков.</p>
-            <p>Поясним на примере. Формула может выглядеть так. Цена равна базовому значению. Плюс вес площади умножить на площадь. Плюс вес этажа умножить на этаж. Плюс вес расстояния умножить на расстояние. И так далее для всех признаков.</p>
-            <p>Каждый вес показывает важность своего признака. Если вес площади большой и положительный — площадь сильно влияет на цену. Если вес расстояния отрицательный — удаление от метро снижает цену. Если вес какого-то признака близок к нулю — этот признак почти не влияет на результат.</p>
-            <h4>Что означают веса модели</h4>
-            <p>Остановимся на весах подробнее. Это ключевое понятие линейной регрессии. Вес показывает, насколько изменится целевая переменная. Если соответствующий признак увеличится на единицу. При условии, что все остальные признаки остаются неизменными.</p>
-            <p>Приведём пример. Предположим, что вес площади равен некоторому числу. Это значит, что каждый дополнительный квадратный метр площади увеличивает цену квартиры на величину этого веса. Если вес этажа тоже ненулевой — каждый дополнительный этаж меняет цену на величину своего веса. И так далее.</p>
-            <p>Такая интерпретация очень ценна для бизнеса. Она позволяет объяснить, какой фактор на что влияет. И насколько сильно. Это главное преимущество линейной регрессии перед сложными алгоритмами. Она интерпретируема. Её можно объяснить заказчику простыми словами. А не показывать чёрный ящик.</p>
-            <h4>Как обучается модель: метод наименьших квадратов</h4>
-            <p>Теперь перейдём к вопросу обучения. Как алгоритм находит эти веса. Ведь изначально они неизвестны. Ответ такой. Веса подбираются так, чтобы модель делала как можно меньше ошибок на обучающих данных. А конкретно — чтобы сумма квадратов ошибок была минимальной.</p>
-            <p>Дадим определение. Метод наименьших квадратов — это способ обучения линейной регрессии. Он минимизирует сумму квадратов разностей между предсказанными и истинными значениями. Квадратов — потому что положительные и отрицательные ошибки не должны компенсировать друг друга. И большие ошибки должны штрафоваться сильнее, чем маленькие.</p>
-            <p>Поясним на примере. Представьте, что у нас есть несколько квартир. Для каждой известна истинная цена. Модель делает предсказания. Для каждой квартиры вычисляется разность между предсказанием и истиной. Эта разность возводится в квадрат. Все квадраты складываются. Получается одно число — суммарная ошибка. Метод наименьших квадратов ищет такие веса, при которых это число минимально.</p>
-            <p>Этот метод имеет аналитическое решение. То есть можно вычислить оптимальные веса по формуле. Через операции линейной алгебры. Для небольших задач это работает быстро. Для больших задач используют другой подход — градиентный спуск.</p>
-            <h4>Градиентный спуск: итеративный поиск минимума</h4>
-            <p>Дадим определение. Градиентный спуск — это итеративный метод оптимизации. Он используется, когда аналитическое решение найти трудно. Или когда данных слишком много. Идея метода в следующем. Мы начинаем со случайных весов. Затем многократно их корректируем. На каждом шаге двигаемся в направлении, где ошибка уменьшается быстрее всего.</p>
-            <p>Поясним на примере. Представьте, что вы стоите на склоне горы. И хотите спуститься в долину. Но видите только то, что вокруг вас. Тогда вы делаете маленький шаг в сторону самого крутого спуска. Затем снова смотрите вокруг. И снова делаете маленький шаг вниз. Постепенно вы добираетесь до дна долины.</p>
-            <p>Градиентный спуск работает так же. Роль «склона» играет функция ошибки. Роль «шага» играет скорость обучения. Скорость обучения — это гиперпараметр. Он определяет, насколько сильно меняются веса на каждом шаге. Если скорость слишком большая — можно перескочить минимум. Если слишком маленькая — обучение будет очень долгим. Поэтому правильный выбор скорости обучения — это важная часть работы специалиста.</p>
-            <h4>Метрики качества линейной регрессии</h4>
-            <p>Теперь перейдём к оценке качества. Как понять, что модель обучена хорошо. Для этого есть несколько метрик. Разберём три главные.</p>
-            <p><strong>Средняя абсолютная ошибка.</strong> Первая метрика называется средняя абсолютная ошибка. По-английски это mean absolute error. Но мы будем использовать русское название. Дадим определение. Средняя абсолютная ошибка — это среднее значение модулей разностей между предсказаниями и истинными значениями.</p>
-            <p>Поясним на примере. Предсказали цену одной квартиры с ошибкой в сто тысяч. Другой — с ошибкой в двести тысяч. Третьей — с ошибкой в пятьдесят тысяч. Средняя абсолютная ошибка будет равна среднему из этих трёх чисел. Это среднее отклонение в тех же единицах, что и целевая переменная. То есть в рублях.</p>
-            <p>Эта метрика легко интерпретируется. Она показывает, насколько в среднем мы ошибаемся. Причём в понятных единицах. Поэтому её часто используют для объяснения результатов заказчику.</p>
-            <p><strong>Средняя квадратичная ошибка.</strong> Вторая метрика называется средняя квадратичная ошибка. По-английски это mean squared error. Дадим определение. Средняя квадратичная ошибка — это среднее значение квадратов разностей между предсказаниями и истинными значениями.</p>
-            <p>Отличие от предыдущей метрики в том, что ошибки возводятся в квадрат. Это значит, что большие ошибки штрафуются сильнее. Если модель ошиблась на большую величину — метрика сильно возрастёт. Поэтому эта метрика чувствительна к выбросам. Она полезна, когда большие ошибки особенно недопустимы.</p>
-            <p>Обратите внимание на важную мысль. Квадратичная ошибка измеряется в квадратных единицах. Если целевая переменная в рублях — метрика в квадратных рублях. Это не очень удобно для интерпретации. Поэтому на практике часто используют корень из этой метрики. Он возвращает нас к исходным единицам.</p>
-            <p><strong>Коэффициент детерминации.</strong> Третья метрика называется коэффициент детерминации. По-английски это R-squared. Дадим определение. Коэффициент детерминации — это доля дисперсии целевой переменной, которую объяснила модель.</p>
-            <p>Поясним на примере. Если коэффициент детерминации равен единице — модель объясняет всю дисперсию. То есть предсказывает идеально. Если коэффициент равен нулю — модель не объясняет ничего лучше простого среднего. Если коэффициент отрицательный — модель работает хуже, чем простое среднее. Обычно значения лежат в диапазоне от нуля до единицы. Чем ближе к единице — тем лучше.</p>
-            <p>Эта метрика удобна для сравнения разных моделей между собой. Но у неё есть особенность. Она может быть обманчива при малом числе наблюдений. Поэтому всегда нужно смотреть и на другие метрики тоже.</p>
-            <h4>Проблемы и решения</h4>
-            <p><strong>Мультиколлинеарность.</strong> Первая проблема называется мультиколлинеарность. Дадим определение. Мультиколлинеарность — это ситуация, когда признаки сильно коррелируют друг с другом. То есть дублируют информацию. Например, если в модели есть признак «площадь в квадратных метрах» и признак «площадь в квадратных футах». Эти два признака несут одну и ту же информацию. Просто в разных единицах.</p>
-            <p>Почему это проблема. Потому что веса становятся нестабильными. Модель не может однозначно определить, какому признаку приписать эффект. Веса могут оказаться огромными. И знаки могут быть бессмысленными. Интерпретация такой модели теряет смысл.</p>
-            <p>Как обнаружить мультиколлинеарность. Есть разные способы. Самый простой — посчитать корреляции между признаками. Если корреляция больше определённого порога — это сигнал. Более строгий способ — рассчитать специальный показатель для каждого признака. Он называется фактор инфляции дисперсии.</p>
-            <p>Как бороться с мультиколлинеарностью. Первый способ — удалить один из коррелирующих признаков. Второй способ — объединить признаки в один. Например, взять их среднее. Третий способ — использовать регуляризацию. О ней поговорим дальше.</p>
-            <p><strong>Регуляризация: гребневая регрессия и лассо.</strong> Теперь перейдём к регуляризации. Это важный приём, который используют не только в линейной регрессии. Но и во многих других алгоритмах.</p>
-            <p>Дадим определение. Регуляризация — это добавление штрафа к функции ошибки. Штраф зависит от величины весов модели. Чем больше веса — тем больше штраф. Идея в том, чтобы заставить модель использовать меньшие веса. Это делает модель более устойчивой и менее склонной к переобучению.</p>
-            <p>Есть два основных вида регуляризации. Разберём каждый.</p>
-            <p><strong>Гребневая регрессия.</strong> Первый вид называется гребневая регрессия. По-английски это ridge regression. Или регуляризация второго порядка. Дадим определение. Гребневая регрессия добавляет к функции ошибки штраф, пропорциональный сумме квадратов весов.</p>
-            <p>Что это даёт на практике. Веса становятся меньше по модулю. Но при этом почти никогда не становятся равными нулю. Модель сохраняет все признаки. Но их влияние становится более сглаженным. Это помогает бороться с мультиколлинеарностью. И снижает риск переобучения.</p>
-            <p>Сила штрафа задаётся гиперпараметром. Если штраф равен нулю — это обычная линейная регрессия. Если штраф очень большой — все веса стремятся к нулю. И модель предсказывает почти константу. Поэтому важно подобрать правильное значение штрафа. Обычно это делается с помощью перекрёстной проверки.</p>
-            <p><strong>Лассо-регрессия.</strong> Второй вид называется лассо-регрессия. По-английски это lasso regression. Или регуляризация первого порядка. Дадим определение. Лассо-регрессия добавляет к функции ошибки штраф, пропорциональный сумме модулей весов.</p>
-            <p>Что это даёт на практике. Лассо не только уменьшает веса. Но и обнуляет некоторые из них. То есть фактически исключает часть признаков из модели. Это свойство называется встроенным отбором признаков. Оно очень полезно, когда признаков много. И нужно оставить только самые важные.</p>
-            <p>Поясним на примере. Представьте, что у нас сто признаков. Но реально на целевую переменную влияют только десять. Обычная линейная регрессия использует все сто. И может переобучиться. Лассо-регрессия обнулит веса девяноста неинформативных признаков. И оставит только десять важных. Модель станет проще. И лучше будет работать на новых данных.</p>
-            <h4>Когда линейная регрессия работает хорошо</h4>
-            <p>Первое условие — зависимость близка к линейной. Если связь между признаками и целевой переменной примерно линейна — линейная регрессия будет работать хорошо. Если зависимость сложная и нелинейная — линейная регрессия может не справиться. Но даже в этом случае её полезно использовать как базовую линию.</p>
-            <p>Второе условие — признаков не слишком много. И они не сильно коррелируют. Если признаков сотни и они дублируют друг друга — нужна регуляризация. Или другие методы.</p>
-            <p>Третье условие — нужна интерпретируемость. Если заказчику важно объяснить, какой признак на что влияет — линейная регрессия даёт такой ответ. Она интерпретируема. Её коэффициенты имеют понятный смысл.</p>
-            <h4>Примеры применения по ролям аналитиков</h4>
-            <p><strong>Аналитик данных</strong> использует линейную регрессию очень часто. Типичные задачи — это прогнозирование ключевых метрик. Например, прогноз месячной выручки по историческим данным. Или прогноз числа обращений в поддержку по дням недели. Или прогноз среднего чека в зависимости от сезона и канала привлечения. Кроме того, он использует её для оценки влияния факторов: насколько каждая дополнительная скидка влияет на объём продаж.</p>
-            <p><strong>Финансовый аналитик</strong> применяет линейную регрессию для финансового моделирования. Прогноз выручки компании на основе исторических данных и макроэкономических показателей. Прогноз затрат по статьям бюджета. Оценка окупаемости инвестиционного проекта. Оценка чувствительности: как изменится прибыль при изменении курса валют или ключевой ставки.</p>
-            <p><strong>Продуктовый аналитик</strong> использует её для прогнозирования продуктовых метрик. Прогноз удержания пользователей по когортам. Прогноз среднего дохода на пользователя. Прогноз числа активных пользователей в зависимости от сезонности. Оценка влияния изменений в продукте: насколько новая функция увеличила время в приложении.</p>
-            <p><strong>Веб-аналитик</strong> применяет её для анализа поведения на сайте. Прогноз конверсии в зависимости от источника трафика. Прогноз глубины просмотра в зависимости от типа страницы. Прогноз отказов в зависимости от времени загрузки. Оценка рекламных кампаний: насколько дополнительные затраты на рекламу увеличивают число регистраций.</p>
-            <p><strong>Специалист по аналитике бизнес-данных</strong> использует линейную регрессию при построении дашбордов. Прогнозные линии на графиках. Например, дашборд продаж может содержать не только фактические значения, но и прогноз на следующий месяц. Кроме того, он применяет её для оценки эффективности подразделений: сравнение фактических результатов с ожидаемыми.</p>
-            <p><strong>Аналитик больших данных</strong> использует линейную регрессию как базовую линию. Быстрая оценка задачи перед применением сложных алгоритмов. Если линейная регрессия справляется хорошо — можно не усложнять. Если плохо — становится понятно, что зависимости нелинейные. Кроме того, он применяет лассо-регрессию для отбора признаков, когда признаков тысячи или десятки тысяч.</p>
-            <p><strong>Маркетинговый аналитик</strong> использует её для оценки эффективности рекламных каналов. Прогноз продаж в зависимости от бюджета на каждый канал. На основе этой модели можно распределить бюджет оптимально между каналами. Кроме того, он применяет её для расчёта окупаемости инвестиций в маркетинг: сколько дополнительной выручки приносит каждый рубль, вложенный в рекламу.</p>
-            <p><strong>Бизнес-аналитик</strong> использует линейную регрессию реже. Но в некоторых задачах она полезна. Например, для прогнозирования времени выполнения бизнес-процесса. Или для оценки влияния изменений в процессе на итоговый результат.</p>
-            <p><strong>Системный аналитик</strong> использует её ещё реже. Но в задачах оценки нагрузки на систему она может пригодиться. Прогнозирование времени отклика системы в зависимости от числа пользователей. Прогнозирование объёма данных в зависимости от темпа роста.</p>
-            <p><strong>Специалист по анализу пользовательского опыта</strong> использует линейную регрессию для оценки удовлетворённости пользователей. Прогноз оценки удобства интерфейса в зависимости от времени загрузки. Прогноз удовлетворённости от числа шагов в сценарии. Это помогает приоритизировать улучшения интерфейса.</p>
-            <h4>Подведём итог блока</h4>
-            <p>Давайте соберём всё вместе. Мы разобрали линейную регрессию подробно. Мы увидели её идею. Мы поняли, что она ищет линейную зависимость между признаками и целевой переменной. Мы разобрали метод наименьших квадратов и градиентный спуск. Мы познакомились с тремя метриками качества. Мы узнали о мультиколлинеарности и о регуляризации. И мы увидели конкретные примеры применения в работе разных аналитиков.</p>
-            <p>Запомните главное. Линейная регрессия — это не «слабый» алгоритм. Это базовая линия. С ней нужно сравнивать любую сложную модель. Если сложная модель не лучше линейной — она не нужна. Простота — это преимущество. А не недостаток. И интерпретируемость линейной регрессии — это её главная сила. Особенно в бизнес-задачах, где нужно объяснить решение.</p>
 
+            <h3>📌 Введение</h3>
+
+            <p>Добрый день, коллеги. Мы начинаем двенадцатую лекцию нашего курса. В прошлой лекции мы познакомились с наукой о данных. Мы увидели, что она превращает данные в предсказания. Но тогда мы говорили об общих принципах. Сегодня мы перейдём к конкретике. Мы разберём основные алгоритмы машинного обучения.</p>
+
+            <p>Тема нашей лекции звучит так. Основные подходы к машинному обучению. От линейной регрессии до ансамблей. Возможно, вы уже слышали эти названия. Линейная регрессия, деревья решений, случайный лес. Но не все понимают, как они устроены. И в каких задачах их стоит применять. Сегодня мы наведём порядок в этом множестве методов.</p>
+
+            <p>Давайте сразу обозначим главную мысль. Машинное обучение — это не один универсальный алгоритм. Это семейство подходов. У каждого подхода своя логика. Свои сильные стороны. И свои ограничения. Специалист по данным должен уметь выбирать алгоритм осознанно. А не пробовать всё подряд наугад.</p>
+
+            <p>Представьте себе врача. Он не назначает одно лекарство всем подряд. Он сначала ставит диагноз. Потом выбирает препарат под конкретную болезнь. Так же и со специалистом по данным. Сначала нужно понять задачу. А затем выбрать алгоритм под эту задачу. Не наоборот.</p>
+
+            <p>Сегодня мы разберём три большие группы алгоритмов. Первая группа — это методы для предсказания чисел. Здесь главный герой — линейная регрессия. Вторая группа — это методы для предсказания категорий. Здесь мы разберём логистическую регрессию и метод ближайших соседей. Третья группа — это ансамблевые методы. Это деревья решений, случайный лес и градиентный бустинг.</p>
+
+            <p>Отдельно мы поговорим о кластеризации. Это задачи без правильных ответов. И о методе опорных векторов. Это один из самых красивых алгоритмов классификации. И в завершении мы ответим на самый важный вопрос. Как выбирать алгоритм и как честно оценивать качество модели.</p>
+
+            <p>Обратите внимание на важную мысль. Простые модели часто не хуже сложных. А иногда и лучше. Линейная регрессия старше многих современных алгоритмов. Но она до сих пор остаётся базовой линией в каждом проекте. Поэтому не стоит гнаться за модой. Стоит сначала попробовать простое решение.</p>
+
+            <p>Я желаю вам продуктивной работы. И надеюсь, что после этой лекции вы будете видеть алгоритмы не как чёрный ящик. А как понятные инструменты с ясной логикой. Давайте начнём.</p>
+
+            <h3>📌 Блок 1. Как устроено машинное обучение: типы задач и типы обучения</h3>
+
+            <p>Перейдём к первому вопросу. Прежде чем разбирать конкретные алгоритмы, нужно понять общую картину. Машинное обучение — это не единый метод. Это большая область. И внутри неё есть свои разделы. Давайте наведём порядок в базовых понятиях.</p>
+
+            <h4>Что такое машинное обучение</h4>
+
+            <p>Начнём с определения. Машинное обучение — это раздел искусственного интеллекта. Он изучает методы, которые позволяют компьютеру находить закономерности в данных. И использовать эти закономерности для решения новых задач. Без явного программирования каждого шага.</p>
+
+            <p>Поясним это на примере. В классическом программировании человек пишет правила. Если сумма покупок больше некоторого порога, то клиент считается крупным. Компьютер просто выполняет эти правила. В машинном обучении всё иначе. Человек не пишет правила. Он даёт компьютеру примеры. Компьютер сам находит закономерность. И сам формулирует правило.</p>
+
+            <p>Отсюда следует важное различие. Классическое программирование отвечает на вопрос «как сделать». Машинное обучение отвечает на вопрос «что видно в данных». Это смена подхода. Не инструкция, а обучение на примерах.</p>
+
+            <h4>Три типа машинного обучения</h4>
+
+            <p>Теперь перейдём к классификации. Всё машинное обучение делится на три больших типа. Это обучение с учителем. Это обучение без учителя. И это обучение с подкреплением. Разберём каждый тип подробно.</p>
+
+            <p><strong>Обучение с учителем.</strong> Первый и самый распространённый тип. Он называется обучение с учителем. По-английски этот термин звучит как supervised learning. Но мы будем использовать русское название.</p>
+
+            <p>Дадим определение. Обучение с учителем — это тип машинного обучения. При котором в исторических данных есть правильные ответы. Эти правильные ответы называются целевой переменной. Или метками. Или целевым признаком. Компьютер видит примеры. Для каждого примера он знает правильный ответ. И его задача — научиться предсказывать этот ответ для новых примеров.</p>
+
+            <p>Приведём пример. Представьте базу клиентов банка. Для каждого клиента известны его характеристики. Возраст, доход, кредитная история. И известен факт. Вернул ли он кредит или нет. Это исторические данные с правильными ответами. Теперь банк хочет предсказывать для новых клиентов. Вернут они кредит или нет. Это и есть задача обучения с учителем.</p>
+
+            <p>Слово «учитель» здесь не случайно. Учитель — это исторические данные с правильными ответами. Они как бы показывают компьютеру, что правильно и что неправильно. Компьютер учится на этих подсказках. Отсюда и название.</p>
+
+            <p><strong>Обучение без учителя.</strong> Второй тип называется обучение без учителя. По-английски это unsupervised learning. Дадим определение. Обучение без учителя — это тип машинного обучения. При котором в данных нет правильных ответов. Нет целевой переменной. Компьютер не знает, что правильно и что неправильно. Его задача — найти скрытую структуру в данных. Найти закономерности, о которых мы даже не подозревали.</p>
+
+            <p>Приведём пример. Представьте базу покупателей интернет-магазина. Для каждого покупателя известны его покупки. Но нет никаких меток. Никто не сказал, к какому типу относится этот покупатель. Задача — разбить покупателей на группы схожего поведения. Одна группа покупает только со скидками. Другая покупает премиальные товары. Третья покупает подарки. Мы не знаем эти группы заранее. Мы хотим, чтобы компьютер нашёл их сам.</p>
+
+            <p>Слово «без учителя» означает отсутствие правильных ответов. Компьютер не получает подсказок. Он исследует данные самостоятельно. И находит в них структуру.</p>
+
+            <p><strong>Обучение с подкреплением.</strong> Третий тип называется обучение с подкреплением. По-английски это reinforcement learning. Дадим определение. Обучение с подкреплением — это тип машинного обучения. При котором агент взаимодействует со средой. И учится на основе наград и штрафов. У агента нет правильных ответов. Но есть сигнал обратной связи. Если он сделал правильно — получает награду. Если неправильно — получает штраф.</p>
+
+            <p>Приведём пример. Представьте робота, который учится играть в шахматы. В начале он не знает правил. Он делает случайные ходы. За проигрыш получает штраф. За выигрыш получает награду. Постепенно он понимает, какие ходы ведут к победе. И начинает играть всё лучше.</p>
+
+            <p>Этот тип обучения особенно важен для игр. Для робототехники. Для автономных автомобилей. Но в прикладной аналитике он встречается реже. Поэтому мы будем упоминать его только для полноты картины. А подробно разберём первые два типа. Это обучение с учителем и обучение без учителя.</p>
+
+            <h4>Две главные задачи обучения с учителем</h4>
+
+            <p>Теперь вернёмся к обучению с учителем. Внутри него есть две главные задачи. Это регрессия и классификация. Разберём каждую подробно.</p>
+
+            <p><strong>Задача регрессии.</strong> Дадим определение. Регрессия — это задача машинного обучения. В которой нужно предсказать непрерывное числовое значение. Непрерывное значение — это число, которое может принимать любое значение в некотором диапазоне. Например, цена товара. Температура воздуха. Объём продаж. Время доставки.</p>
+
+            <p>Приведём пример. Представьте, что мы хотим предсказать цену квартиры. Цена — это непрерывная величина. Она может быть равна трём миллионам. Трём миллионам двумстам тысячам. Трём миллионам четырёмстам пятидесяти тысячам. И так далее. Любое значение в большом диапазоне. Задача регрессии — предсказать это значение с минимальной ошибкой.</p>
+
+            <p>Обратите внимание на важную мысль. В регрессии ответ — это число. И это число может быть любым. Мы не выбираем из готовых вариантов. Мы предсказываем значение на непрерывной шкале.</p>
+
+            <p><strong>Задача классификации.</strong> Дадим определение. Классификация — это задача машинного обучения. В которой нужно предсказать категорию или класс. Категория — это дискретное значение. То есть значение из ограниченного набора вариантов. Например, спам или не спам. Уйдёт клиент или останется. Заболевание есть или нет.</p>
+
+            <p>Приведём пример. Представьте, что мы хотим определить, является ли письмо спамом. Здесь только два варианта ответа. Спам или не спам. Это бинарная классификация. Если вариантов больше двух, это многоклассовая классификация. Например, определить, к какой категории относится новость. Политика, спорт, экономика, культура.</p>
+
+            <p>Обратите внимание на важную мысль. В классификации ответ — это выбор из готового списка. Мы не предсказываем любое число. Мы выбираем одну из готовых меток.</p>
+
+            <p><strong>Различие между регрессией и классификацией.</strong> Поясним различие ещё раз. Оно очень важное. От него зависит выбор алгоритма. Если целевая переменная непрерывна — это регрессия. Если целевая переменная дискретна — это классификация.</p>
+
+            <p>Приведём наглядный пример. Прогноз температуры на завтра — это регрессия. Температура может быть любой. Двадцать градусов. Двадцать один. Двадцать один и пять десятых. Прогноз «будет ли завтра дождь» — это классификация. Ответ только один из двух. Будет или не будет.</p>
+
+            <p>Обратите внимание. Иногда задачу можно переформулировать. Например, вместо «какой будет цена» можно спросить «будет ли цена выше порога». Первая задача — регрессия. Вторая — классификация. Поэтому прежде чем выбирать алгоритм, нужно понять, какую именно задачу вы решаете.</p>
+
+            <h4>Главная задача обучения без учителя</h4>
+
+            <p>Теперь перейдём к обучению без учителя. Здесь тоже есть свои задачи. Но главная из них — это кластеризация.</p>
+
+            <p><strong>Задача кластеризации.</strong> Дадим определение. Кластеризация — это задача машинного обучения без учителя. В которой нужно разбить объекты на группы схожих между собой. Эти группы называются кластерами. Объекты внутри одного кластера должны быть похожи друг на друга. А объекты из разных кластеров должны отличаться.</p>
+
+            <p>Приведём пример. Представьте базу клиентов. У каждого клиента известны покупки, частота заходов на сайт, средний чек. Задача — разбить клиентов на группы. Чтобы потом с каждой группой работать отдельно. Одна группа — это те, кто покупает часто и много. Другая группа — те, кто покупает редко, но дорого. Третья группа — те, кто заходит часто, но не покупает.</p>
+
+            <p>Важно понимать отличие от классификации. В классификации мы заранее знаем, какие классы существуют. И у нас есть примеры с правильными ответами. В кластеризации мы не знаем, сколько кластеров должно быть. И какие они. Мы хотим, чтобы алгоритм сам нашёл структуру в данных.</p>
+
+            <h4>Ключевые понятия, общие для всех алгоритмов</h4>
+
+            <p>Теперь перейдём к важной части. Есть понятия, которые используются во всех алгоритмах. Независимо от их типа. Без понимания этих понятий невозможно разобраться в машинном обучении. Разберём их подробно.</p>
+
+            <p><strong>Признаки и целевая переменная.</strong> Начнём с двух базовых понятий. Первое — это признак. Признак — это характеристика объекта. Это то, что описывает объект. Например, возраст, доход, пол, регион. Каждый объект имеет много признаков. Они образуют матрицу признаков.</p>
+
+            <p>Второе понятие — это целевая переменная. Целевая переменная — это то, что мы хотим предсказать. Это ответ, который мы ищем. В задаче регрессии целевая переменная — это число. В задаче классификации целевая переменная — это класс.</p>
+
+            <p>Приведём пример. Представьте таблицу клиентов банка. В ней много столбцов. Возраст, доход, семейное положение, кредитная история. Это признаки. И есть один особый столбец. Вернул клиент кредит или нет. Это целевая переменная. Задача обучения — найти связь между признаками и целевой переменной. И использовать эту связь для предсказания.</p>
+
+            <p><strong>Обучающая, валидационная и тестовая выборки.</strong> Следующее важное понятие — это разбиение данных. В машинном обучении нельзя обучать модель на всех данных. Иначе она запомнит их наизусть. И не сможет работать с новыми объектами. Поэтому данные делятся на три части. Обучающую, валидационную и тестовую.</p>
+
+            <p>Дадим определения. Обучающая выборка — это часть данных. На которой модель учится. Модель видит эти данные. И настраивает свои параметры по ним. Валидационная выборка — это часть данных. На которой настраиваются гиперпараметры. Гиперпараметры — это параметры, которые задаёт человек. А не модель. Например, глубина дерева. Или число соседей в методе ближайших соседей. Тестовая выборка — это часть данных. Которая используется только один раз. В самом конце. Для финальной оценки качества.</p>
+
+            <p>Поясним на примере. Представьте, что вы готовитесь к экзамену. Обучающая выборка — это задачи из учебника. На них вы тренируетесь. Валидационная выборка — это пробный экзамен. На нём вы проверяете, готовы ли вы. Тестовая выборка — это настоящий экзамен. К нему нельзя готовиться заранее. Иначе оценка будет нечестной.</p>
+
+            <p>Обратите внимание на важную мысль. Если вы будете смотреть на тестовую выборку во время обучения, вы переобучитесь. Модель подстроится под тест. И оценка качества будет завышенной. Честная оценка — это оценка на данных, которые модель никогда не видела.</p>
+
+            <p><strong>Переобучение и недообучение.</strong> Теперь разберём два ключевых понятия. Без них невозможно понять, почему одни модели работают хорошо, а другие плохо. Это переобучение и недообучение.</p>
+
+            <p>Дадим определение. Переобучение — это ситуация. При которой модель слишком хорошо запомнила обучающие данные. Но плохо работает на новых данных. Модель выучила не общие закономерности. А конкретные шумы и случайности обучающей выборки. По-английски это называется overfitting.</p>
+
+            <p>Приведём пример. Представьте студента, который выучил ответы на все задачи из учебника наизусть. На экзамене ему дают другую задачу. И он не может её решить. Потому что он не понял принцип. Он запомнил конкретные решения. Так и модель. Она запомнила конкретные примеры. Но не общую закономерность.</p>
+
+            <p>Теперь дадим определение. Недообучение — это ситуация. При которой модель слишком простая. Она не уловила даже основных закономерностей в данных. И плохо работает как на обучающих, так и на новых данных. По-английски это называется underfitting.</p>
+
+            <p>Приведём пример. Студент вообще не готовился к экзамену. Он ничего не знает. И не может решить ни одной задачи. Так и модель. Она слишком проста. Она не уловила связей между признаками и целевой переменной.</p>
+
+            <p>Обратите внимание на важную мысль. Задача специалиста — найти баланс. Модель должна быть достаточно сложной. Чтобы уловить закономерности. Но не настолько сложной, чтобы запомнить шумы. Этот баланс называется компромиссом между смещением и разбросом. По-английски это bias-variance tradeoff.</p>
+
+            <p><strong>Компромисс между смещением и разбросом.</strong> Дадим определения. Смещение — это систематическая ошибка модели. Она возникает, когда модель слишком простая. И не улавливает реальную зависимость. Разброс — это чувствительность модели к конкретной обучающей выборке. Он возникает, когда модель слишком сложная. И реагирует на шумы.</p>
+
+            <p>Приведём пример. Стрелок стреляет по мишени. Если его пули летят кучно, но далеко от центра — это большое смещение. Он систематически ошибается в одну сторону. Если его пули разбросаны по всей мишени — это большой разброс. Он стреляет нестабильно. Идеальный стрелок — это пули в центре мишени. То есть маленькое смещение и маленький разброс.</p>
+
+            <p>Так и с моделью. Простая модель имеет большое смещение и маленький разброс. Сложная модель имеет маленькое смещение и большой разброс. Идеальная модель имеет маленькое смещение и маленький разброс. Но на практике идеала достичь трудно. Нужно искать компромисс.</p>
+
+            <p><strong>Гиперпараметры.</strong> И последнее ключевое понятие — это гиперпараметры. Дадим определение. Гиперпараметр — это параметр модели. Который задаётся человеком до начала обучения. И не настраивается в процессе обучения. От гиперпараметров зависит сложность модели. И её поведение.</p>
+
+            <p>Приведём примеры. В методе ближайших соседей гиперпараметр — это число соседей. В дереве решений — это максимальная глубина дерева. В линейной регрессии с регуляризацией — это сила штрафа. В нейронной сети — это число слоёв и нейронов.</p>
+
+            <p>Обратите внимание на важную мысль. Гиперпараметры — это не то, что модель узнаёт. Это то, что мы задаём сами. И от правильного выбора гиперпараметров зависит качество модели. Поэтому существует специальный процесс — подбор гиперпараметров. Мы поговорим о нём в конце лекции.</p>
+
+            <h4>Подведём итог блока</h4>
+
+            <p>Давайте соберём всё вместе. Мы разобрали базовые понятия машинного обучения. Мы увидели три типа обучения. Это обучение с учителем, обучение без учителя и обучение с подкреплением. Мы разобрали две главные задачи обучения с учителем. Это регрессия и классификация. И одну главную задачу обучения без учителя. Это кластеризация. Мы ввели ключевые понятия. Признаки, целевая переменная, обучающая и тестовая выборки. Переобучение, недообучение, смещение и разброс. И гиперпараметры.</p>
+
+            <p>Запомните главное. Алгоритм — это не волшебная кнопка. Это инструмент. И чтобы выбрать правильный инструмент, нужно понять задачу. Какой тип обучения подходит. Какая задача стоит. Регрессия или классификация. И какие данные есть. С правильными ответами или без них. Только после этого имеет смысл выбирать конкретный алгоритм.</p>
+
+            <p>В следующем блоке мы начнём разбирать конкретные алгоритмы. И первым будет линейная регрессия. Самый простой и самый важный алгоритм для задач регрессии.</p>
+
+            <!-- СЛОВАРЬ ТЕРМИНОВ -->
             <div class="dark-block">
                 <div class="dark-block-title">📖 Словарь терминов и аббревиатур</div>
                 <table class="dark-table">
                     <thead>
-                        <tr><th style="width:22%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr>
+                        <tr><th style="width:20%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td class="term">Линейная регрессия</td><td>Linear Regression</td><td>Алгоритм для предсказания непрерывного числа</td></tr>
-                        <tr><td class="term">Метод наименьших квадратов</td><td>Ordinary Least Squares</td><td>Минимизация суммы квадратов ошибок</td></tr>
-                        <tr><td class="term">Градиентный спуск</td><td>Gradient Descent</td><td>Итеративный метод оптимизации весов</td></tr>
-                        <tr><td class="term">Скорость обучения</td><td>Learning Rate</td><td>Гиперпараметр, задающий размер шага</td></tr>
-                        <tr><td class="term">Средняя абсолютная ошибка</td><td>MAE</td><td>Среднее из модулей разностей</td></tr>
-                        <tr><td class="term">Средняя квадратичная ошибка</td><td>MSE</td><td>Среднее из квадратов разностей</td></tr>
-                        <tr><td class="term">Коэффициент детерминации</td><td>R-squared</td><td>Доля объяснённой дисперсии</td></tr>
-                        <tr><td class="term">Мультиколлинеарность</td><td>Multicollinearity</td><td>Сильная корреляция признаков между собой</td></tr>
-                        <tr><td class="term">Регуляризация</td><td>Regularization</td><td>Штраф за большие веса</td></tr>
-                        <tr><td class="term">Гребневая регрессия</td><td>Ridge Regression</td><td>Штраф за сумму квадратов весов</td></tr>
-                        <tr><td class="term">Лассо-регрессия</td><td>Lasso Regression</td><td>Штраф за сумму модулей весов, обнуляет признаки</td></tr>
-                        <tr><td class="term">Фактор инфляции дисперсии</td><td>VIF</td><td>Показатель мультиколлинеарности</td></tr>
-                        <tr><td class="term">Базовая линия</td><td>Baseline</td><td>Простейшая модель для сравнения</td></tr>
-                        <tr><td class="term">Остаток</td><td>Residual</td><td>Разность между фактом и прогнозом</td></tr>
+                        <tr><td class="term">Машинное обучение</td><td>Machine Learning</td><td>Раздел ИИ, который находит закономерности в данных</td></tr>
+                        <tr><td class="term">Обучение с учителем</td><td>Supervised Learning</td><td>Есть правильные ответы в исторических данных</td></tr>
+                        <tr><td class="term">Обучение без учителя</td><td>Unsupervised Learning</td><td>Правильных ответов нет, ищем структуру</td></tr>
+                        <tr><td class="term">Обучение с подкреплением</td><td>Reinforcement Learning</td><td>Агент учится через награды и штрафы</td></tr>
+                        <tr><td class="term">Регрессия</td><td>Regression</td><td>Предсказание непрерывного числа</td></tr>
+                        <tr><td class="term">Классификация</td><td>Classification</td><td>Предсказание категории из готового списка</td></tr>
+                        <tr><td class="term">Кластеризация</td><td>Clustering</td><td>Разбиение объектов на группы схожих</td></tr>
+                        <tr><td class="term">Признак</td><td>Feature</td><td>Характеристика объекта</td></tr>
+                        <tr><td class="term">Целевая переменная</td><td>Target</td><td>То, что предсказываем</td></tr>
+                        <tr><td class="term">Обучающая выборка</td><td>Train set</td><td>Данные, на которых модель учится</td></tr>
+                        <tr><td class="term">Валидационная выборка</td><td>Validation set</td><td>Данные для настройки гиперпараметров</td></tr>
+                        <tr><td class="term">Тестовая выборка</td><td>Test set</td><td>Данные для финальной оценки качества</td></tr>
+                        <tr><td class="term">Переобучение</td><td>Overfitting</td><td>Модель запомнила шумы вместо закономерностей</td></tr>
+                        <tr><td class="term">Недообучение</td><td>Underfitting</td><td>Модель слишком простая, не уловила связей</td></tr>
+                        <tr><td class="term">Смещение</td><td>Bias</td><td>Систематическая ошибка простой модели</td></tr>
+                        <tr><td class="term">Разброс</td><td>Variance</td><td>Чувствительность сложной модели к данным</td></tr>
+                        <tr><td class="term">Гиперпараметр</td><td>Hyperparameter</td><td>Параметр, задаваемый человеком до обучения</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -609,7 +493,7 @@
         }
     </script>
 
-  <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
+   <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
 <nav class="lecture-nav" id="lectureNav">
     <div class="nav-progress" id="navProgress" style="width: 0%;"></div>
     <a href="Лекция (N-1).html" class="nav-btn-arrow" id="prevBtn">
@@ -620,7 +504,7 @@
         </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
@@ -641,7 +525,7 @@
     // =========================================================
     // НАСТРОЙКИ
     // =========================================================
-    const TOTAL_LECTURES = 25;                         // всего лекций в курсе
+    const TOTAL_LECTURES = 26;                         // всего лекций в курсе
     const totalDurationMs = (22 * 60 + 30) * 1000;     // длительность автопрокрутки
     const autoNextDelayMs = 2000;                      // задержка автоперехода
     const AUTOSTART_PARAM = 'autostart';
@@ -650,7 +534,7 @@
     // ОПРЕДЕЛЕНИЕ НОМЕРА ТЕКУЩЕЙ ЛЕКЦИИ
     // =========================================================
     const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-    let currentLecture = 13;
+    let currentLecture = 12;
 
     // 1) Пытаемся извлечь номер из имени файла "Лекция 7.html"
     const match = fileName.match(/Лекция\s*(\d+)\.html/i);

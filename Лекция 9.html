@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 9. Визуализация в аналитике: типы диаграмм для описательного анализа</title>
+    <title>Лекция 9. Качество данных и ETL/ELT</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
@@ -33,14 +33,20 @@
         .stat-box .stat-icon { font-size: 26px; }
         .stat-box .stat-number { font-size: 13px; font-weight: 900; margin-top: 4px; }
         .stat-box .stat-label { font-size: 10.5px; color: #4a5568; margin-top: 2px; line-height: 1.3; }
-        .stat-box.c1 { background: #ebf8ff; border-color: #90cdf4; }
-        .stat-box.c1 .stat-number { color: #2b6cb0; }
-        .stat-box.c2 { background: #fffaf0; border-color: #fbd38d; }
-        .stat-box.c2 .stat-number { color: #975a16; }
-        .stat-box.c3 { background: #f0fff4; border-color: #9ae6b4; }
-        .stat-box.c3 .stat-number { color: #276749; }
-        .stat-box.c4 { background: #faf5ff; border-color: #d6bcfa; }
-        .stat-box.c4 .stat-number { color: #553c9a; }
+        .stat-box.s1 { background: #ebf8ff; border-color: #90cdf4; }
+        .stat-box.s1 .stat-number { color: #2b6cb0; }
+        .stat-box.s2 { background: #fffaf0; border-color: #fbd38d; }
+        .stat-box.s2 .stat-number { color: #975a16; }
+        .stat-box.s3 { background: #f0fff4; border-color: #9ae6b4; }
+        .stat-box.s3 .stat-number { color: #276749; }
+        .stat-box.s4 { background: #faf5ff; border-color: #d6bcfa; }
+        .stat-box.s4 .stat-number { color: #553c9a; }
+        .stat-box.s5 { background: #fff5f5; border-color: #fc8181; }
+        .stat-box.s5 .stat-number { color: #9b2c2c; }
+
+        .formula-box { background: linear-gradient(135deg, #1a202c, #2d3748, #1a365d); background-size: 200% 200%; color: #edf2f7; padding: 16px 20px; border-radius: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .formula-main { font-family: 'Courier New', monospace; font-size: 13.5px; letter-spacing: 0.5px; color: #90cdf4; }
+        .formula-example { font-size: 11.5px; color: #cbd5e0; margin-top: 8px; line-height: 1.5; }
 
         .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; font-weight: 500; }
         .tag.green { background: #f0fff4; color: #276749; }
@@ -51,27 +57,23 @@
         .callout { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; }
         .callout strong { color: #92400e; font-size: 13px; }
         .callout p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.45; }
-
         .callout.warn { background: #fff5f5; border-left-color: #e53e3e; }
         .callout.warn strong { color: #9b2c2c; }
         .callout.warn p { color: #742a2a; }
-
         .callout.ok { background: #f0fff4; border-left-color: #38a169; }
         .callout.ok strong { color: #276749; }
         .callout.ok p { color: #22543d; }
+
+        .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
+        .compare-table td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
+        .compare-table tr:nth-child(even) td { background: #f7fafc; }
 
         .role-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
         .role-table th { background: #1a365d; color: white; padding: 8px 10px; text-align: left; font-weight: 600; }
         .role-table td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
         .role-table tr:nth-child(even) td { background: #f7fafc; }
         .role-table .role-emoji { font-size: 16px; }
-        .role-table .chart-cell { font-size: 14px; letter-spacing: 2px; }
-
-        .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
-        .compare-table td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #2d3748; vertical-align: top; }
-        .compare-table tr:nth-child(even) td { background: #f7fafc; }
-        .compare-table .group-row td { background: #ebf8ff; font-weight: bold; color: #1a365d; }
 
         .axis { stroke: #4a5568; stroke-width: 1.5; }
         .grid-line { stroke: #e2e8f0; stroke-width: 0.8; }
@@ -81,6 +83,12 @@
         .label-tiny { font-family: 'Segoe UI', sans-serif; font-size: 8.5px; fill: #718096; }
         .label-white { font-family: 'Segoe UI', sans-serif; font-size: 10.5px; fill: #ffffff; font-weight: 600; }
         .label-white-sm { font-family: 'Segoe UI', sans-serif; font-size: 8.5px; fill: #ffffff; opacity: 0.9; }
+
+        .step-card { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+        .step-card .step-num { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #3182ce; color: white; font-weight: bold; text-align: center; line-height: 26px; font-size: 13px; margin-bottom: 6px; }
+        .step-card h5 { font-size: 12.5px; color: #1a365d; margin-bottom: 4px; }
+        .step-card p { font-size: 11px; color: #4a5568; line-height: 1.4; }
+        .step-card code { font-family: 'Courier New', monospace; font-size: 10.5px; background: #edf2f7; padding: 1px 5px; border-radius: 3px; color: #1a365d; }
 
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
@@ -99,6 +107,7 @@
         .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
+        .lecture-text code { font-family: 'Courier New', monospace; background: #2d3748; padding: 1px 5px; border-radius: 3px; color: #fbd38d; font-size: 12.5px; }
 
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
         .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
@@ -107,9 +116,9 @@
         .dark-table td { padding: 6px 9px; border-bottom: 1px solid #2d3748; color: #cbd5e0; vertical-align: top; line-height: 1.4; }
         .dark-table tr:nth-child(even) td { background: #2a3242; }
         .dark-table .term { font-weight: bold; color: #90cdf4; white-space: nowrap; }
+        .dark-table code { font-family: 'Courier New', monospace; background: #1a202c; padding: 1px 5px; border-radius: 3px; color: #fbd38d; font-size: 11px; }
         .dark-block ol { margin: 0 0 12px 18px; padding: 0; font-size: 12px; color: #cbd5e0; line-height: 1.5; }
         .dark-block ol li { margin-bottom: 5px; }
-        .dark-block .src-group { font-weight: bold; color: #fbd38d; font-size: 12px; margin: 12px 0 6px; }
 
         .lecture-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-top: 2px solid rgba(255, 255, 255, 0.08); padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; z-index: 9999; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25); font-family: 'Segoe UI', Tahoma, sans-serif; }
         .lecture-nav .nav-progress { position: absolute; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); border-radius: 0 3px 3px 0; }
@@ -133,708 +142,354 @@
             .grid-2, .grid-3, .grid-4, .stat-grid { grid-template-columns: 1fr; }
         }
 
-        @keyframes pulseBar {
-            0%, 100% { fill-opacity: 1; }
-            50% { fill-opacity: 0.7; }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
-        .pulse-bar { animation: pulseBar 2s ease-in-out infinite; }
+        .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        @keyframes drawLine {
+            from { stroke-dashoffset: 420; }
+            to   { stroke-dashoffset: 0; }
+        }
+        @keyframes gradientMove {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 0 0 rgba(49,130,206,0); }
+            50%      { box-shadow: 0 0 16px rgba(49,130,206,0.45); }
+        }
+
+        .slide-body > * { opacity: 0; animation: fadeInUp 0.7s ease forwards; }
+        .slide-body > *:nth-child(1)  { animation-delay: 0.03s; }
+        .slide-body > *:nth-child(2)  { animation-delay: 0.09s; }
+        .slide-body > *:nth-child(3)  { animation-delay: 0.15s; }
+        .slide-body > *:nth-child(4)  { animation-delay: 0.21s; }
+        .slide-body > *:nth-child(5)  { animation-delay: 0.27s; }
+        .slide-body > *:nth-child(6)  { animation-delay: 0.33s; }
+        .slide-body > *:nth-child(7)  { animation-delay: 0.39s; }
+        .slide-body > *:nth-child(8)  { animation-delay: 0.45s; }
+        .slide-body > *:nth-child(9)  { animation-delay: 0.51s; }
+        .slide-body > *:nth-child(10) { animation-delay: 0.57s; }
+        .slide-body > *:nth-child(11) { animation-delay: 0.63s; }
+        .slide-body > *:nth-child(12) { animation-delay: 0.69s; }
+
+        .stat-box { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .stat-box:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(0,0,0,0.10); }
+        .viz-card, .step-card, .chart-box { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+        .viz-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0,0,0,0.09); }
+        .step-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,0.08); border-color: #90cdf4; }
+        .formula-box { animation: gradientMove 9s ease infinite, softGlow 4s ease-in-out infinite; }
+        .formula-main { animation: fadeIn 1.2s ease both 0.5s; }
+        .formula-example { animation: fadeIn 1.2s ease both 0.9s; }
+
+        .svg-draw { stroke-dasharray: 420; stroke-dashoffset: 420; animation: drawLine 1.8s ease forwards 0.4s; }
+        .svg-draw-slow { stroke-dasharray: 420; stroke-dashoffset: 420; animation: drawLine 2.4s ease forwards 0.6s; }
+        .svg-fade { opacity: 0; animation: fadeIn 1s ease forwards 1.1s; }
+        .svg-fade-2 { opacity: 0; animation: fadeIn 1s ease forwards 1.5s; }
+
+        .lecture-text h3, .lecture-text h4 { animation: fadeIn 0.6s ease both; }
+        .lecture-text p { animation: fadeIn 0.6s ease both; }
+        .role-table tbody tr, .compare-table tbody tr, .dark-table tbody tr { animation: fadeIn 0.5s ease both; }
+        .role-table tbody tr:nth-child(2), .compare-table tbody tr:nth-child(2) { animation-delay: 0.06s; }
+        .role-table tbody tr:nth-child(3), .compare-table tbody tr:nth-child(3) { animation-delay: 0.12s; }
+        .role-table tbody tr:nth-child(4), .compare-table tbody tr:nth-child(4) { animation-delay: 0.18s; }
+        .role-table tbody tr:nth-child(5), .compare-table tbody tr:nth-child(5) { animation-delay: 0.24s; }
+        .role-table tbody tr:nth-child(6) { animation-delay: 0.30s; }
+        .role-table tbody tr:nth-child(7) { animation-delay: 0.36s; }
+        .role-table tbody tr:nth-child(8) { animation-delay: 0.42s; }
     </style>
 </head>
 <body>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ: ЭКРАН ДЛЯ СТУДЕНТОВ -->
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <div class="student-view">
         <div class="slide-header">
-            Лекция 9. Визуализация в аналитике: типы диаграмм для описательного анализа
+            Лекция 9. Качество данных и ETL/ELT
         </div>
 
         <div class="slide-body">
 
             <!-- HERO -->
-            <div class="chart-box" style="background: #ebf8ff; border-color: #90cdf4;">
-                <strong style="color: #2b6cb0;">🎯 Главная идея</strong>
-                <p>Визуализация — это не украшение, а <strong>инструмент анализа и коммуникации</strong>. Хорошая диаграмма помогает увидеть закономерность за пять секунд. Плохая — скрывает её или искажает. Главное правило: <strong>для каждого вопроса — свой тип диаграммы</strong>. Не бывает «универсального графика».</p>
+            <div class="chart-box" style="background: #faf5ff; border-color: #d6bcfa;">
+                <strong style="color: #553c9a;">🎯 Главная идея</strong>
+                <p>Грязные данные не падают с ошибкой. Они проходят через пайплайн молча. Они портят отчёты, ломают модели и подрывают доверие к аналитике. <strong>Валидация — это не накладные расходы, а страховка.</strong> На очистку уходит от 60 до 80% времени аналитика, и это время не потрачено зря.</p>
             </div>
 
-            <!-- 6 ГРУПП ДИАГРАММ -->
-            <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">📊 Шесть групп диаграмм для описательного анализа</div>
-                <div class="stat-grid">
-                    <div class="stat-box c1">
-                        <div class="stat-icon">📊</div>
-                        <div class="stat-number">Сравнение</div>
-                        <div class="stat-label">bar chart · сгруппированная · накопленная</div>
-                    </div>
-                    <div class="stat-box c2">
-                        <div class="stat-icon">🥧</div>
-                        <div class="stat-number">Доли</div>
-                        <div class="stat-label">pie chart · donut · treemap · waffle</div>
-                    </div>
-                    <div class="stat-box c3">
-                        <div class="stat-icon">📈</div>
-                        <div class="stat-number">Динамика</div>
-                        <div class="stat-label">line chart · area · candlestick</div>
-                    </div>
-                    <div class="stat-box c4">
-                        <div class="stat-icon">📦</div>
-                        <div class="stat-number">Распределение</div>
-                        <div class="stat-label">histogram · box plot · violin · density</div>
-                    </div>
-                    <div class="stat-box c1">
-                        <div class="stat-icon">🔵</div>
-                        <div class="stat-number">Связь</div>
-                        <div class="stat-label">scatter · bubble · heatmap</div>
-                    </div>
-                    <div class="stat-box c2">
-                        <div class="stat-icon">🗺️</div>
-                        <div class="stat-number">Пространство</div>
-                        <div class="stat-label">choropleth · dot map · bubble map</div>
-                    </div>
-                </div>
+            <!-- КЛЮЧЕВЫЕ ЦИФРЫ -->
+            <div class="stat-grid">
+                <div class="stat-box s1"><div class="stat-icon">⏱️</div><div class="stat-number">60–80%</div><div class="stat-label">времени уходит на очистку</div></div>
+                <div class="stat-box s2"><div class="stat-icon">⚠️</div><div class="stat-number">4 типа</div><div class="stat-label">проблем качества данных</div></div>
+                <div class="stat-box s3"><div class="stat-icon">🧩</div><div class="stat-number">3 стратегии</div><div class="stat-label">обработки пропусков</div></div>
+                <div class="stat-box s4"><div class="stat-icon">📐</div><div class="stat-number">2 метода</div><div class="stat-label">поиска выбросов</div></div>
+                <div class="stat-box s5"><div class="stat-icon">🔄</div><div class="stat-number">ETL vs ELT</div><div class="stat-label">два подхода к пайплайнам</div></div>
+                <div class="stat-box s1"><div class="stat-icon">🛠️</div><div class="stat-number">4 инструмента</div><div class="stat-label">в работе</div></div>
             </div>
 
-            <!-- БЛОК 1: СТОЛБИКОВЫЕ ДИАГРАММЫ -->
+            <!-- ФОРМУЛА -->
+            <div class="formula-box">
+                <div class="formula-main">Понять данные → проверить → задокументировать → автоматизировать</div>
+                <div class="formula-example">Порядок важнее инструмента: сначала вопрос, потом метод</div>
+            </div>
+
+            <!-- БЛОК 1: ТИПЫ ПРОБЛЕМ -->
             <div class="viz-card">
-                <div class="viz-title">📊 Блок 1. Столбиковые диаграммы: четыре разновидности</div>
-                <div class="grid-4">
-
-                    <!-- Vertical bar -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px; text-align: center;">Вертикальная</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <!-- Bars: продажи по категориям -->
-                            <rect x="30" y="60" width="20" height="80" fill="#4299e1" rx="2"/>
-                            <rect x="55" y="40" width="20" height="100" fill="#4299e1" rx="2"/>
-                            <rect x="80" y="85" width="20" height="55" fill="#4299e1" rx="2"/>
-                            <rect x="105" y="55" width="20" height="85" fill="#4299e1" rx="2"/>
-                            <rect x="130" y="95" width="20" height="45" fill="#4299e1" rx="2"/>
-                            <rect x="155" y="70" width="20" height="70" fill="#4299e1" rx="2"/>
-                            <text x="40" y="155" text-anchor="middle" class="label-tiny">А</text>
-                            <text x="65" y="155" text-anchor="middle" class="label-tiny">Б</text>
-                            <text x="90" y="155" text-anchor="middle" class="label-tiny">В</text>
-                            <text x="115" y="155" text-anchor="middle" class="label-tiny">Г</text>
-                            <text x="140" y="155" text-anchor="middle" class="label-tiny">Д</text>
-                            <text x="165" y="155" text-anchor="middle" class="label-tiny">Е</text>
-                        </svg>
+                <div class="viz-title">⚠️ Блок 1. Четыре типа проблем качества данных</div>
+                <div class="grid-2">
+                    <div class="step-card">
+                        <h5>🕳️ Пропуски (missing values)</h5>
+                        <p>Пустые поля, значения <code>NULL</code>, пустые строки. Бывают и замаскированные: число <code>-999</code> вместо возраста или строка «неизвестно» в числовом столбце.</p>
+                        <span class="tag red">искажают расчёты</span>
                     </div>
-
-                    <!-- Horizontal bar -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px; text-align: center;">Горизонтальная</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="30" y1="10" x2="30" y2="150" class="axis"/>
-                            <line x1="30" y1="150" x2="190" y2="150" class="axis"/>
-                            <rect x="30" y="20" width="120" height="16" fill="#38a169" rx="2"/>
-                            <rect x="30" y="45" width="80" height="16" fill="#38a169" rx="2"/>
-                            <rect x="30" y="70" width="140" height="16" fill="#38a169" rx="2"/>
-                            <rect x="30" y="95" width="60" height="16" fill="#38a169" rx="2"/>
-                            <rect x="30" y="120" width="100" height="16" fill="#38a169" rx="2"/>
-                            <text x="155" y="33" class="label-tiny">Канал А</text>
-                            <text x="115" y="58" class="label-tiny">Канал Б</text>
-                            <text x="175" y="83" class="label-tiny">Канал В</text>
-                            <text x="95" y="108" class="label-tiny">Канал Г</text>
-                            <text x="135" y="133" class="label-tiny">Канал Д</text>
-                        </svg>
+                    <div class="step-card">
+                        <h5>👥 Дубликаты (duplicates)</h5>
+                        <p>Повторные записи после слияния источников, повторной загрузки или ошибок ввода. Один клиент превращается в двух.</p>
+                        <span class="tag orange">завышают метрики</span>
                     </div>
-
-                    <!-- Grouped bar -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px; text-align: center;">Сгруппированная</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <!-- 3 groups, 2 bars each -->
-                            <rect x="30" y="70" width="15" height="70" fill="#4299e1" rx="2"/>
-                            <rect x="48" y="50" width="15" height="90" fill="#ed8936" rx="2"/>
-                            <rect x="80" y="85" width="15" height="55" fill="#4299e1" rx="2"/>
-                            <rect x="98" y="65" width="15" height="75" fill="#ed8936" rx="2"/>
-                            <rect x="130" y="60" width="15" height="80" fill="#4299e1" rx="2"/>
-                            <rect x="148" y="90" width="15" height="50" fill="#ed8936" rx="2"/>
-                            <text x="46" y="155" text-anchor="middle" class="label-tiny">I кв</text>
-                            <text x="96" y="155" text-anchor="middle" class="label-tiny">II кв</text>
-                            <text x="146" y="155" text-anchor="middle" class="label-tiny">III кв</text>
-                            <rect x="120" y="15" width="8" height="8" fill="#4299e1"/>
-                            <text x="132" y="22" class="label-tiny">план</text>
-                            <rect x="155" y="15" width="8" height="8" fill="#ed8936"/>
-                            <text x="167" y="22" class="label-tiny">факт</text>
-                        </svg>
+                    <div class="step-card">
+                        <h5>📈 Выбросы (outliers)</h5>
+                        <p>Значения, резко отличающиеся от основной массы. Не всегда ошибка: крупная сделка среди мелких — реальный случай.</p>
+                        <span class="tag purple">искажают средние</span>
                     </div>
-
-                    <!-- Stacked bar -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px; text-align: center;">С накоплением</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <!-- Stacked bars -->
-                            <rect x="35" y="40" width="22" height="50" fill="#4299e1"/>
-                            <rect x="35" y="90" width="22" height="30" fill="#ed8936"/>
-                            <rect x="35" y="120" width="22" height="20" fill="#38a169"/>
-                            <rect x="75" y="55" width="22" height="45" fill="#4299e1"/>
-                            <rect x="75" y="100" width="22" height="25" fill="#ed8936"/>
-                            <rect x="75" y="125" width="22" height="15" fill="#38a169"/>
-                            <rect x="115" y="70" width="22" height="35" fill="#4299e1"/>
-                            <rect x="115" y="105" width="22" height="20" fill="#ed8936"/>
-                            <rect x="115" y="125" width="22" height="15" fill="#38a169"/>
-                            <rect x="155" y="45" width="22" height="55" fill="#4299e1"/>
-                            <rect x="155" y="100" width="22" height="25" fill="#ed8936"/>
-                            <rect x="155" y="125" width="22" height="15" fill="#38a169"/>
-                            <rect x="35" y="10" width="8" height="8" fill="#4299e1"/>
-                            <text x="47" y="17" class="label-tiny">ЗП</text>
-                            <rect x="75" y="10" width="8" height="8" fill="#ed8936"/>
-                            <text x="87" y="17" class="label-tiny">аренда</text>
-                            <rect x="130" y="10" width="8" height="8" fill="#38a169"/>
-                            <text x="142" y="17" class="label-tiny">проч.</text>
-                        </svg>
+                    <div class="step-card">
+                        <h5>🔀 Несогласованные форматы</h5>
+                        <p>Даты в форматах <code>DD.MM.YYYY</code> и <code>MM/DD/YYYY</code> в одном столбце, телефоны с плюсом и без, разный регистр, лишние пробелы. Ломают JOIN и фильтры.</p>
+                        <span class="tag">ломают связи</span>
                     </div>
                 </div>
-                <div class="viz-caption">
-                    <strong>Вертикальная</strong> — классика для сравнения категорий. <strong>Горизонтальная</strong> — когда категорий много или названия длинные. <strong>Сгруппированная</strong> — сравнение по двум измерениям (например, план/факт). <strong>С накоплением</strong> — общая сумма и её состав одновременно.
-                </div>
+                <div class="viz-caption">Эти четыре проблемы редко существуют изолированно. Поэтому очистка данных — это не один шаг, а <strong>последовательность осознанных решений</strong>.</div>
             </div>
 
-            <!-- БЛОК 2: КРУГОВЫЕ И АЛЬТЕРНАТИВЫ -->
+            <!-- БЛОК 2: ПРОПУСКИ -->
             <div class="viz-card">
-                <div class="viz-title">🥧 Блок 2. Круговые диаграммы и их альтернативы</div>
-                <div class="grid-4">
-
-                    <!-- Pie -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #975a16; margin-bottom: 4px; text-align: center;">Круговая</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <circle cx="100" cy="80" r="55" fill="#f7fafc" stroke="#a0aec0"/>
-                            <!-- Sectors -->
-                            <path d="M 100 80 L 100 25 A 55 55 0 0 1 148 55 Z" fill="#4299e1"/>
-                            <path d="M 100 80 L 148 55 A 55 55 0 0 1 148 105 Z" fill="#ed8936"/>
-                            <path d="M 100 80 L 148 105 A 55 55 0 0 1 100 135 Z" fill="#38a169"/>
-                            <path d="M 100 80 L 100 135 A 55 55 0 0 1 52 105 Z" fill="#805ad5"/>
-                            <path d="M 100 80 L 52 105 A 55 55 0 0 1 52 55 Z" fill="#d69e2e"/>
-                            <text x="120" y="50" class="label-tiny">40%</text>
-                            <text x="140" y="85" class="label-tiny">25%</text>
-                            <text x="115" y="120" class="label-tiny">20%</text>
-                            <text x="65" y="110" class="label-tiny">10%</text>
-                            <text x="65" y="60" class="label-tiny">5%</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">максимум 5 категорий</div>
-                    </div>
-
-                    <!-- Donut -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #975a16; margin-bottom: 4px; text-align: center;">Кольцевая</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <circle cx="100" cy="80" r="55" fill="#f7fafc" stroke="#a0aec0"/>
-                            <path d="M 100 80 L 100 25 A 55 55 0 0 1 148 55 Z" fill="#4299e1"/>
-                            <path d="M 100 80 L 148 55 A 55 55 0 0 1 148 105 Z" fill="#ed8936"/>
-                            <path d="M 100 80 L 148 105 A 55 55 0 0 1 100 135 Z" fill="#38a169"/>
-                            <path d="M 100 80 L 100 135 A 55 55 0 0 1 52 105 Z" fill="#805ad5"/>
-                            <circle cx="100" cy="80" r="28" fill="#ffffff"/>
-                            <text x="100" y="78" text-anchor="middle" class="label-strong" style="font-size: 13px;">100%</text>
-                            <text x="100" y="92" text-anchor="middle" class="label-tiny">всего</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">плюс метрика в центре</div>
-                    </div>
-
-                    <!-- Treemap -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #975a16; margin-bottom: 4px; text-align: center;">Древовидная</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <rect x="10" y="10" width="80" height="90" fill="#4299e1" stroke="#ffffff" stroke-width="2"/>
-                            <text x="50" y="55" text-anchor="middle" class="label-white">40%</text>
-                            <rect x="92" y="10" width="50" height="90" fill="#ed8936" stroke="#ffffff" stroke-width="2"/>
-                            <text x="117" y="55" text-anchor="middle" class="label-white">25%</text>
-                            <rect x="144" y="10" width="46" height="50" fill="#38a169" stroke="#ffffff" stroke-width="2"/>
-                            <text x="167" y="37" text-anchor="middle" class="label-white-sm">20%</text>
-                            <rect x="144" y="62" width="46" height="38" fill="#805ad5" stroke="#ffffff" stroke-width="2"/>
-                            <text x="167" y="83" text-anchor="middle" class="label-white-sm">10%</text>
-                            <rect x="10" y="102" width="180" height="48" fill="#d69e2e" stroke="#ffffff" stroke-width="2"/>
-                            <text x="100" y="130" text-anchor="middle" class="label-white-sm">5% — категория с длинным названием</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">для многих категорий</div>
-                    </div>
-
-                    <!-- Waffle -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #975a16; margin-bottom: 4px; text-align: center;">Вафля</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <!-- 10x10 grid -->
-                            <g>
-                                <rect x="20" y="15" width="14" height="12" fill="#4299e1"/><rect x="36" y="15" width="14" height="12" fill="#4299e1"/><rect x="52" y="15" width="14" height="12" fill="#4299e1"/><rect x="68" y="15" width="14" height="12" fill="#4299e1"/><rect x="84" y="15" width="14" height="12" fill="#4299e1"/><rect x="100" y="15" width="14" height="12" fill="#4299e1"/><rect x="116" y="15" width="14" height="12" fill="#4299e1"/><rect x="132" y="15" width="14" height="12" fill="#4299e1"/><rect x="148" y="15" width="14" height="12" fill="#4299e1"/><rect x="164" y="15" width="14" height="12" fill="#4299e1"/>
-                                <rect x="20" y="29" width="14" height="12" fill="#4299e1"/><rect x="36" y="29" width="14" height="12" fill="#4299e1"/><rect x="52" y="29" width="14" height="12" fill="#4299e1"/><rect x="68" y="29" width="14" height="12" fill="#4299e1"/><rect x="84" y="29" width="14" height="12" fill="#4299e1"/><rect x="100" y="29" width="14" height="12" fill="#4299e1"/><rect x="116" y="29" width="14" height="12" fill="#4299e1"/><rect x="132" y="29" width="14" height="12" fill="#4299e1"/><rect x="148" y="29" width="14" height="12" fill="#4299e1"/><rect x="164" y="29" width="14" height="12" fill="#4299e1"/>
-                                <rect x="20" y="43" width="14" height="12" fill="#4299e1"/><rect x="36" y="43" width="14" height="12" fill="#4299e1"/><rect x="52" y="43" width="14" height="12" fill="#4299e1"/><rect x="68" y="43" width="14" height="12" fill="#4299e1"/><rect x="84" y="43" width="14" height="12" fill="#4299e1"/><rect x="100" y="43" width="14" height="12" fill="#4299e1"/><rect x="116" y="43" width="14" height="12" fill="#ed8936"/><rect x="132" y="43" width="14" height="12" fill="#ed8936"/><rect x="148" y="43" width="14" height="12" fill="#ed8936"/><rect x="164" y="43" width="14" height="12" fill="#ed8936"/>
-                                <rect x="20" y="57" width="14" height="12" fill="#4299e1"/><rect x="36" y="57" width="14" height="12" fill="#4299e1"/><rect x="52" y="57" width="14" height="12" fill="#4299e1"/><rect x="68" y="57" width="14" height="12" fill="#4299e1"/><rect x="84" y="57" width="14" height="12" fill="#ed8936"/><rect x="100" y="57" width="14" height="12" fill="#ed8936"/><rect x="116" y="57" width="14" height="12" fill="#ed8936"/><rect x="132" y="57" width="14" height="12" fill="#ed8936"/><rect x="148" y="57" width="14" height="12" fill="#38a169"/><rect x="164" y="57" width="14" height="12" fill="#38a169"/>
-                                <rect x="20" y="71" width="14" height="12" fill="#4299e1"/><rect x="36" y="71" width="14" height="12" fill="#4299e1"/><rect x="52" y="71" width="14" height="12" fill="#ed8936"/><rect x="68" y="71" width="14" height="12" fill="#ed8936"/><rect x="84" y="71" width="14" height="12" fill="#ed8936"/><rect x="100" y="71" width="14" height="12" fill="#38a169"/><rect x="116" y="71" width="14" height="12" fill="#38a169"/><rect x="132" y="71" width="14" height="12" fill="#805ad5"/><rect x="148" y="71" width="14" height="12" fill="#805ad5"/><rect x="164" y="71" width="14" height="12" fill="#805ad5"/>
-                                <rect x="20" y="85" width="14" height="12" fill="#ed8936"/><rect x="36" y="85" width="14" height="12" fill="#ed8936"/><rect x="52" y="85" width="14" height="12" fill="#38a169"/><rect x="68" y="85" width="14" height="12" fill="#38a169"/><rect x="84" y="85" width="14" height="12" fill="#805ad5"/><rect x="100" y="85" width="14" height="12" fill="#805ad5"/><rect x="116" y="85" width="14" height="12" fill="#d69e2e"/><rect x="132" y="85" width="14" height="12" fill="#d69e2e"/><rect x="148" y="85" width="14" height="12" fill="#d69e2e"/><rect x="164" y="85" width="14" height="12" fill="#d69e2e"/>
-                                <rect x="20" y="99" width="14" height="12" fill="#38a169"/><rect x="36" y="99" width="14" height="12" fill="#38a169"/><rect x="52" y="99" width="14" height="12" fill="#805ad5"/><rect x="68" y="99" width="14" height="12" fill="#805ad5"/><rect x="84" y="99" width="14" height="12" fill="#d69e2e"/><rect x="100" y="99" width="14" height="12" fill="#d69e2e"/><rect x="116" y="99" width="14" height="12" fill="#d69e2e"/><rect x="132" y="99" width="14" height="12" fill="#e2e8f0"/><rect x="148" y="99" width="14" height="12" fill="#e2e8f0"/><rect x="164" y="99" width="14" height="12" fill="#e2e8f0"/>
-                                <rect x="20" y="113" width="14" height="12" fill="#805ad5"/><rect x="36" y="113" width="14" height="12" fill="#d69e2e"/><rect x="52" y="113" width="14" height="12" fill="#d69e2e"/><rect x="68" y="113" width="14" height="12" fill="#e2e8f0"/><rect x="84" y="113" width="14" height="12" fill="#e2e8f0"/><rect x="100" y="113" width="14" height="12" fill="#e2e8f0"/><rect x="116" y="113" width="14" height="12" fill="#e2e8f0"/><rect x="132" y="113" width="14" height="12" fill="#e2e8f0"/><rect x="148" y="113" width="14" height="12" fill="#e2e8f0"/><rect x="164" y="113" width="14" height="12" fill="#e2e8f0"/>
-                                <rect x="20" y="127" width="14" height="12" fill="#d69e2e"/><rect x="36" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="52" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="68" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="84" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="100" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="116" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="132" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="148" y="127" width="14" height="12" fill="#e2e8f0"/><rect x="164" y="127" width="14" height="12" fill="#e2e8f0"/>
-                            </g>
-                            <text x="100" y="153" text-anchor="middle" class="label-tiny">1 клетка = 1%</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">честное восприятие</div>
-                    </div>
-                </div>
-                <div class="viz-caption">
-                    <strong>Круговая</strong> — только для 2–5 категорий с явно разными долями. <strong>Кольцевая</strong> — то же плюс метрика в центре. <strong>Древовидная карта</strong> — для многих категорий, площадь = значение. <strong>Вафля</strong> — точное восприятие долей, но для сложных данных не подходит. <span class="tag red">Правило</span> Более 5 категорий или близкие доли → используйте горизонтальную столбиковую диаграмму.
-                </div>
-            </div>
-
-            <!-- БЛОК 3: ЛИНЕЙНЫЕ ГРАФИКИ -->
-            <div class="viz-card">
-                <div class="viz-title">📈 Блок 3. Линейные графики: динамика во времени</div>
+                <div class="viz-title">🧩 Блок 2. Три стратегии обработки пропусков</div>
                 <div class="grid-3">
-
-                    <!-- Line chart -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #276749; margin-bottom: 4px; text-align: center;">Линейный график</div>
-                        <svg viewBox="0 0 220 160" width="100%">
-                            <rect x="0" y="0" width="220" height="160" fill="#ffffff"/>
-                            <line x1="30" y1="140" x2="210" y2="140" class="axis"/>
-                            <line x1="30" y1="20" x2="30" y2="140" class="axis"/>
-                            <path d="M 40 110 L 65 90 L 90 100 L 115 60 L 140 70 L 165 45 L 190 35 L 205 30"
-                                  fill="none" stroke="#38a169" stroke-width="2.5"/>
-                            <circle cx="40" cy="110" r="3" fill="#38a169"/>
-                            <circle cx="65" cy="90" r="3" fill="#38a169"/>
-                            <circle cx="90" cy="100" r="3" fill="#38a169"/>
-                            <circle cx="115" cy="60" r="3" fill="#38a169"/>
-                            <circle cx="140" cy="70" r="3" fill="#38a169"/>
-                            <circle cx="165" cy="45" r="3" fill="#38a169"/>
-                            <circle cx="190" cy="35" r="3" fill="#38a169"/>
-                            <text x="40" y="155" text-anchor="middle" class="label-tiny">Янв</text>
-                            <text x="90" y="155" text-anchor="middle" class="label-tiny">Мар</text>
-                            <text x="140" y="155" text-anchor="middle" class="label-tiny">Май</text>
-                            <text x="190" y="155" text-anchor="middle" class="label-tiny">Июл</text>
-                        </svg>
+                    <div class="step-card">
+                        <div class="step-num">1</div>
+                        <h5>Удаление</h5>
+                        <p>Анализ полных случаев (complete-case analysis). Просто, но есть цена: потеря информации и риск смещения выборки, если пропуски не случайны.</p>
                     </div>
-
-                    <!-- Area -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #276749; margin-bottom: 4px; text-align: center;">Площадная</div>
-                        <svg viewBox="0 0 220 160" width="100%">
-                            <rect x="0" y="0" width="220" height="160" fill="#ffffff"/>
-                            <line x1="30" y1="140" x2="210" y2="140" class="axis"/>
-                            <line x1="30" y1="20" x2="30" y2="140" class="axis"/>
-                            <path d="M 40 110 L 65 90 L 90 100 L 115 60 L 140 70 L 165 45 L 190 35 L 205 30 L 205 140 L 40 140 Z"
-                                  fill="#9ae6b4" fill-opacity="0.5"/>
-                            <path d="M 40 110 L 65 90 L 90 100 L 115 60 L 140 70 L 165 45 L 190 35 L 205 30"
-                                  fill="none" stroke="#38a169" stroke-width="2"/>
-                        </svg>
+                    <div class="step-card">
+                        <div class="step-num">2</div>
+                        <h5>Простые статистики</h5>
+                        <p>Среднее (mean) для непрерывных величин, мода (mode) для категориальных. Быстро, но сжимает распределение и занижает корреляцию.</p>
                     </div>
-
-                    <!-- Candlestick -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #276749; margin-bottom: 4px; text-align: center;">Свечной</div>
-                        <svg viewBox="0 0 220 160" width="100%">
-                            <rect x="0" y="0" width="220" height="160" fill="#ffffff"/>
-                            <line x1="30" y1="140" x2="210" y2="140" class="axis"/>
-                            <line x1="30" y1="20" x2="30" y2="140" class="axis"/>
-                            <!-- Candles: high, low, open, close -->
-                            <line x1="50" y1="40" x2="50" y2="120" stroke="#4a5568" stroke-width="1"/>
-                            <rect x="43" y="60" width="14" height="40" fill="#38a169"/>
-                            <line x1="80" y1="50" x2="80" y2="130" stroke="#4a5568" stroke-width="1"/>
-                            <rect x="73" y="70" width="14" height="30" fill="#e53e3e"/>
-                            <line x1="110" y1="35" x2="110" y2="115" stroke="#4a5568" stroke-width="1"/>
-                            <rect x="103" y="55" width="14" height="45" fill="#38a169"/>
-                            <line x1="140" y1="30" x2="140" y2="100" stroke="#4a5568" stroke-width="1"/>
-                            <rect x="133" y="50" width="14" height="30" fill="#38a169"/>
-                            <line x1="170" y1="20" x2="170" y2="90" stroke="#4a5568" stroke-width="1"/>
-                            <rect x="163" y="40" width="14" height="35" fill="#38a169"/>
-                            <text x="55" y="155" text-anchor="middle" class="label-tiny">Пн</text>
-                            <text x="85" y="155" text-anchor="middle" class="label-tiny">Вт</text>
-                            <text x="115" y="155" text-anchor="middle" class="label-tiny">Ср</text>
-                            <text x="145" y="155" text-anchor="middle" class="label-tiny">Чт</text>
-                            <text x="175" y="155" text-anchor="middle" class="label-tiny">Пт</text>
-                        </svg>
+                    <div class="step-card">
+                        <div class="step-num">3</div>
+                        <h5>Модели</h5>
+                        <p>Регрессия (regression) или градиентный бустинг (gradient boosting) предсказывают пропуск по остальным признакам. Сложнее, но сохраняет связи.</p>
                     </div>
                 </div>
-                <div class="viz-caption">
-                    <strong>Линейный</strong> — тренд и колебания. <strong>Площадная</strong> — акцент на объёме. <strong>Свечной</strong> — цена открытия/закрытия, максимум/минимум для финансовых данных. <span class="tag red">Ошибка</span> Больше 5 линий — «спагетти-график», читать невозможно.
+                <div class="callout warn" style="margin-top: 10px;">
+                    <strong>⚠️ Важно</strong>
+                    <p>Заполнение средним — это <strong>не нейтральное действие</strong>. Оно меняет распределение, занижает корреляцию и занижает оценку стандартного отклонения (standard deviation).</p>
                 </div>
             </div>
 
-            <!-- БЛОК 4: РАСПРЕДЕЛЕНИЯ -->
+            <!-- БЛОК 3: ВЫБРОСЫ -->
             <div class="viz-card">
-                <div class="viz-title">📦 Блок 4. Распределение: гистограмма, ящичная, скрипка, плотность</div>
+                <div class="viz-title">📐 Блок 3. Выбросы: два метода поиска</div>
+                <div class="grid-2">
+                    <div style="background: #f7fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+                        <div style="font-size: 12px; font-weight: bold; color: #1a365d; margin-bottom: 4px;">Z-score: отклонение от среднего</div>
+                        <svg viewBox="0 0 260 180" width="100%" style="display: block;">
+                            <rect x="0" y="0" width="260" height="180" fill="#ffffff"/>
+                            <path d="M 10 145 C 30 144, 35 135, 40 128 L 40 145 Z" fill="#e53e3e" opacity="0.25"/>
+                            <path d="M 250 145 C 230 144, 225 135, 220 128 L 220 145 Z" fill="#e53e3e" opacity="0.25"/>
+                            <path d="M 10 145 C 55 143, 70 45, 130 45 C 190 45, 205 143, 250 145" fill="#ebf8ff" stroke="#3182ce" stroke-width="2" class="svg-draw"/>
+                            <line x1="40" y1="45" x2="40" y2="145" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="4 3" class="svg-fade"/>
+                            <line x1="220" y1="45" x2="220" y2="145" stroke="#e53e3e" stroke-width="1.5" stroke-dasharray="4 3" class="svg-fade"/>
+                            <line x1="10" y1="145" x2="250" y2="145" class="axis"/>
+                            <text x="130" y="162" text-anchor="middle" class="label">mean</text>
+                            <text x="40" y="162" text-anchor="middle" class="label-tiny" fill="#9b2c2c">−3σ</text>
+                            <text x="220" y="162" text-anchor="middle" class="label-tiny" fill="#9b2c2c">+3σ</text>
+                            <text x="130" y="30" text-anchor="middle" class="label-small">распределение значений</text>
+                        </svg>
+                    </div>
+                    <div style="background: #f7fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+                        <div style="font-size: 12px; font-weight: bold; color: #1a365d; margin-bottom: 4px;">IQR: межквартильный размах</div>
+                        <svg viewBox="0 0 260 180" width="100%" style="display: block;">
+                            <rect x="0" y="0" width="260" height="180" fill="#ffffff"/>
+                            <line x1="40" y1="90" x2="220" y2="90" stroke="#4a5568" stroke-width="1.5"/>
+                            <line x1="40" y1="72" x2="40" y2="108" stroke="#4a5568" stroke-width="2"/>
+                            <line x1="220" y1="72" x2="220" y2="108" stroke="#4a5568" stroke-width="2"/>
+                            <rect x="95" y="60" width="70" height="60" rx="4" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+                            <line x1="130" y1="60" x2="130" y2="120" stroke="#e53e3e" stroke-width="2.5"/>
+                            <circle cx="22" cy="90" r="4" fill="#e53e3e" class="svg-fade-2"/>
+                            <circle cx="238" cy="90" r="4" fill="#e53e3e" class="svg-fade-2"/>
+                            <text x="95"  y="136" text-anchor="middle" class="label-tiny">Q1</text>
+                            <text x="165" y="136" text-anchor="middle" class="label-tiny">Q3</text>
+                            <text x="130" y="48" text-anchor="middle" class="label-tiny" fill="#9b2c2c">median</text>
+                            <text x="40"  y="156" text-anchor="middle" class="label-tiny">нижняя граница</text>
+                            <text x="220" y="156" text-anchor="middle" class="label-tiny">верхняя граница</text>
+                            <text x="130" y="172" text-anchor="middle" class="label-small">Q1 − 1.5·IQR и Q3 + 1.5·IQR</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="grid-4" style="margin-top: 10px;">
+                    <div class="step-card"><h5>Оставить</h5><p>Если выброс реален и важен для бизнеса.</p></div>
+                    <div class="step-card"><h5>Удалить</h5><p>Если это ошибка ввода или сбой.</p></div>
+                    <div class="step-card"><h5>Ограничить</h5><p>Winsorize: заменить на граничное значение.</p></div>
+                    <div class="step-card"><h5>Трансформировать</h5><p>Логарифмирование сглаживает хвосты.</p></div>
+                </div>
+            </div>
+
+            <!-- БЛОК 4: ВАЛИДАЦИЯ -->
+            <div class="viz-card">
+                <div class="viz-title">🛡️ Блок 4. Валидация: четыре уровня защиты</div>
                 <div class="grid-4">
-
-                    <!-- Histogram -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #553c9a; margin-bottom: 4px; text-align: center;">Гистограмма</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <rect x="25" y="110" width="14" height="30" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="41" y="90" width="14" height="50" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="57" y="55" width="14" height="85" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="73" y="30" width="14" height="110" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="89" y="30" width="14" height="110" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="105" y="55" width="14" height="85" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="121" y="90" width="14" height="50" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="137" y="110" width="14" height="30" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                            <rect x="153" y="120" width="14" height="20" fill="#b794f4" stroke="#553c9a" stroke-width="0.5"/>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">форма распределения</div>
+                    <div class="step-card">
+                        <div class="step-num">1</div>
+                        <h5>Схема на входе</h5>
+                        <p><code>Pydantic</code> или <code>JSON Schema</code> описывают поля и типы. Несоответствие — отказ.</p>
                     </div>
-
-                    <!-- Box plot -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #553c9a; margin-bottom: 4px; text-align: center;">Ящичная</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <!-- Box plot A -->
-                            <rect x="45" y="55" width="35" height="60" fill="#b794f4" stroke="#553c9a" stroke-width="1.5"/>
-                            <line x1="45" y1="85" x2="80" y2="85" stroke="#553c9a" stroke-width="2"/>
-                            <line x1="62" y1="30" x2="62" y2="55" stroke="#553c9a" stroke-width="1"/>
-                            <line x1="62" y1="115" x2="62" y2="135" stroke="#553c9a" stroke-width="1"/>
-                            <line x1="52" y1="30" x2="72" y2="30" stroke="#553c9a" stroke-width="1"/>
-                            <line x1="52" y1="135" x2="72" y2="135" stroke="#553c9a" stroke-width="1"/>
-                            <circle cx="62" cy="22" r="3" fill="#ffffff" stroke="#e53e3e" stroke-width="1.5"/>
-                            <!-- Box plot B -->
-                            <rect x="110" y="70" width="35" height="45" fill="#b794f4" stroke="#553c9a" stroke-width="1.5"/>
-                            <line x1="110" y1="92" x2="145" y2="92" stroke="#553c9a" stroke-width="2"/>
-                            <line x1="127" y1="55" x2="127" y2="70" stroke="#553c9a" stroke-width="1"/>
-                            <line x1="127" y1="115" x2="127" y2="132" stroke="#553c9a" stroke-width="1"/>
-                            <line x1="117" y1="55" x2="137" y2="55" stroke="#553c9a" stroke-width="1"/>
-                            <line x1="117" y1="132" x2="137" y2="132" stroke="#553c9a" stroke-width="1"/>
-                            <text x="62" y="155" text-anchor="middle" class="label-tiny">Группа А</text>
-                            <text x="127" y="155" text-anchor="middle" class="label-tiny">Группа Б</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">сравнение групп</div>
+                    <div class="step-card">
+                        <div class="step-num">2</div>
+                        <h5>Тесты в dbt</h5>
+                        <p>Уникальность, отсутствие <code>NULL</code>, допустимые значения, ссылочная целостность.</p>
                     </div>
-
-                    <!-- Violin -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #553c9a; margin-bottom: 4px; text-align: center;">Скрипка</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <!-- Violin A -->
-                            <path d="M 60 30 Q 30 60 30 80 Q 30 100 60 130 Q 70 100 70 80 Q 70 60 60 30 Z"
-                                  fill="#d6bcfa" stroke="#553c9a" stroke-width="1.5"/>
-                            <rect x="55" y="60" width="10" height="40" fill="#805ad5"/>
-                            <line x1="55" y1="80" x2="65" y2="80" stroke="#ffffff" stroke-width="1.5"/>
-                            <!-- Violin B -->
-                            <path d="M 130 40 Q 100 65 100 85 Q 100 105 130 125 Q 140 100 140 82 Q 140 65 130 40 Z"
-                                  fill="#d6bcfa" stroke="#553c9a" stroke-width="1.5"/>
-                            <rect x="125" y="70" width="10" height="30" fill="#805ad5"/>
-                            <line x1="125" y1="85" x2="135" y2="85" stroke="#ffffff" stroke-width="1.5"/>
-                            <text x="60" y="155" text-anchor="middle" class="label-tiny">A</text>
-                            <text x="130" y="155" text-anchor="middle" class="label-tiny">B</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">плотность + квартили</div>
+                    <div class="step-card">
+                        <div class="step-num">3</div>
+                        <h5>Quality gates</h5>
+                        <p>Проверки блокируют продвижение данных в production, если ожидания не выполнены.</p>
                     </div>
-
-                    <!-- Density -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #553c9a; margin-bottom: 4px; text-align: center;">Плотность</div>
-                        <svg viewBox="0 0 200 160" width="100%">
-                            <rect x="0" y="0" width="200" height="160" fill="#ffffff"/>
-                            <line x1="20" y1="140" x2="190" y2="140" class="axis"/>
-                            <line x1="20" y1="20" x2="20" y2="140" class="axis"/>
-                            <path d="M 25 140 Q 50 138 70 120 Q 90 90 105 40 Q 120 90 140 120 Q 160 138 185 140"
-                                  fill="#b794f4" fill-opacity="0.5" stroke="#553c9a" stroke-width="2"/>
-                            <line x1="105" y1="40" x2="105" y2="140" stroke="#553c9a" stroke-width="1" stroke-dasharray="3 2"/>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center;">сглаженная форма</div>
+                    <div class="step-card">
+                        <div class="step-num">4</div>
+                        <h5>Алерты</h5>
+                        <p>Проверка не прошла — уведомление в <code>Slack</code>, <code>PagerDuty</code> или почту.</p>
                     </div>
                 </div>
-                <div class="viz-caption">
-                    <strong>Гистограмма</strong> — форма распределения, выбросы, провалы. <strong>Ящичная</strong> — сводка и выбросы, сравнение групп. <strong>Скрипка</strong> — плотность + квартили. <strong>Плотность</strong> — сглаженная форма без ступенек. <span class="tag red">Правило</span> Для проверки нормальности — гистограмма + ящичная диаграмма вместе (лекция 5).
+                <div class="callout ok" style="margin-top: 10px;">
+                    <strong>✅ Принцип fail closed</strong>
+                    <p>Уровень <code>error</code> в тесте dbt останавливает сборку. Лучше остановить пайплайн, чем пропустить плохие данные дальше.</p>
                 </div>
             </div>
 
-            <!-- БЛОК 5: СВЯЗЬ -->
+            <!-- БЛОК 5: ETL И ELT -->
             <div class="viz-card">
-                <div class="viz-title">🔵 Блок 5. Связь между переменными: точечная диаграмма и тепловая карта</div>
-                <div class="grid-2">
+                <div class="viz-title">🔄 Блок 5. ETL и ELT: где происходит преобразование</div>
+                <svg viewBox="0 0 540 200" width="100%" style="display: block;">
+                    <rect x="0" y="0" width="540" height="200" fill="#ffffff"/>
 
-                    <!-- Scatter with trend -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px; text-align: center;">Точечная диаграмма с линией тренда</div>
-                        <svg viewBox="0 0 320 220" width="100%">
-                            <rect x="0" y="0" width="320" height="220" fill="#ffffff"/>
-                            <line x1="40" y1="190" x2="300" y2="190" class="axis"/>
-                            <line x1="40" y1="20" x2="40" y2="190" class="axis"/>
-                            <!-- Grid -->
-                            <line x1="40" y1="148" x2="300" y2="148" class="grid-line"/>
-                            <line x1="40" y1="105" x2="300" y2="105" class="grid-line"/>
-                            <line x1="40" y1="62"  x2="300" y2="62"  class="grid-line"/>
-                            <!-- Scatter points -->
-                            <circle cx="70" cy="170" r="4" fill="#4299e1"/>
-                            <circle cx="85" cy="155" r="4" fill="#4299e1"/>
-                            <circle cx="100" cy="165" r="4" fill="#4299e1"/>
-                            <circle cx="115" cy="140" r="4" fill="#4299e1"/>
-                            <circle cx="130" cy="150" r="4" fill="#4299e1"/>
-                            <circle cx="145" cy="125" r="4" fill="#4299e1"/>
-                            <circle cx="160" cy="135" r="4" fill="#4299e1"/>
-                            <circle cx="175" cy="105" r="4" fill="#4299e1"/>
-                            <circle cx="190" cy="115" r="4" fill="#4299e1"/>
-                            <circle cx="205" cy="90"  r="4" fill="#4299e1"/>
-                            <circle cx="220" cy="95"  r="4" fill="#4299e1"/>
-                            <circle cx="235" cy="75"  r="4" fill="#4299e1"/>
-                            <circle cx="250" cy="80"  r="4" fill="#4299e1"/>
-                            <circle cx="265" cy="55"  r="4" fill="#4299e1"/>
-                            <circle cx="155" cy="70"  r="5" fill="#e53e3e" class="pulse-bar"/>
-                            <text x="163" y="67" class="label-tiny" fill="#9b2c2c">выброс</text>
-                            <!-- Trend line -->
-                            <line x1="55" y1="175" x2="285" y2="45" stroke="#e53e3e" stroke-width="2" stroke-dasharray="5 3"/>
-                            <text x="170" y="210" text-anchor="middle" class="label-strong">Площадь квартиры →</text>
-                            <text x="15" y="105" text-anchor="middle" class="label-strong" transform="rotate(-90 15 105)">Цена</text>
-                        </svg>
-                    </div>
+                    <text x="270" y="16" text-anchor="middle" class="label-strong" fill="#2b6cb0">ETL: Extract → Transform → Load</text>
 
-                    <!-- Heatmap -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #2b6cb0; margin-bottom: 4px; text-align: center;">Тепловая карта корреляций</div>
-                        <svg viewBox="0 0 320 220" width="100%">
-                            <rect x="0" y="0" width="320" height="220" fill="#ffffff"/>
-                            <!-- 4x4 matrix -->
-                            <!-- Headers -->
-                            <text x="85"  y="30" text-anchor="middle" class="label-tiny">Цена</text>
-                            <text x="145" y="30" text-anchor="middle" class="label-tiny">Площадь</text>
-                            <text x="205" y="30" text-anchor="middle" class="label-tiny">Этаж</text>
-                            <text x="265" y="30" text-anchor="middle" class="label-tiny">Возраст</text>
-                            <text x="55" y="60" text-anchor="end" class="label-tiny">Цена</text>
-                            <text x="55" y="105" text-anchor="end" class="label-tiny">Площадь</text>
-                            <text x="55" y="150" text-anchor="end" class="label-tiny">Этаж</text>
-                            <text x="55" y="195" text-anchor="end" class="label-tiny">Возраст</text>
-                            <!-- Cells -->
-                            <rect x="60"  y="40" width="50" height="40" fill="#e53e3e"/>
-                            <text x="85"  y="65" text-anchor="middle" class="label-white">1.0</text>
-                            <rect x="120" y="40" width="50" height="40" fill="#fc8181"/>
-                            <text x="145" y="65" text-anchor="middle" class="label-white">0.85</text>
-                            <rect x="180" y="40" width="50" height="40" fill="#fed7d7"/>
-                            <text x="205" y="65" text-anchor="middle" class="label">0.12</text>
-                            <rect x="240" y="40" width="50" height="40" fill="#bee3f8"/>
-                            <text x="265" y="65" text-anchor="middle" class="label">-0.35</text>
+                    <rect x="15"  y="28" width="130" height="44" rx="8" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+                    <text x="80"  y="55" text-anchor="middle" class="label" style="font-weight: bold;">Extract</text>
 
-                            <rect x="60"  y="85" width="50" height="40" fill="#fc8181"/>
-                            <text x="85"  y="110" text-anchor="middle" class="label-white">0.85</text>
-                            <rect x="120" y="85" width="50" height="40" fill="#e53e3e"/>
-                            <text x="145" y="110" text-anchor="middle" class="label-white">1.0</text>
-                            <rect x="180" y="85" width="50" height="40" fill="#f7fafc"/>
-                            <text x="205" y="110" text-anchor="middle" class="label">0.05</text>
-                            <rect x="240" y="85" width="50" height="40" fill="#bee3f8"/>
-                            <text x="265" y="110" text-anchor="middle" class="label">-0.22</text>
+                    <line x1="150" y1="50" x2="198" y2="50" stroke="#e53e3e" stroke-width="2.5"/>
+                    <polygon points="200,50 193,46 193,54" fill="#e53e3e"/>
 
-                            <rect x="60"  y="130" width="50" height="40" fill="#fed7d7"/>
-                            <text x="85"  y="155" text-anchor="middle" class="label">0.12</text>
-                            <rect x="120" y="130" width="50" height="40" fill="#f7fafc"/>
-                            <text x="145" y="155" text-anchor="middle" class="label">0.05</text>
-                            <rect x="180" y="130" width="50" height="40" fill="#e53e3e"/>
-                            <text x="205" y="155" text-anchor="middle" class="label-white">1.0</text>
-                            <rect x="240" y="130" width="50" height="40" fill="#f7fafc"/>
-                            <text x="265" y="155" text-anchor="middle" class="label">0.02</text>
+                    <rect x="205" y="28" width="130" height="44" rx="8" fill="#fffaf0" stroke="#d69e2e" stroke-width="2"/>
+                    <text x="270" y="48" text-anchor="middle" class="label" style="font-weight: bold;">Transform</text>
+                    <text x="270" y="62" text-anchor="middle" class="label-tiny">отдельный сервер</text>
 
-                            <rect x="60"  y="175" width="50" height="40" fill="#bee3f8"/>
-                            <text x="85"  y="200" text-anchor="middle" class="label">-0.35</text>
-                            <rect x="120" y="175" width="50" height="40" fill="#bee3f8"/>
-                            <text x="145" y="200" text-anchor="middle" class="label">-0.22</text>
-                            <rect x="180" y="175" width="50" height="40" fill="#f7fafc"/>
-                            <text x="205" y="200" text-anchor="middle" class="label">0.02</text>
-                            <rect x="240" y="175" width="50" height="40" fill="#e53e3e"/>
-                            <text x="265" y="200" text-anchor="middle" class="label-white">1.0</text>
-                        </svg>
-                        <div style="font-size: 9.5px; color: #4a5568; text-align: center; margin-top: 4px;">
-                            <span class="tag red">красный</span> положительная · <span class="tag">синий</span> отрицательная
-                        </div>
-                    </div>
-                </div>
-                <div class="viz-caption">
-                    <strong>Scatter</strong> — облако точек показывает связь. Красная точка — выброс. Пунктир — линия тренда. <strong>Heatmap</strong> — матрица корреляций: тёмно-красный = сильная положительная (0.85), синий = отрицательная (−0.35), белый = нет связи.
-                </div>
-            </div>
+                    <line x1="340" y1="50" x2="388" y2="50" stroke="#e53e3e" stroke-width="2.5"/>
+                    <polygon points="390,50 383,46 383,54" fill="#e53e3e"/>
 
-            <!-- БЛОК 6: КАРТЫ -->
-            <div class="viz-card">
-                <div class="viz-title">🗺️ Блок 6. Карты: пространственные данные</div>
-                <div class="grid-2">
+                    <rect x="395" y="28" width="130" height="44" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
+                    <text x="460" y="55" text-anchor="middle" class="label" style="font-weight: bold;">Load</text>
 
-                    <!-- Choropleth (simplified) -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #975a16; margin-bottom: 4px; text-align: center;">Картограмма (choropleth)</div>
-                        <svg viewBox="0 0 320 200" width="100%">
-                            <rect x="0" y="0" width="320" height="200" fill="#ffffff"/>
-                            <!-- Simplified regions -->
-                            <path d="M 30 40 L 110 30 L 130 80 L 90 130 L 40 120 Z" fill="#fc8181" stroke="#4a5568" stroke-width="1"/>
-                            <path d="M 110 30 L 200 35 L 210 90 L 130 80 Z" fill="#e53e3e" stroke="#4a5568" stroke-width="1"/>
-                            <path d="M 130 80 L 210 90 L 220 140 L 140 160 L 90 130 Z" fill="#fed7d7" stroke="#4a5568" stroke-width="1"/>
-                            <path d="M 200 35 L 290 50 L 300 110 L 210 90 Z" fill="#feb2b2" stroke="#4a5568" stroke-width="1"/>
-                            <path d="M 210 90 L 300 110 L 290 165 L 220 140 Z" fill="#f7fafc" stroke="#4a5568" stroke-width="1"/>
-                            <path d="M 140 160 L 220 140 L 290 165 L 250 190 L 160 185 Z" fill="#fff5f5" stroke="#4a5568" stroke-width="1"/>
-                            <!-- Labels -->
-                            <text x="75" y="85" text-anchor="middle" class="label-tiny">Регион 1</text>
-                            <text x="160" y="60" text-anchor="middle" class="label-white" style="font-weight: bold;">Регион 2</text>
-                            <text x="160" y="120" text-anchor="middle" class="label-tiny">Регион 3</text>
-                            <text x="250" y="75" text-anchor="middle" class="label-tiny">Регион 4</text>
-                            <text x="260" y="130" text-anchor="middle" class="label-tiny">Регион 5</text>
-                            <text x="210" y="175" text-anchor="middle" class="label-tiny">Регион 6</text>
-                            <!-- Legend -->
-                            <text x="160" y="196" text-anchor="middle" class="label-tiny">тёмный = высокие значения</text>
-                        </svg>
-                    </div>
+                    <line x1="15" y1="100" x2="525" y2="100" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 4"/>
 
-                    <!-- Bubble map -->
-                    <div>
-                        <div style="font-size: 11px; font-weight: bold; color: #975a16; margin-bottom: 4px; text-align: center;">Карта с пузырьками</div>
-                        <svg viewBox="0 0 320 200" width="100%">
-                            <rect x="0" y="0" width="320" height="200" fill="#ffffff"/>
-                            <!-- Background grid -->
-                            <line x1="20" y1="100" x2="300" y2="100" class="grid-line"/>
-                            <line x1="160" y1="20" x2="160" y2="180" class="grid-line"/>
-                            <!-- Cities -->
-                            <circle cx="80"  cy="70"  r="22" fill="#ed8936" fill-opacity="0.6" stroke="#c05621" stroke-width="1.5"/>
-                            <text x="80" y="74" text-anchor="middle" class="label-white" style="font-size: 9px;">Москва</text>
-                            <circle cx="220" cy="50"  r="14" fill="#ed8936" fill-opacity="0.6" stroke="#c05621" stroke-width="1.5"/>
-                            <text x="220" y="54" text-anchor="middle" class="label-white" style="font-size: 8px;">СПб</text>
-                            <circle cx="130" cy="130" r="10" fill="#ed8936" fill-opacity="0.6" stroke="#c05621" stroke-width="1.5"/>
-                            <text x="130" y="134" text-anchor="middle" class="label-white" style="font-size: 8px;">Воронеж</text>
-                            <circle cx="250" cy="120" r="18" fill="#ed8936" fill-opacity="0.6" stroke="#c05621" stroke-width="1.5"/>
-                            <text x="250" y="124" text-anchor="middle" class="label-white" style="font-size: 8px;">Екатеринбург</text>
-                            <circle cx="200" cy="165" r="8" fill="#ed8936" fill-opacity="0.6" stroke="#c05621" stroke-width="1.5"/>
-                            <text x="200" y="169" text-anchor="middle" class="label-white" style="font-size: 7px;">Сочи</text>
-                            <text x="160" y="196" text-anchor="middle" class="label-tiny">размер пузырька = значение</text>
-                        </svg>
-                    </div>
-                </div>
-                <div class="viz-caption">
-                    <strong>Картограмма</strong> — цвет региона = значение показателя. <strong>Пузырьковая карта</strong> — размер точки = значение. <span class="tag red">Ловушка</span> Большие регионы визуально доминируют даже при малых значениях. Поэтому карту часто дополняют столбиковой диаграммой.
-                </div>
-            </div>
+                    <text x="270" y="118" text-anchor="middle" class="label-strong" fill="#276749">ELT: Extract → Load → Transform</text>
 
-            <!-- МАТРИЦА: КАКАЯ ДИАГРАММА ДЛЯ КАКОГО ВОПРОСА -->
-            <div>
-                <div class="viz-title" style="margin-bottom: 8px;">🗺️ Матрица: какой тип диаграммы отвечает на какой вопрос</div>
-                <table class="compare-table">
+                    <rect x="15"  y="130" width="130" height="44" rx="8" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
+                    <text x="80"  y="157" text-anchor="middle" class="label" style="font-weight: bold;">Extract</text>
+
+                    <line x1="150" y1="152" x2="198" y2="152" stroke="#e53e3e" stroke-width="2.5"/>
+                    <polygon points="200,152 193,148 193,156" fill="#e53e3e"/>
+
+                    <rect x="205" y="130" width="130" height="44" rx="8" fill="#f0fff4" stroke="#38a169" stroke-width="2"/>
+                    <text x="270" y="150" text-anchor="middle" class="label" style="font-weight: bold;">Load</text>
+                    <text x="270" y="164" text-anchor="middle" class="label-tiny">сырые данные</text>
+
+                    <line x1="340" y1="152" x2="388" y2="152" stroke="#e53e3e" stroke-width="2.5"/>
+                    <polygon points="390,152 383,148 383,156" fill="#e53e3e"/>
+
+                    <rect x="395" y="130" width="130" height="44" rx="8" fill="#faf5ff" stroke="#805ad5" stroke-width="2"/>
+                    <text x="460" y="150" text-anchor="middle" class="label" style="font-weight: bold;">Transform</text>
+                    <text x="460" y="164" text-anchor="middle" class="label-tiny">внутри хранилища</text>
+                </svg>
+
+                <table class="compare-table" style="margin-top: 12px;">
                     <thead>
-                        <tr><th>Вопрос</th><th>Тип диаграммы</th><th>Пример</th></tr>
+                        <tr><th style="width: 24%;">Критерий</th><th style="width: 38%;">ETL</th><th>ELT</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>Сколько?</strong></td><td>Столбиковая</td><td>Продажи по категориям</td></tr>
-                        <tr><td><strong>Какая доля?</strong></td><td>Круговая, накопленная, treemap</td><td>Доля каналов привлечения</td></tr>
-                        <tr><td><strong>Как меняется во времени?</strong></td><td>Линейная, площадная</td><td>Выручка по месяцам</td></tr>
-                        <tr><td><strong>Как распределено?</strong></td><td>Гистограмма, box plot, violin</td><td>Зарплаты по отделам</td></tr>
-                        <tr><td><strong>Есть ли связь?</strong></td><td>Scatter, heatmap</td><td>Цена vs площадь</td></tr>
-                        <tr><td><strong>Где находится?</strong></td><td>Картограмма, bubble map</td><td>Заболеваемость по регионам</td></tr>
+                        <tr><td><strong>Порядок шагов</strong></td><td>Extract → Transform → Load</td><td>Extract → Load → Transform</td></tr>
+                        <tr><td><strong>Где преобразование</strong></td><td>Отдельный сервер или среда</td><td>Внутри хранилища, его вычислительными силами</td></tr>
+                        <tr><td><strong>Сильная сторона</strong></td><td>Контроль до загрузки, маскирование чувствительных данных</td><td>Гибкость и масштаб, эластичные облачные вычисления</td></tr>
+                        <tr><td><strong>Слабая сторона</strong></td><td>Фиксированная мощность сервера, риск узкого места</td><td>Сырые данные какое-то время лежат в хранилище</td></tr>
+                        <tr><td><strong>Когда выбирать</strong></td><td>Жёсткие требования compliance, конфиденциальность</td><td>Облачная аналитика, большие и растущие объёмы</td></tr>
                     </tbody>
                 </table>
+                <div class="callout ok" style="margin-top: 10px;">
+                    <strong>💡 Практический вывод</strong>
+                    <p>В облачной среде доминирует <strong>ELT</strong>. <strong>ETL</strong> сохраняет ценность там, где данные нельзя загружать в хранилище без предварительной очистки. Гибридные схемы тоже распространены.</p>
+                </div>
             </div>
 
-            <!-- РОЛЕВАЯ МАТРИЦА -->
+            <!-- БЛОК 6: ИНСТРУМЕНТЫ -->
+            <div class="viz-card">
+                <div class="viz-title">🛠️ Блок 6. Инструменты по слоям</div>
+                <div class="grid-2">
+                    <div class="step-card">
+                        <h5>dbt</h5>
+                        <p>Слой трансформации в ELT. Описывает SQL-модели, строит зависимости и встраивает тесты качества прямо в сборку.</p>
+                        <span class="tag green">трансформация и тесты</span>
+                    </div>
+                    <div class="step-card">
+                        <h5>Airflow</h5>
+                        <p>Оркестратор. Управляет порядком задач, расписанием и зависимостями. Запускает другие инструменты в нужной последовательности.</p>
+                        <span class="tag">оркестрация</span>
+                    </div>
+                    <div class="step-card">
+                        <h5>Pandas</h5>
+                        <p>Библиотека Python для обработки данных в памяти. Прототипы, exploratory analysis, небольшие и средние наборы.</p>
+                        <span class="tag purple">обработка в памяти</span>
+                    </div>
+                    <div class="step-card">
+                        <h5>SQL-трансформации</h5>
+                        <p>Оконные функции для дедупликации, <code>COALESCE</code> для пропусков, <code>CASE</code> для форматов, <code>PERCENTILE_CONT</code> для расчёта IQR.</p>
+                        <span class="tag orange">фундамент очистки</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ТАБЛИЦА ПО РОЛЯМ -->
             <div>
-                <div class="viz-title" style="margin-bottom: 8px;">👥 Какие диаграммы используют 11 ролей аналитиков</div>
+                <div class="viz-title" style="margin-bottom: 8px;">👥 Для кого это критично: восемь ролей</div>
                 <table class="role-table">
                     <thead>
-                        <tr><th style="width: 30%;">Роль</th><th>Основные диаграммы</th><th style="width: 32%;">Типичные задачи</th></tr>
+                        <tr><th style="width: 26%;">Роль</th><th style="width: 30%;">С кем работает</th><th>Главный навык</th></tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td><span class="role-emoji">📈</span> <strong>Аналитик данных</strong></td>
-                            <td class="chart-cell">📊📈📦🔵</td>
-                            <td>Выручка, клиенты, средний чек — всё, что нужно сравнить, показать тренд или распределение</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">💰</span> <strong>Финансовый аналитик</strong></td>
-                            <td class="chart-cell">📊🥧📈</td>
-                            <td>Структура затрат, динамика котировок, план/факт бюджета (свечной график — для финансов)</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">🚀</span> <strong>Продуктовый аналитик</strong></td>
-                            <td class="chart-cell">📈📦🔵</td>
-                            <td>Удержание по когортам, распределение времени в продукте, связь между метриками</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">🌐</span> <strong>Веб-аналитик</strong></td>
-                            <td class="chart-cell">📈📊🔵</td>
-                            <td>Трафик по дням, воронка по шагам (bar chart), тепловая карта кликов</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">📊</span> <strong>BI-аналитик</strong></td>
-                            <td class="chart-cell">📊📈🔵</td>
-                            <td>Дашборды: KPI по времени (line), категориям (bar), регионам (map)</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">🗄️</span> <strong>Аналитик больших данных</strong></td>
-                            <td class="chart-cell">📈🔵📦</td>
-                            <td>Нагрузка на систему (line), связь параметров (scatter), распределение задержек (hist)</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">📣</span> <strong>Маркетинговый аналитик</strong></td>
-                            <td class="chart-cell">📊🥧📈🔵</td>
-                            <td>Каналы (horizontal bar), бюджет (pie), динамика продаж (line), затраты vs отдача (scatter)</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">💼</span> <strong>Бизнес-аналитик</strong></td>
-                            <td class="chart-cell">📊📈🗺️</td>
-                            <td>Время по этапам процесса (bar), тренд по месяцам, карта филиалов</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">⚙️</span> <strong>Системный аналитик</strong></td>
-                            <td class="chart-cell">📈📊</td>
-                            <td>Метрики системы (CPU, память) по часам, нагрузка по сервисам (bar)</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">🗃️</span> <strong>Аналитик 1С</strong></td>
-                            <td class="chart-cell">📊📈</td>
-                            <td>Остатки по номенклатуре, задолженность по контрагентам (bar), динамика (line)</td>
-                        </tr>
-                        <tr>
-                            <td><span class="role-emoji">🎨</span> <strong>UX-аналитик</strong></td>
-                            <td class="chart-cell">📦🔵🗺️</td>
-                            <td>Оценки удовлетворённости (box), тепловая карта кликов, воронка (bar)</td>
-                        </tr>
+                        <tr><td><span class="role-emoji">📈</span> <strong>Data Analyst</strong></td><td>Продуктовые и маркетинговые команды</td><td>Отличать случайный шум от системной проблемы</td></tr>
+                        <tr><td><span class="role-emoji">📊</span> <strong>BI Analyst</strong></td><td>Все подразделения</td><td>Строить витрины со встроенными тестами качества</td></tr>
+                        <tr><td><span class="role-emoji">🗄️</span> <strong>Big Data Analyst</strong></td><td>Инженеры и бизнес</td><td>Находить проблемы в больших объёмах до обучения моделей</td></tr>
+                        <tr><td><span class="role-emoji">⚙️</span> <strong>Data Engineer</strong></td><td>Аналитики и хранилище</td><td>Настраивать пайплайны и quality gates</td></tr>
+                        <tr><td><span class="role-emoji">🚀</span> <strong>Product Analyst</strong></td><td>Продуктовая команда</td><td>Проверять метрики на дубликаты и пропуски</td></tr>
+                        <tr><td><span class="role-emoji">💰</span> <strong>Financial Analyst</strong></td><td>Руководство и финансовый отдел</td><td>Сверять данные из разных систем</td></tr>
+                        <tr><td><span class="role-emoji">📣</span> <strong>Marketing Analyst</strong></td><td>Маркетинг и агентства</td><td>Отличать реальный рост от выбросов</td></tr>
+                        <tr><td><span class="role-emoji">💼</span> <strong>Business Analyst</strong></td><td>Заказчик и разработка</td><td>Формулировать требования к данным</td></tr>
                     </tbody>
                 </table>
-            </div>
-
-            <!-- ТИПИЧНЫЕ ОШИБКИ -->
-            <div>
-                <div class="viz-title" style="margin-bottom: 10px;">⚠️ Типичные ошибки визуализации и как их избежать</div>
-                <div class="grid-2">
-                    <div class="callout warn">
-                        <strong>❌ Круговая для 20 категорий</strong>
-                        <p>Сектора сливаются, читать невозможно. <strong>Решение:</strong> горизонтальная столбиковая.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Обрезанная ось Y</strong>
-                        <p>Различие визуально преувеличивается. <strong>Решение:</strong> ось Y всегда с нуля (если не оговорено).</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Спагетти-график</strong>
-                        <p>Больше 5 линий — нечитаемо. <strong>Решение:</strong> выделить 2–3 ключевые, остальные — в фон или small multiples.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Только среднее без разброса</strong>
-                        <p>Скрывает выбросы и форму распределения. <strong>Решение:</strong> box plot или violin рядом со средним.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ 3D-эффекты в диаграммах</strong>
-                        <p>Искажают восприятие, особенно для точных данных. <strong>Решение:</strong> плоские 2D-диаграммы.</p>
-                    </div>
-                    <div class="callout warn">
-                        <strong>❌ Без подписей осей и единиц</strong>
-                        <p>Читатель не понимает, что за цифры. <strong>Решение:</strong> всегда подписывать оси, единицы и источники.</p>
-                    </div>
-                </div>
             </div>
 
             <!-- CALL-OUT -->
             <div class="callout ok">
                 <strong>💡 Главный вывод</strong>
-                <p>Визуализация — это <strong>инструмент анализа и коммуникации</strong>. Хорошая диаграмма помогает увидеть закономерность за 5 секунд. Плохая — скрывает её или искажает. <strong>Выбирайте диаграмму под вопрос</strong>, а не под красоту. И помните: один и тот же график в разных руках решает разные задачи.</p>
+                <p>Качество данных — это не этап, который проходят один раз. Это <strong>непрерывная дисциплина</strong>. Понять данные, проверить их, задокументировать решения и автоматизировать проверки. Инструменты меняются, принципы остаются.</p>
             </div>
 
             <!-- ВИДЕОПЛЕЕР -->
@@ -844,24 +499,24 @@
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 8. Визуализация в аналитике</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 7. Качество данных</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 8: «Визуализация в аналитике: типы диаграмм для описательного анализа»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 7: «Качество данных и ETL/ELT»
         </div>
     </div>
 
-    <!-- ПРАВАЯ ПАНЕЛЬ: СКРИПТ ПРЕПОДАВАТЕЛЯ -->
-     <div class="speaker-notes">
+    <!-- ПРАВАЯ ПАНЕЛЬ -->
+    <div class="speaker-notes">
         <!-- Фиксированная верхняя часть с плеером -->
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
                        <div class="notes-header" style="display: block; padding-bottom: 15px;">
                <audio id="lecture-audio" preload="auto" controls
-                      src="https://archive.org/download/03_20261110_20261110/09.mp3"
+                      src="https://archive.org/download/03_20261110_20261110/07.mp3"
                       style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
@@ -869,306 +524,185 @@
 
                            </div>
         </div>
+
         <div class="lecture-text" style="margin-top: 20px;">
 
             <h3>📌 Введение</h3>
 
-            <p>Добрый день, коллеги. Мы начинаем очередную лекцию нашего курса. В предыдущих лекциях мы разобрали много тем. Мы говорили о метриках и о разных ролях аналитиков. О статистических методах. О проверке нормальности. О критериях сравнения групп. Сегодня мы поговорим о том, как показать результаты анализа.</p>
+            <p>Добрый день, коллеги. Мы начинаем очередную лекцию нашего курса. Это качество данных и подходы ETL и ELT.</p>
 
-            <p>Тема нашей лекции звучит так. Визуализация в аналитике. Типы диаграмм для описательного анализа. Это первая часть большой темы. Во второй части мы разберём визуализацию для машинного обучения.</p>
+            <p>В одной из предыдущих лекции мы вскользь упомянули очистку данных. Пришло время разобраться в ней подробно. Причина проста. По оценкам McKinsey, средний специалист тратит от 60 до 80 процентов рабочего времени именно на подготовку и очистку данных. Это не ошибка в планировании. Это фундаментальное свойство работы с реальными данными.</p>
 
-            <p>Давайте сразу обозначим главную мысль. Визуализация — это не украшение отчёта. Это инструмент анализа. И инструмент коммуникации. Хорошая диаграмма помогает увидеть закономерность. Плохая диаграмма скрывает её. Или, что хуже, искажает.</p>
+            <p>Грязные данные не падают с ошибкой. Они проходят через пайплайн молча. Они портят отчёты, ломают модели машинного обучения и подрывают доверие к аналитике. Валидация данных — это не накладные расходы. Это страховка. И чем раньше вы обнаружите проблему, тем дешевле её исправить.</p>
 
-            <p>Представьте себе такую ситуацию. Аналитик посчитал ключевые метрики. Он получил десять чисел. И принёс их руководителю в виде таблицы. Руководитель смотрит на таблицу. Он видит десять цифр. И не понимает, что с ними делать. Где проблема. Где рост. Где отклонение от нормы.</p>
+            <p>Сегодня мы разберём шесть блоков. Сначала типы проблем. Затем стратегии работы с пропусками. Потом выбросы. Далее валидацию и алерты. После этого архитектуры ETL и ELT. И в конце инструменты.</p>
 
-            <p>А теперь представьте, что те же числа показаны на графике. Руководитель за пять секунд видит тренд. Видит аномалию. Видит сравнение с прошлым периодом. Одна картинка заменила десять минут объяснений. Вот в чём сила визуализации.</p>
+            <h3>📌 Блок 1. Типы проблем качества данных</h3>
 
-            <p>Но здесь есть важная оговорка. Не всякая диаграмма помогает. Если выбрать неправильный тип диаграммы, можно запутать ещё сильнее. Если использовать слишком много цветов, читатель устанет. Если обрезать ось значений, можно случайно преувеличить различие. Поэтому аналитик должен знать, какой тип диаграммы для какой задачи подходит.</p>
+            <p>Проблемы качества данных редко приходят по одной. Обычно они образуют букет. Выделяют четыре основные категории.</p>
 
-            <p>Сегодня мы разберём шесть больших групп диаграмм для описательного анализа. Это диаграммы для сравнения категорий. Для показа долей и структуры. Для динамики во времени. Для распределения значений. Для связи между переменными. И для пространственных данных.</p>
+            <p>Первая категория — пропуски (missing values). Это пустые поля, значения <code>NULL</code>, пустые строки. Но не только. Пропуском может быть и замаскированное значение. Например, число минус 999 вместо реального возраста или строка «неизвестно» в числовом столбце. Пропуски искажают расчёты и ломают модели.</p>
 
-            <p>Для каждой группы мы разберём, какие задачи она решает. Какие ошибки бывают. И какие из одиннадцати ролей аналитиков чаще всего её используют. Напомню, что эти роли мы разбирали в первой лекции. Это аналитик данных, финансовый, продуктовый, веб, бизнес-аналитик, системный, аналитик больших данных, аналитик учётных систем, специалист по анализу пользовательского опыта, специалист по аналитике бизнес-данных и маркетинговый аналитик.</p>
+            <p>Вторая категория — дубликаты (duplicates). Это повторяющиеся записи. Они возникают при слиянии источников, при повторной загрузке данных или из-за ошибок ввода. Дубликаты завышают метрики. Если клиент дважды попал в базу, отчёт покажет двух клиентов вместо одного.</p>
 
-            <p>Обратите внимание на важную мысль. Один и тот же тип диаграммы может использоваться в разных ролях. Но задачи будут разные. Например, столбиковую диаграмму используют почти все. Но финансовый аналитик показывает на ней затраты по статьям бюджета. А маркетинговый аналитик показывает конверсию по рекламным каналам. Форма одна, содержание разное.</p>
+            <p>Третья категория — выбросы (outliers). Это значения, которые резко отличаются от основной массы данных. Выброс — это не всегда ошибка. Иногда это реальный, но редкий случай. Например, крупная сделка среди множества мелких. Тем не менее выбросы искажают средние значения и могут сбить с толку алгоритмы.</p>
 
-            <p>И ещё одна мысль. Хорошая визуализация всегда отвечает на конкретный вопрос. Не бывает диаграмм «на всякий случай». Прежде чем строить график, аналитик должен сформулировать вопрос. Что я хочу показать. Сравнение. Тренд. Распределение. Связь. От ответа зависит выбор диаграммы.</p>
+            <p>Четвёртая категория — несогласованные форматы (inconsistent formats). Это разные написания одного и того же. Даты в форматах <code>DD.MM.YYYY</code> и <code>MM/DD/YYYY</code> в одном столбце. Телефоны с плюсом и без. Текст в разном регистре. Лишние пробелы. Такие мелочи ломают <code>JOIN</code> и фильтры.</p>
 
-            <p>Давайте начнём.</p>
+            <p>Эти четыре проблемы редко существуют изолированно. Поэтому очистка данных — это не один шаг, а последовательность решений.</p>
 
-            <h3>📌 Блок 1. Столбиковые диаграммы: сравнение категорий</h3>
+            <h3>📌 Блок 2. Стратегии обработки пропусков</h3>
 
-            <p>Первый тип диаграмм отвечает на вопрос «сколько?» или «какая категория больше?». Это столбиковые диаграммы. Их ещё называют линейчатыми. По-английски это бар чарт. Но мы будем использовать русское название.</p>
+            <p>Пропуски — самая частая проблема. И здесь нет одного универсального рецепта. Выбор стратегии зависит от механизма пропуска и от доли пропущенных значений.</p>
 
-            <p>Идея простая. По одной оси расположены категории. Например, товары, регионы, отделы, каналы. По другой оси — числовые значения. Например, сумма продаж, число клиентов, время выполнения. Каждая категория представлена столбиком. Высота столбика пропорциональна значению. Сравнивая высоту, читатель сразу видит, какая категория лидирует, а какая отстаёт.</p>
+            <h4>Удаление</h4>
 
-            <p>У столбиковой диаграммы есть несколько разновидностей. Первая — вертикальная. Это самый частый вариант. Категории по горизонтали, значения по вертикали. Вторая — горизонтальная. Категории по вертикали, значения по горизонтали. Её используют, когда категорий много. Или когда названия категорий длинные. Тогда повёрнутая диаграмма читается лучше.</p>
+            <p>Самый простой путь — удалить строки или столбцы с пропусками. Этот метод называется complete-case analysis. Если пропусков мало и они распределены случайно, удаление почти не исказит результаты.</p>
 
-            <p>Третья разновидность — сгруппированная. Она показывает сразу два измерения. Например, продажи по регионам и по кварталам. Каждая категория разбита на несколько столбиков. Цветом показан второй признак. Четвёртая разновидность — с накоплением. Столбики складываются друг на друга. И показывают не только общую сумму, но и её состав.</p>
+            <p>Но у удаления есть цена. Вы теряете информацию. А если пропуски связаны с самой природой данных — например, люди с высоким доходом чаще не указывают доход, — удаление сместит выборку. Практическое правило: если в столбце пропущено больше определённого порога, скажем, более 50 процентов значений, столбец можно удалить. Если пропусков меньше, но они разбросаны по строкам, можно удалить строки.</p>
 
-            <p>Когда использовать столбиковую диаграмму. Когда нужно сравнить величины между категориями. Когда категорий не слишком много. Когда важна точность сравнения. Люди хорошо различают высоту столбиков. Гораздо лучше, чем, например, углы в круговой диаграмме.</p>
+            <h4>Заполнение простыми статистиками</h4>
 
-            <p>Когда не использовать. Не использовать для временных рядов. Для времени есть специальный тип диаграммы, о нём позже. Не использовать для долей целого. Для долей есть круговая диаграмма. Не использовать для непрерывных данных без группировки. Например, для возраста в годах лучше подойдёт гистограмма.</p>
+            <p>Второй путь — заполнить пропуски. Самые распространённые способы: среднее арифметическое (mean) для непрерывных величин и мода (mode) для категориальных.</p>
 
-            <h4>Кто и для каких задач использует столбиковые диаграммы</h4>
+            <p>Это быстро. Но у метода есть серьёзный недостаток. Заполнение средним сжимает распределение. Оно неестественно уплотняет значения вокруг центра, занижает корреляцию и занижает оценку стандартного отклонения (standard deviation). Если пропусков немного, этим можно пренебречь. Если пропусков много, такой подход исказит данные.</p>
 
-            <p><strong>Аналитик данных</strong> использует столбиковые диаграммы постоянно. Типичная задача — продажи по категориям товаров. Или число клиентов по регионам. Или средний чек по каналам привлечения. Он смотрит на диаграмму и сразу видит, где сильные категории, где слабые.</p>
+            <h4>Заполнение на основе моделей</h4>
 
-            <p><strong>Финансовый аналитик</strong> использует их для сравнения статей бюджета. Например, затраты по подразделениям. Или выручка по видам услуг. Сгруппированная диаграмма помогает сравнить план и факт по каждой статье.</p>
+            <p>Третий, более аккуратный путь — использовать модели. Вы строите регрессию (regression) или другой алгоритм, который предсказывает пропущенное значение на основе остальных признаков. Это сложнее. Но такой подход сохраняет взаимосвязи между переменными.</p>
 
-            <p><strong>Специалист по аналитике бизнес-данных</strong> использует столбиковые диаграммы на дашбордах. Например, выручка по филиалам компании. Или число обращений по типам проблем. На дашборде диаграмма должна читаться за секунды.</p>
+            <p>Есть и промежуточный вариант. Некоторые алгоритмы, например градиентный бустинг (gradient boosting), умеют переваривать пропуски напрямую. Дерево решений (decision tree) может отправить объект с пропуском в отдельную ветку. В этом случае заполнение не требуется, но и сам алгоритм должен это поддерживать.</p>
 
-            <p><strong>Маркетинговый аналитик</strong> применяет их для сравнения рекламных каналов. Например, конверсия по каналам. Или стоимость привлечения по площадкам. Горизонтальная столбиковая здесь удобнее, потому что названия каналов часто длинные.</p>
+            <p>Ключевая мысль. Стратегию обработки пропусков нужно выбирать осознанно, а не по принципу «так быстрее». Заполнение средним — это не нейтральное действие. Оно меняет данные.</p>
 
-            <p><strong>Продуктовый аналитик</strong> использует диаграммы для сравнения платформ или сегментов. Например, число активных пользователей на мобильном, на десктопе, в приложении. Или удержание по когортам.</p>
+            <h3>📌 Блок 3. Выбросы: как найти и что делать</h3>
 
-            <p><strong>Бизнес-аналитик</strong> использует столбиковые диаграммы для сравнения этапов процесса. Например, среднее время выполнения по каждому этапу. Сразу видно, где узкое место.</p>
+            <p>Выбросы ищут двумя основными статистическими методами. И у каждого есть своя логика.</p>
 
-            <p><strong>Аналитик учётных систем</strong> применяет такие диаграммы для остатков на складах. Например, остатки по номенклатуре. Или задолженность по контрагентам.</p>
+            <h4>Z-score</h4>
 
-            <p>Обратите внимание на важную мысль. Столбиковая диаграмма — универсальный инструмент сравнения. Но важно правильно её оформить. Ось значений должна начинаться с нуля. Иначе различие визуально преувеличивается. Каждый столбик должен быть подписан. Или хотя бы ось должна иметь шкалу. Иначе читатель не поймёт, где какое значение. Порядок категорий должен быть осмысленным. По алфавиту, по убыванию, по времени. Но не случайным.</p>
+            <p>Z-score измеряет, на сколько стандартных отклонений значение удалено от среднего. Если Z-score больше трёх или меньше минус трёх, значение обычно считают выбросом. Метод работает хорошо, когда данные распределены нормально. Но у него есть слабое место: само среднее и стандартное отклонение чувствительны к выбросам. Один экстремальный выброс может замаскировать другие. Поэтому существует модифицированный Z-score, который использует медиану (median) вместо среднего и устойчив к ненормальным распределениям.</p>
 
-            <h3>📌 Блок 2. Круговые диаграммы и древовидные карты: структура и доли</h3>
+            <h4>IQR</h4>
 
-            <p>Второй тип диаграмм отвечает на вопрос «какая доля?» или «из чего состоит целое?». Это круговые диаграммы. И их более современные альтернативы.</p>
+            <p>IQR — interquartile range, или межквартильный размах. Это разница между третьим и первым квартилями, то есть диапазон, в котором лежат средние 50 процентов данных. Выбросами считаются значения, выходящие за пределы: нижняя граница — первый квартиль минус 1.5 IQR, верхняя — третий квартиль плюс 1.5 IQR. IQR устойчив к экстремальным значениям, потому что опирается на квартили, а не на среднее.</p>
 
-            <p>Круговая диаграмма устроена так. Круг разбит на сектора. Каждый сектор соответствует категории. Угол сектора пропорционален доле категории. В сумме все сектора дают целое. Обычно показывают либо проценты, либо абсолютные значения.</p>
+            <h4>Что делать с выбросами</h4>
 
-            <p>Круговая диаграмма проста для понимания. Но у неё есть ограничения. Люди плохо оценивают углы. Глаз легко различает высоту столбиков. Но с трудом отличает сектор в тридцать процентов от сектора в тридцать пять. Поэтому круговую диаграмму используют только для небольшого числа категорий. Максимум для пяти. И только когда доли явно различаются.</p>
+            <p>Найти выброс — половина дела. Главный вопрос: что с ним делать.</p>
 
-            <p>Если категорий много, используют другие типы. Кольцевая диаграмма — это та же круговая, но с отверстием в центре. В отверстие можно поместить дополнительную метрику. Например, общую сумму. Или среднее значение. Кольцевая читается чуть легче круговой.</p>
+            <p>Вариант первый — оставить. Если выброс реален и важен для бизнеса, его нельзя удалять. Крупная сделка — это не ошибка. Её нужно анализировать отдельно.</p>
 
-            <p>Древовидная карта — более современная альтернатива. Это прямоугольник, разбитый на вложенные прямоугольники. Площадь каждого прямоугольника пропорциональна значению. Древовидная карта хорошо работает для многих категорий. И хорошо показывает структуру.</p>
+            <p>Вариант второй — удалить. Если выброс — результат ошибки ввода или сбоя, его удаление оправдано.</p>
 
-            <p>Ещё одна альтернатива — диаграмма-вафля. Это сетка маленьких квадратиков. Закрашенные квадратики показывают долю. Это визуально честно. Но для сложных данных не подходит.</p>
+            <p>Вариант третий — ограничить, или winsorize. Экстремальное значение заменяется на граничное. Например, все значения выше девятого дециля приравниваются к девятому децилю. Это сохраняет наблюдение, но убирает чрезмерное влияние на метрики.</p>
 
-            <p>Когда использовать круговую диаграмму. Только когда категорий немного. И когда различие между долями существенное. И когда нужно показать именно структуру целого.</p>
+            <p>Вариант четвёртый — трансформировать. Логарифмирование (log transform) или другие нелинейные преобразования сглаживают хвосты распределения.</p>
 
-            <p>Когда не использовать. Не использовать для сравнения категорий, которые не дают целого. Не использовать для многих категорий. Не использовать, когда доли близки. Например, если двадцать процентов, двадцать пять процентов, двадцать восемь процентов — круговая диаграмма не поможет отличить их. Лучше горизонтальная столбиковая.</p>
+            <h3>📌 Блок 4. Валидация данных: схемы, проверки, алерты</h3>
 
-            <h4>Кто и для каких задач использует круговые и древовидные диаграммы</h4>
+            <p>Очистка — это реакция на уже возникшую проблему. Валидация — это предотвращение проблемы. Валидация должна быть встроена в пайплайн на нескольких уровнях.</p>
 
-            <p><strong>Маркетинговый аналитик</strong> использует круговую диаграмму для показа распределения рекламного бюджета по каналам. Или для долей аудитории по площадкам. Древовидная карта удобна, когда каналов много. Например, десять каналов привлечения.</p>
+            <h4>Схемная валидация на входе</h4>
 
-            <p><strong>Финансовый аналитик</strong> применяет круговую диаграмму для структуры затрат. Например, зарплата, аренда, материалы, прочее. Это классический пример. Здесь четыре-пять категорий. И доли явно различаются.</p>
+            <p>Первый рубеж — проверка схемы при загрузке. Входящие данные должны соответствовать ожидаемой структуре: набор полей, типы данных, обязательность полей. Инструменты вроде Pydantic или JSON Schema позволяют описать ожидаемую схему и отклонять записи, которые ей не соответствуют.</p>
 
-            <p><strong>Веб-аналитик</strong> использует круговую или кольцевую диаграмму для распределения посетителей по устройствам. Мобильные, десктоп, планшеты. Три категории. Идеальный случай для круговой.</p>
+            <h4>Тесты в dbt</h4>
 
-            <p><strong>Продуктовый аналитик</strong> применяет диаграмму для долей пользователей по тарифам. Или по типам подписки. На бесплатном, на базовом, на премиум. Обычно три-четыре категории.</p>
+            <p>В dbt валидация встроена в процесс трансформации. Вы описываете тесты прямо в конфигурации модели. Проверки могут быть разными: на уникальность (unique), на отсутствие NULL в обязательных полях (not_null), на допустимые значения (accepted_values), на ссылочную целостность (relationships).</p>
 
-            <p><strong>Специалист по анализу пользовательского опыта</strong> может использовать круговую диаграмму для распределения оценок удовлетворённости. Но чаще он применяет столбиковую. Потому что важно не только распределение, но и порядок.</p>
+            <p>Ключевая настройка — уровень серьёзности (severity). Тест может быть <code>warn</code> или <code>error</code>. Уровень <code>error</code> останавливает сборку. Если тест не прошёл, следующие модели не строятся. Это принцип fail closed: лучше остановить пайплайн, чем пропустить плохие данные дальше.</p>
 
-            <p>Обратите внимание на важную мысль. Круговая диаграмма — это соблазнительный инструмент. Она красиво выглядит. И её хочется использовать везде. Но на практике она часто вредит. Если категорий больше пяти, лучше столбиковая. Если доли близки, тоже лучше столбиковая. Круговую диаграмму применяют осознанно. Только когда структура целого — главный вопрос.</p>
+            <h4>Quality gates и алерты</h4>
 
-            <h3>📌 Блок 3. Линейные графики: динамика во времени</h3>
+            <p>Современный подход — quality gates, то есть ворота качества. Это проверки, которые блокируют продвижение данных в production, если ожидания не выполнены. Для этого используются фреймворки вроде Great Expectations или dbt-тесты с сохранением результатов.</p>
 
-            <p>Третий тип диаграмм отвечает на вопрос «как меняется?». Это линейные графики. Их ещё называют графиками динамики.</p>
+            <p>Алерты замыкают контур. Проверка не прошла — уходит уведомление в Slack, PagerDuty или почту. Без алертов валидация превращается в немой отчёт, который никто не читает.</p>
 
-            <p>Устройство простое. По горизонтальной оси — время. Дни, недели, месяцы, годы. По вертикальной оси — значения показателя. Каждое наблюдение — это точка. Точки соединяются линией. Линия показывает тренд.</p>
+            <h3>📌 Блок 5. ETL и ELT, пайплайны данных</h3>
 
-            <p>Линейный график — король временных рядов. Он лучше всего показывает тренд. Сезонность. Аномалии. Разрывы. Резкие скачки. И постепенные изменения. На линейном графике легко увидеть, как значение менялось со временем.</p>
+            <p>До сих пор мы говорили о том, что делать с данными. Теперь — о том, где это происходит.</p>
 
-            <p>Разновидности линейных графиков. Первая — обычный линейный график с одной линией. Вторая — с несколькими линиями. Каждая линия — отдельная категория. Например, продажи по регионам. Каждый регион своей линией. Но здесь важно не переборщить. Если линий больше пяти, читать становится тяжело. Это называется «спагетти-график». Из него ничего не понятно.</p>
+            <h4>ETL</h4>
 
-            <p>Третья разновидность — площадная диаграмма. Это тот же линейный график, но пространство под линией закрашено. Площадь работает как акцент на объёме. Её используют, когда важен именно общий объём, а не колебания.</p>
+            <p>ETL расшифровывается как Extract, Transform, Load — извлечь, преобразовать, загрузить. Данные извлекаются из источников, затем очищаются и преобразуются на отдельном сервере или в отдельной среде, и только после этого попадают в хранилище.</p>
 
-            <p>Четвёртая разновидность — линейный график с накоплением. Несколько линий складываются. И показывают общий объём и его состав одновременно.</p>
+            <p>Сильная сторона ETL — контроль. Вы проверяете и очищаете данные до того, как они окажутся в хранилище. Это важно для чувствительных данных: конфиденциальная информация может быть замаскирована или удалена до загрузки. Слабая сторона — масштабируемость. ETL-сервер имеет фиксированную мощность. При росте объёмов он может стать узким местом.</p>
 
-            <p>Пятая — свечной график. Это специальный тип для финансовых данных. Он показывает четыре значения за период. Цену открытия. Цену закрытия. Максимум. Минимум. Свечной график используют в трейдинге. И в анализе котировок.</p>
+            <h4>ELT</h4>
 
-            <p>Шестая — линейный график с прогнозом. К фактическим значениям добавляется прогнозная линия. И доверительный интервал. Это уже из области машинного обучения. Но мы упомянем, потому что это важно.</p>
+            <p>ELT меняет порядок: Extract, Load, Transform — извлечь, загрузить, преобразовать. Сырые данные сначала загружаются в хранилище, а преобразование происходит уже внутри него, силами самого хранилища.</p>
 
-            <p>Когда использовать линейный график. Всегда, когда есть время. Когда важен тренд, а не отдельные значения. Когда нужно показать изменение во времени.</p>
+            <p>Сильная сторона ELT — гибкость и масштаб. Облачные хранилища вроде Snowflake, BigQuery или Redshift обеспечивают эластичные вычисления. Вы можете загрузить данные за минуты и трансформировать их по мере необходимости, не пересоздавая всю цепочку. Слабая сторона — данные какое-то время лежат в сыром виде. Для чувствительной информации это может быть неприемлемо.</p>
 
-            <p>Когда не использовать. Не использовать для категориальных данных. Не использовать для сравнения категорий, не связанных временем. Не соединять линией точки, если между ними нет временной связи.</p>
+            <p>Практический вывод. В современной облачной среде ELT стал доминирующим подходом для аналитических пайплайнов. ETL сохраняет ценность там, где есть жёсткие требования к compliance и где данные нельзя загружать в хранилище без предварительной очистки. Гибридные схемы тоже распространены: ETL для маскирования чувствительных данных, ELT для остальной аналитики.</p>
 
-            <h4>Кто и для каких задач использует линейные графики</h4>
+            <h3>📌 Блок 6. Инструменты</h3>
 
-            <p><strong>Аналитик данных</strong> использует линейные графики постоянно. Типичная задача — выручка по месяцам. Или число пользователей по неделям. Или средний чек по дням. Он смотрит на линию и сразу видит тренд.</p>
+            <p>Инструменты делятся на три слоя: трансформация, оркестрация и обработка в памяти.</p>
 
-            <p><strong>Финансовый аналитик</strong> применяет линейные графики для динамики котировок, курсов валют, процентных ставок. Это его основной инструмент. Свечной график — ещё более точный инструмент для этой задачи.</p>
+            <p>dbt — это слой трансформации в подходе ELT. Он позволяет описывать SQL-модели, строить между ними зависимости и встраивать тесты качества прямо в процесс сборки. dbt не загружает данные. Он превращает сырые таблицы в аналитические витрины.</p>
 
-            <p><strong>Веб-аналитик</strong> использует линейные графики для динамики посещаемости сайта. Например, число визитов по дням. Или конверсия по неделям. Он видит сезонность. Видит эффект от рекламной кампании. Видит аномалии.</p>
+            <p>Apache Airflow — это оркестратор. Он управляет порядком выполнения задач, расписанием и зависимостями. Airflow не трансформирует данные сам по себе. Он запускает другие инструменты в нужной последовательности. Валидация в Airflow может быть реализована через SQL-операторы проверки или через интеграцию с внешними фреймворками качества.</p>
 
-            <p><strong>Продуктовый аналитик</strong> применяет линейные графики для динамики удержания. Например, удержание по неделям. Или число активных пользователей по месяцам. График показывает, растёт продукт или падает.</p>
+            <p>Pandas — библиотека Python для обработки данных в памяти. Она незаменима для exploratory analysis, прототипирования и небольших и средних наборов данных. В Pandas удобно реализовывать все шаги очистки: обработку пропусков, поиск дубликатов, приведение форматов, обнаружение выбросов. Для больших объёмов на смену Pandas приходят Polars или PySpark.</p>
 
-            <p><strong>Специалист по аналитике бизнес-данных</strong> использует линейные графики на дашбордах. Например, ключевые показатели по времени. Дашборд без графика динамики — это не дашборд. Это таблица.</p>
-
-            <p><strong>Аналитик больших данных</strong> применяет линейные графики для метрик инфраструктуры. Например, нагрузка на серверы по часам. Или объём обрабатываемых данных по дням. Это нужно для мониторинга.</p>
-
-            <p><strong>Системный аналитик</strong> использует линейные графики для метрик системы. Загрузка процессора. Использование памяти. Скорость ответа. Это основа технического мониторинга.</p>
-
-            <p><strong>Маркетинговый аналитик</strong> применяет линейные графики для динамики продаж и рекламных расходов. Или для сравнения эффективности каналов во времени. График помогает увидеть, когда реклама работала лучше.</p>
-
-            <p>Обратите внимание на важную мысль. Линейный график — это не просто картинка. Это способ увидеть закономерность. Если линии пересекаются — возможно, что-то изменилось. Если линия резко падает — возможно, была ошибка или сбой. Если линия растёт — возможно, работает стратегия. Аналитик должен не просто построить график. Он должен его прочитать.</p>
-
-            <h3>📌 Блок 4. Гистограммы и ящичные диаграммы: распределение значений</h3>
-
-            <p>Четвёртый тип диаграмм отвечает на вопрос «как распределены значения?». Это гистограммы и ящичные диаграммы. Мы уже встречались с ними в пятой лекции. Но теперь поговорим о них как о визуальном инструменте.</p>
-
-            <p>Гистограмма — это диаграмма распределения. По горизонтальной оси — значения переменной. По вертикальной — частота. Или количество наблюдений в каждом интервале. Данные разбиваются на интервалы. И для каждого интервала строится столбик. Высота столбика показывает, сколько наблюдений попало в этот интервал.</p>
-
-            <p>Гистограмма показывает форму распределения. Симметричное оно или скошенное. Однородное или смешанное. Есть ли выбросы. Есть ли провалы. Это ключевой инструмент для проверки нормальности.</p>
-
-            <p>Ящичная диаграмма — это другой инструмент распределения. Мы уже разбирали её устройство. Ящик — это центральные пятьдесят процентов. Медиана внутри. Усы — разброс без выбросов. Кружки — выбросы. Звёздочки — грубые ошибки.</p>
-
-            <p>Разница между гистограммой и ящичной диаграммой. Гистограмма показывает форму. Ящичная показывает сводку и выбросы. Гистограмма лучше для одного распределения. Ящичная лучше для сравнения нескольких групп.</p>
-
-            <p>Диаграмма плотности — это сглаженная гистограмма. Она показывает форму распределения без ступенек. Её строят через ядерную оценку плотности. Это красивее и иногда точнее.</p>
-
-            <p>Диаграмма скрипки — это гибрид ящичной диаграммы и диаграммы плотности. Она показывает и распределение, и квартили. Форма скрипки показывает плотность. Внутри скрипки — ящик с медианой и квартилями. Это очень информативный инструмент. Но требует привычки.</p>
-
-            <p>Когда использовать гистограмму. Когда нужно понять форму распределения. Когда нужно проверить нормальность. Когда нужно увидеть, есть ли выбросы.</p>
-
-            <p>Когда использовать ящичную диаграмму. Когда нужно сравнить несколько групп. Когда нужно показать сводку и выбросы. Когда важно увидеть именно медиану, а не среднее.</p>
-
-            <h4>Кто и для каких задач использует диаграммы распределения</h4>
-
-            <p><strong>Аналитик данных</strong> использует гистограммы и ящичные диаграммы постоянно. Типичная задача — распределение возраста клиентов. Или распределение суммы покупки. Или сравнение зарплат по отделам. Это основа описательного анализа.</p>
-
-            <p><strong>Финансовый аналитик</strong> применяет гистограммы для распределения сумм транзакций. Например, как распределены суммы платежей. Или для распределения времени выполнения заявок. Это помогает выявить аномалии.</p>
-
-            <p><strong>Веб-аналитик</strong> использует гистограммы для распределения времени на сайте. Или ящичные диаграммы для сравнения глубины просмотра по источникам трафика. Он видит, какие источники дают вовлечённых пользователей.</p>
-
-            <p><strong>Специалист по анализу пользовательского опыта</strong> применяет ящичные диаграммы для сравнения оценок удовлетворённости по группам. Или гистограммы для распределения оценок. Это нужно для понимания, насколько однородна аудитория.</p>
-
-            <p><strong>Аналитик больших данных</strong> использует гистограммы для распределения задержек в сети. Или для распределения нагрузки на систему. Это часть технического мониторинга.</p>
-
-            <p><strong>Продуктовый аналитик</strong> применяет ящичные диаграммы для сравнения поведения по когортам. Например, распределение времени в приложении по неделям. Или распределение числа сессий по пользователям.</p>
-
-            <p>Обратите внимание на важную мысль. Гистограмма и ящичная диаграмма — это не просто визуализации. Это инструменты проверки гипотез. Гистограмма с провалом в середине может показать, что данные смешаны из двух групп. Ящичная диаграмма с длинным усом может показать, что есть выбросы. Аналитик смотрит на диаграмму и делает выводы о качестве данных.</p>
-
-            <h3>📌 Блок 5. Точечные диаграммы и тепловые карты: связь между переменными</h3>
-
-            <p>Пятый тип диаграмм отвечает на вопрос «есть ли связь?». Это точечные диаграммы и тепловые карты.</p>
-
-            <p>Точечная диаграмма — это диаграмма рассеяния. Каждое наблюдение — это точка на плоскости. По одной оси — одна переменная. По другой оси — другая переменная. Расположение точек показывает связь. Если точки образуют облако с наклоном — связь есть. Если облако круглое — связи нет. Если точки образуют кривую — связь нелинейная.</p>
-
-            <p>Точечная диаграмма — самый мощный инструмент для обнаружения связи. На ней видно всё. И тренд. И выбросы. И нелинейность. И группы. И плотность.</p>
-
-            <p>Разновидности точечной диаграммы. Первая — обычная диаграмма рассеяния. Вторая — с линией тренда. Линия показывает направление связи. Третья — пузырьковая диаграмма. Размер точки кодирует третью переменную. Четвёртая — с цветом. Цвет кодирует категорию. Пятая — с прозрачностью. Прозрачность показывает плотность точек. Шестая — матрица точечных диаграмм. Несколько диаграмм рядом. Для быстрого обзора связей между всеми парами переменных.</p>
-
-            <p>Тепловая карта — это матрица значений, закодированных цветом. Каждая ячейка — это пара переменных или комбинация категорий. Цвет показывает значение. Например, корреляцию. Или сумму продаж. Или плотность.</p>
-
-            <p>Тепловая карта корреляций — самый частый пример. На осях — все переменные. В ячейках — коэффициенты корреляции. Красный цвет — положительная связь. Синий — отрицательная. Белый — связи нет. Аналитик сразу видит, какие переменные связаны.</p>
-
-            <p>Другой тип тепловой карты — по категориям. Например, по дням недели и часам. Цвет показывает активность. Это очень полезно для веб-аналитики.</p>
-
-            <p>Когда использовать точечную диаграмму. Когда нужно увидеть связь между двумя количественными переменными. Когда нужно найти выбросы. Когда нужно оценить нелинейность. Когда данных не слишком много. Потому что при тысяче точек облако становится плотным.</p>
-
-            <p>Когда использовать тепловую карту. Когда нужно показать много значений сразу. Когда нужно найти паттерны в матрице. Когда нужно визуализировать корреляции или агрегаты по двум измерениям.</p>
-
-            <h4>Кто и для каких задач использует диаграммы связи</h4>
-
-            <p><strong>Аналитик данных</strong> использует точечные диаграммы постоянно. Типичная задача — цена квартиры от площади. Или сумма покупки от возраста клиента. Или конверсия от времени на сайте. Он смотрит на облако и делает вывод о связи.</p>
-
-            <p><strong>Финансовый аналитик</strong> применяет точечные диаграммы для анализа риска и доходности портфеля. Каждая точка — это актив. Оси — риск и доходность. Сразу видно, какие активы эффективны. Или для анализа корреляции между разными инструментами.</p>
-
-            <p><strong>Маркетинговый аналитик</strong> использует точечные диаграммы для связи затрат на рекламу и продаж. Каждая точка — это неделя или кампания. Видно, при каких затратах отдача максимальна.</p>
-
-            <p><strong>Продуктовый аналитик</strong> применяет точечные диаграммы для анализа связи между средним доходом на пользователя и сроком его жизни в продукте. Это классический продуктовый анализ. Точки окрашены по когортам.</p>
-
-            <p><strong>Специалист по аналитике бизнес-данных</strong> использует тепловые карты для матрицы корреляций на дашборде. Или для продаж по регионам и категориям. Цвет показывает, где сильные и слабые места.</p>
-
-            <p><strong>Веб-аналитик</strong> применяет тепловые карты для активности пользователей по дням недели и часам. Это помогает выбрать лучшее время для публикации контента. Или для рекламы.</p>
-
-            <p><strong>Специалист по анализу пользовательского опыта</strong> использует тепловые карты внимания. Это специальный тип тепловой карты. Он показывает, куда смотрят пользователи. Или куда кликают. Это нужно для оптимизации интерфейса.</p>
-
-            <p><strong>Аналитик больших данных</strong> применяет точечные диаграммы для анализа больших массивов. Например, связь между параметрами системы. Или тепловые карты для больших матриц.</p>
-
-            <p>Обратите внимание на важную мысль. Точечная диаграмма и тепловая карта — это не просто картинки. Это инструменты разведки данных. Аналитик смотрит на диаграмму рассеяния и видит, что связь нелинейная. Или что есть группа выбросов. Или что данные смешаны из двух кластеров. Это подсказывает, какие методы анализа применить дальше.</p>
-
-            <h3>📌 Блок 6. Карты: пространственные данные</h3>
-
-            <p>Шестой тип диаграмм отвечает на вопрос «где?». Это карты.</p>
-
-            <p>Карта — это визуализация данных с привязкой к географии. Страны, регионы, города, районы, адреса. Карта показывает, где что происходит.</p>
-
-            <p>Разновидности карт. Первая — картограмма. Это карта, на которой регионы закрашены цветом. Цвет показывает значение показателя. Красный — высокое. Синий — низкое. Это самый частый тип карты.</p>
-
-            <p>Вторая — точечная карта. На карту наносятся точки. Каждая точка — объект. Например, клиент, магазин, происшествие. Точки можно окрашивать или менять размер.</p>
-
-            <p>Третья — карта с пузырьками. Размер пузырька показывает значение. Четвёртая — тепловая карта плотности. Она показывает, где точки концентрируются. Пятая — карта потоков. Она показывает перемещения между точками.</p>
-
-            <p>Когда использовать карту. Когда пространственная привязка важна. Когда нужно показать географическое распределение. Когда анализ связан с местоположением.</p>
-
-            <p>Когда не использовать. Когда география не важна. Например, сравнение регионов по одному показателю лучше показать на горизонтальной столбиковой диаграмме. Потому что высота столбика сравнивается точнее, чем цвет региона.</p>
-
-            <h4>Кто и для каких задач использует карты</h4>
-
-            <p><strong>Аналитик данных</strong> использует картограммы для продаж по регионам. Или для числа клиентов по городам. Сразу видно, где сильные регионы, где слабые.</p>
-
-            <p><strong>Маркетинговый аналитик</strong> применяет карты для охвата рекламы по городам. Или для географии клиентов. Это нужно для планирования рекламных кампаний.</p>
-
-            <p><strong>Веб-аналитик</strong> использует карты для географии посетителей сайта. Откуда приходят пользователи. Где конверсия выше. Где отказы чаще.</p>
-
-            <p><strong>Бизнес-аналитик</strong> применяет карты для расположения филиалов. Или для логистических маршрутов. Или для оценки доступности услуг по регионам.</p>
-
-            <p><strong>Аналитик больших данных</strong> использует карты для геолокации пользователей. Например, для анализа перемещений. Или для оценки плотности событий.</p>
-
-            <p>Обратите внимание на важную мысль. Карта — это мощный инструмент. Но у неё есть ловушка. Большие регионы визуально доминируют. Даже если значения в них небольшие. Например, огромный регион с малым населением будет занимать много места на карте. Это может исказить восприятие. Поэтому карту часто дополняют столбиковой диаграммой. Или используют картограмму с нормировкой.</p>
+            <p>SQL-трансформации остаются фундаментом. Большая часть очистки в современных хранилищах выполняется именно на SQL: оконные функции (window functions) для дедупликации, <code>COALESCE</code> для обработки пропусков, <code>CASE</code> для нормализации форматов, <code>PERCENTILE_CONT</code> для расчёта IQR.</p>
 
             <h3>📌 Заключение</h3>
 
-            <p>Мы разобрали шесть типов диаграмм для описательного анализа. Давайте соберём всё вместе.</p>
+            <p>Мы подошли к завершению лекции. Давайте соберём всё вместе.</p>
 
-            <p>Столбиковые диаграммы — для сравнения категорий. Круговые диаграммы и древовидные карты — для структуры и долей. Линейные графики — для динамики во времени. Гистограммы и ящичные диаграммы — для распределения. Точечные диаграммы и тепловые карты — для связи между переменными. Карты — для пространственных данных.</p>
+            <p>Качество данных — это не этап, который можно пройти один раз. Это непрерывная дисциплина.</p>
 
-            <p>Мы увидели, что каждый тип диаграммы отвечает на свой вопрос. И что неправильный выбор типа диаграммы может исказить вывод. Мы разобрали, какие роли аналитиков используют какие диаграммы. И с какими задачами.</p>
+            <p>Запомните три вещи.</p>
 
-            <p>Главный вывод лекции звучит так. Визуализация — это не украшение. Это инструмент анализа и коммуникации. Хорошая диаграмма помогает увидеть закономерность. Плохая диаграмма скрывает её. Аналитик должен выбирать диаграмму осознанно. Под задачу. Под аудиторию. Под данные.</p>
+            <p>Первое. Пропуски, дубликаты, выбросы и несогласованные форматы — это не исключения. Это норма работы с реальными данными. На очистку уходит большая часть времени, и это время не потрачено зря.</p>
 
-            <p>В следующей лекции мы перейдём ко второй части темы. Мы разберём визуализацию для машинного обучения. Увидим, как показать процесс обучения модели. Как оценить качество модели на графике. Как показать важность признаков. И как визуализировать прогноз. Это будет логическим продолжением сегодняшней темы.</p>
+            <p>Второе. Валидация должна быть встроена в пайплайн, а не выполняться вручную после сбоя. Схемы на входе, тесты в dbt, quality gates и алерты превращают грязные данные из катастрофы в управляемый процесс.</p>
 
-            <p>На этом наша лекция завершена. Спасибо за внимание. Я готов ответить на ваши вопросы.</p>
+            <p>Третье. Выбор между ETL и ELT — это выбор между контролем до загрузки и гибкостью после загрузки. В облачной среде побеждает ELT. Но для чувствительных данных ETL сохраняет свою роль.</p>
 
-            <!-- СЛОВАРЬ ТЕРМИНОВ -->
+            <p>Инструменты меняются. Принципы остаются: понять данные, проверить их, задокументировать решения и автоматизировать проверки.</p>
+
+            <p>А сейчас — спасибо за внимание. Я готов ответить на ваши вопросы.</p>
+
+            <!-- ЧЕК-ЛИСТ -->
             <div class="dark-block">
-                <div class="dark-block-title">📖 Словарь терминов и аббревиатур</div>
-                <table class="dark-table">
-                    <thead>
-                        <tr><th style="width:22%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td class="term">Bar chart</td><td>Столбиковая диаграмма</td><td>Сравнение категорий по высоте столбиков</td></tr>
-                        <tr><td class="term">Grouped bar</td><td>Сгруппированная</td><td>Два измерения на одной диаграмме</td></tr>
-                        <tr><td class="term">Stacked bar</td><td>С накоплением</td><td>Общая сумма и её состав одновременно</td></tr>
-                        <tr><td class="term">Pie chart</td><td>Круговая диаграмма</td><td>Доли целого; только для 2–5 категорий</td></tr>
-                        <tr><td class="term">Donut chart</td><td>Кольцевая</td><td>Круговая с метрикой в центре</td></tr>
-                        <tr><td class="term">Treemap</td><td>Древовидная карта</td><td>Прямоугольники = доли; для многих категорий</td></tr>
-                        <tr><td class="term">Waffle chart</td><td>Вафля</td><td>Сетка квадратиков = проценты</td></tr>
-                        <tr><td class="term">Line chart</td><td>Линейный график</td><td>Динамика во времени</td></tr>
-                        <tr><td class="term">Area chart</td><td>Площадная диаграмма</td><td>Линия с закрашенной областью</td></tr>
-                        <tr><td class="term">Candlestick</td><td>Свечной график</td><td>OHLC: открытие, макс, мин, закрытие</td></tr>
-                        <tr><td class="term">Histogram</td><td>Гистограмма</td><td>Распределение одной переменной</td></tr>
-                        <tr><td class="term">Box plot</td><td>Ящичная диаграмма</td><td>Медиана, квартили, усы, выбросы</td></tr>
-                        <tr><td class="term">Violin plot</td><td>Скрипка</td><td>Плотность + квартили</td></tr>
-                        <tr><td class="term">Density plot</td><td>Плотность</td><td>Сглаженная форма распределения</td></tr>
-                        <tr><td class="term">Scatter plot</td><td>Точечная диаграмма</td><td>Связь двух переменных</td></tr>
-                        <tr><td class="term">Bubble chart</td><td>Пузырьковая</td><td>Scatter + размер третьей переменной</td></tr>
-                        <tr><td class="term">Heatmap</td><td>Тепловая карта</td><td>Матрица значений, закодированных цветом</td></tr>
-                        <tr><td class="term">Choropleth</td><td>Картограмма</td><td>Регионы закрашены цветом по значению</td></tr>
-                        <tr><td class="term">Dot map</td><td>Точечная карта</td><td>Объекты как точки на карте</td></tr>
-                        <tr><td class="term">Bubble map</td><td>Карта с пузырьками</td><td>Размер пузырька = значение</td></tr>
-                        <tr><td class="term">Spaghetti chart</td><td>Спагетти-график</td><td>Слишком много линий на одном графике</td></tr>
-                    </tbody>
-                </table>
+                <div class="dark-block-title">✅ Чек-лист валидации перед запуском пайплайна</div>
+                <ol>
+                    <li>Проверить схему входящих данных: поля, типы, обязательность.</li>
+                    <li>Проверить уникальность ключей и отсутствие дубликатов.</li>
+                    <li>Посчитать долю пропусков (<code>NULL</code>) по каждому столбцу.</li>
+                    <li>Проверить диапазоны и допустимые значения.</li>
+                    <li>Включить dbt-тесты с уровнем <code>error</code>, который останавливает сборку.</li>
+                    <li>Настроить алерты в Slack или PagerDuty.</li>
+                </ol>
             </div>
 
-            <!-- ИСТОЧНИКИ -->
+            <!-- СЛОВАРЬ -->
             <div class="dark-block">
-                <div class="dark-block-title">📚 Источники и литература</div>
-                <div class="src-group">📊 Визуализация</div>
-                <ol>
-                    <li>Документация Matplotlib, Seaborn, Plotly: базовые и продвинутые диаграммы.</li>
-                    <li>Документация Microsoft: диаграммы в Excel и Power BI.</li>
-                    <li>Документация Tableau, DataLens: типы визуализаций.</li>
-                    <li>Книги по визуализации данных: Storytelling with Data, The Visual Display of Quantitative Information.</li>
-                </ol>
-                <div class="src-group">📖 Методология</div>
-                <ol start="5">
-                    <li>ISO/IEC 5259 — качество данных для аналитики.</li>
-                    <li>BABOK — свод знаний по бизнес-анализу (раздел визуализации).</li>
-                </ol>
+                <div class="dark-block-title">📖 Словарь терминов</div>
+                <table class="dark-table">
+                    <thead><tr><th style="width:30%;">Термин</th><th>Пояснение</th></tr></thead>
+                    <tbody>
+                        <tr><td class="term">missing values</td><td>Пропуски: пустые поля, <code>NULL</code>, замаскированные значения</td></tr>
+                        <tr><td class="term">duplicates</td><td>Дубликаты: повторяющиеся записи, завышающие метрики</td></tr>
+                        <tr><td class="term">outliers</td><td>Выбросы: значения, резко отличающиеся от основной массы</td></tr>
+                        <tr><td class="term">z-score</td><td>Отклонение от среднего в единицах стандартного отклонения</td></tr>
+                        <tr><td class="term">IQR</td><td>Межквартильный размах, устойчивый к экстремальным значениям</td></tr>
+                        <tr><td class="term">winsorize</td><td>Ограничение экстремальных значений граничным уровнем</td></tr>
+                        <tr><td class="term">NULL</td><td>Специальное значение, обозначающее отсутствие данных</td></tr>
+                        <tr><td class="term">pipeline</td><td>Последовательность шагов обработки данных</td></tr>
+                        <tr><td class="term">ETL</td><td>Extract, Transform, Load — извлечь, преобразовать, загрузить</td></tr>
+                        <tr><td class="term">ELT</td><td>Extract, Load, Transform — извлечь, загрузить, преобразовать</td></tr>
+                        <tr><td class="term">dbt</td><td>Data Build Tool — трансформации и тесты в хранилище</td></tr>
+                        <tr><td class="term">Airflow</td><td>Apache Airflow — оркестратор задач и зависимостей</td></tr>
+                        <tr><td class="term">quality gates</td><td>Проверки, блокирующие продвижение данных в production</td></tr>
+                        <tr><td class="term">fail closed</td><td>Принцип: при ошибке пайплайн останавливается</td></tr>
+                        <tr><td class="term">compliance</td><td>Соответствие требованиям регуляторов и политикам</td></tr>
+                    </tbody>
+                </table>
             </div>
 
         </div>
@@ -1180,8 +714,8 @@
         }
     </script>
 
-   <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
-<nav class="lecture-nav" id="lectureNav">
+    <!-- НАВИГАЦИЯ -->
+    <nav class="lecture-nav" id="lectureNav">
     <div class="nav-progress" id="navProgress" style="width: 0%;"></div>
     <a href="Лекция (N-1).html" class="nav-btn-arrow" id="prevBtn">
         <span class="arrow-icon">←</span>
@@ -1191,7 +725,7 @@
         </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
@@ -1203,262 +737,140 @@
     </a>
 </nav>
 
+  
 
+    <script>
+    (function () {
+        'use strict';
+        const TOTAL_LECTURES = 26;
+        const totalDurationMs = (21 * 60) * 1000;
+        const autoNextDelayMs = 2000;
+        const AUTOSTART_PARAM = 'autostart';
 
-<script>
-(function () {
-    'use strict';
+        const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
+        let currentLecture = 8;
+        const match = fileName.match(/Лекция\s*(\d+)\.html/i);
+        if (match) currentLecture = parseInt(match[1], 10);
+        else { const el = document.getElementById('currentNum'); if (el) currentLecture = parseInt(el.textContent, 10) || 7; }
+        if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
+        if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
 
-    // =========================================================
-    // НАСТРОЙКИ
-    // =========================================================
-    const TOTAL_LECTURES = 25;                         // всего лекций в курсе
-    const totalDurationMs = (32 * 60 + 30) * 1000;     // длительность автопрокрутки
-    const autoNextDelayMs = 2000;                      // задержка автоперехода
-    const AUTOSTART_PARAM = 'autostart';
+        const prev = currentLecture > 1 ? currentLecture - 1 : null;
+        const next = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
 
-    // =========================================================
-    // ОПРЕДЕЛЕНИЕ НОМЕРА ТЕКУЩЕЙ ЛЕКЦИИ
-    // =========================================================
-    const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-    let currentLecture = 9;
+        const currentNumEl = document.getElementById('currentNum');
+        if (currentNumEl) currentNumEl.textContent = currentLecture;
+        const navProgress = document.getElementById('navProgress');
+        if (navProgress) navProgress.style.width = (currentLecture / TOTAL_LECTURES * 100) + '%';
 
-    // 1) Пытаемся извлечь номер из имени файла "Лекция 7.html"
-    const match = fileName.match(/Лекция\s*(\d+)\.html/i);
-    if (match) {
-        currentLecture = parseInt(match[1], 10);
-    } else {
-        // 2) Fallback: берём из HTML-счётчика
-        const el = document.getElementById('currentNum');
-        if (el) currentLecture = parseInt(el.textContent, 10) || 1;
-    }
-
-    // Ограничиваем допустимым диапазоном
-    if (isNaN(currentLecture) || currentLecture < 1) currentLecture = 1;
-    if (currentLecture > TOTAL_LECTURES) currentLecture = TOTAL_LECTURES;
-
-    // =========================================================
-    // ОПРЕДЕЛЕНИЕ СОСЕДНИХ ЛЕКЦИЙ
-    // =========================================================
-    const prev = currentLecture > 1 ? currentLecture - 1 : null;
-    const next = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
-
-    // =========================================================
-    // ОБНОВЛЕНИЕ СЧЁТЧИКА И ПРОГРЕСС-БАРА
-    // =========================================================
-    const currentNumEl = document.getElementById('currentNum');
-    if (currentNumEl) currentNumEl.textContent = currentLecture;
-
-    const navProgress = document.getElementById('navProgress');
-    if (navProgress) {
-        navProgress.style.width = (currentLecture / TOTAL_LECTURES * 100) + '%';
-    }
-
-    // =========================================================
-    // НАСТРОЙКА КНОПКИ "НАЗАД"
-    // =========================================================
-    const prevBtn = document.getElementById('prevBtn');
-    if (prevBtn) {
-        if (prev) {
-            prevBtn.href = 'Лекция ' + prev + '.html';
-            const t = document.getElementById('prevTitle');
-            if (t) t.textContent = 'Лекция ' + prev;
-            prevBtn.style.opacity = '1';
-            prevBtn.style.cursor = 'pointer';
-            prevBtn.onclick = null;
-        } else {
-            prevBtn.removeAttribute('href');
-            prevBtn.style.opacity = '0.35';
-            prevBtn.style.cursor = 'not-allowed';
-            prevBtn.onclick = (e) => e.preventDefault();
-            const t = document.getElementById('prevTitle');
-            if (t) t.textContent = 'Это первая лекция';
+        const prevBtn = document.getElementById('prevBtn');
+        if (prevBtn) {
+            if (prev) { prevBtn.href = 'Лекция ' + prev + '.html'; document.getElementById('prevTitle').textContent = 'Лекция ' + prev; prevBtn.style.opacity = '1'; prevBtn.onclick = null; }
+            else { prevBtn.removeAttribute('href'); prevBtn.style.opacity = '0.35'; prevBtn.style.cursor = 'not-allowed'; prevBtn.onclick = (e) => e.preventDefault(); document.getElementById('prevTitle').textContent = 'Это первая лекция'; }
         }
-    }
-
-    // =========================================================
-    // НАСТРОЙКА КНОПКИ "ВПЕРЁД"
-    // =========================================================
-    const nextBtn = document.getElementById('nextBtn');
-    if (nextBtn) {
-        if (next) {
-            nextBtn.href = 'Лекция ' + next + '.html';
-            const t = document.getElementById('nextTitle');
-            if (t) t.textContent = 'Лекция ' + next;
-            nextBtn.style.opacity = '1';
-            nextBtn.style.cursor = 'pointer';
-            nextBtn.onclick = null;
-        } else {
-            nextBtn.removeAttribute('href');
-            nextBtn.style.opacity = '0.35';
-            nextBtn.style.cursor = 'not-allowed';
-            nextBtn.onclick = (e) => e.preventDefault();
-            const t = document.getElementById('nextTitle');
-            if (t) t.textContent = 'Это последняя лекция';
-        }
-    }
-
-    // =========================================================
-    // КЛАВИАТУРНАЯ НАВИГАЦИЯ
-    // =========================================================
-    document.addEventListener('keydown', (e) => {
-        const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-        if (e.key === 'ArrowLeft' && prev) {
-            window.location.href = 'Лекция ' + prev + '.html';
-        } else if (e.key === 'ArrowRight' && next) {
-            window.location.href = 'Лекция ' + next + '.html';
-        } else if (e.key === 'Home') {
-            window.location.href = 'index.html';
-        }
-    });
-
-    // =========================================================
-    // АВТОПРОКРУТКА И СИНХРОНИЗАЦИЯ ПАНЕЛЕЙ
-    // =========================================================
-    function initScroll() {
-        const studentBlock = document.querySelector('.student-view');
-        const speakerBlock = document.querySelector('.speaker-notes');
-        const badge = document.getElementById('scroll-status-badge');
-        const audio = document.getElementById('lecture-audio');
-        if (!studentBlock || !speakerBlock) return;
-
-        const studentBehavior = studentBlock.style.scrollBehavior;
-        const speakerBehavior = speakerBlock.style.scrollBehavior;
-        let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
-        let startS = 0, startP = 0, maxS = 0, maxP = 0;
-
-        function setBadge(text, color) {
-            if (!badge) return;
-            badge.style.display = 'block';
-            badge.textContent = text;
-            badge.style.borderColor = color;
-        }
-        function measure() {
-            maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0);
-            maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0);
-        }
-        function fmt(ms) {
-            const m = Math.floor(ms / 60000);
-            const s = Math.floor((ms % 60000) / 1000);
-            return m + ':' + String(s).padStart(2, '0');
-        }
-        function playAudio() {
-            if (!audio) return;
-            const p = audio.play();
-            if (p && typeof p.catch === 'function') {
-                p.catch(err => {
-                    console.warn('[AutoAudio]', err.message);
-                    setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308');
-                });
-            }
-        }
-        function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
-        function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
-
-        function animate() {
-            if (!isRunning) return;
-            const elapsed = pausedElapsed + (performance.now() - startedAt);
-            const fraction = Math.min(elapsed / totalDurationMs, 1);
-            measure();
-            studentBlock.scrollTop = startS + (maxS - startS) * fraction;
-            speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
-            if (badge) {
-                badge.textContent = '▶ ' + fmt(elapsed) + ' / 25:00';
-                badge.style.borderColor = '#16a34a';
-            }
-            if (fraction >= 1) { finish(); return; }
-            rafId = requestAnimationFrame(animate);
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            if (next) { nextBtn.href = 'Лекция ' + next + '.html'; document.getElementById('nextTitle').textContent = 'Лекция ' + next; nextBtn.style.opacity = '1'; nextBtn.onclick = null; }
+            else { nextBtn.removeAttribute('href'); nextBtn.style.opacity = '0.35'; nextBtn.style.cursor = 'not-allowed'; nextBtn.onclick = (e) => e.preventDefault(); document.getElementById('nextTitle').textContent = 'Это последняя лекция'; }
         }
 
-        function startOrResume() {
-            if (completed) {
-                pausedElapsed = 0; completed = false;
-                studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0;
-                resetAudio();
-            }
-            measure();
-            startS = studentBlock.scrollTop;
-            startP = speakerBlock.scrollTop;
-            startedAt = performance.now();
-            isRunning = true;
-            studentBlock.style.scrollBehavior = 'auto';
-            speakerBlock.style.scrollBehavior = 'auto';
-            cancelAnimationFrame(rafId);
-            rafId = requestAnimationFrame(animate);
-            playAudio();
-        }
-        function pause() {
-            if (isRunning) pausedElapsed += performance.now() - startedAt;
-            isRunning = false;
-            cancelAnimationFrame(rafId);
-            setBadge('⏸ ПАУЗА ' + fmt(pausedElapsed), '#dc2626');
-            studentBlock.style.scrollBehavior = studentBehavior;
-            speakerBlock.style.scrollBehavior = speakerBehavior;
-            pauseAudio();
-        }
-        function finish() {
-            isRunning = false; completed = true;
-            cancelAnimationFrame(rafId);
-            measure();
-            studentBlock.scrollTop = maxS;
-            speakerBlock.scrollTop = maxP;
-            studentBlock.style.scrollBehavior = studentBehavior;
-            speakerBlock.style.scrollBehavior = speakerBehavior;
-
-            const nextLec = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
-            if (nextLec) {
-                setBadge('✅ ГОТОВО → Лекция ' + nextLec, '#16a34a');
-                setTimeout(() => {
-                    location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1';
-                }, autoNextDelayMs);
-            } else {
-                setBadge('✅ КУРС ЗАВЕРШЕН', '#16a34a');
-                pauseAudio();
-            }
-        }
-        function toggle() { isRunning ? pause() : startOrResume(); }
-
-        // Пробел — старт/пауза
-        window.addEventListener('keydown', (e) => {
-            if (e.repeat) return;
-            const t = e.target; const tag = t && t.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-            if (e.code === 'Space' || e.key === ' ') {
-                e.preventDefault();
-                toggle();
-            }
-        }, true);
-
-        if (badge) badge.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
-        [studentBlock, speakerBlock].forEach(el => {
-            el.addEventListener('click', (e) => {
-                if (e.target.closest('a,button,iframe,input,textarea,select,video,audio')) return;
-                if (window.getSelection().toString().length > 0) return;
-                toggle();
-            });
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+            if (e.key === 'ArrowLeft' && prev) window.location.href = 'Лекция ' + prev + '.html';
+            else if (e.key === 'ArrowRight' && next) window.location.href = 'Лекция ' + next + '.html';
+            else if (e.key === 'Home') window.location.href = 'index.html';
         });
 
-        // Автостарт при переходе с предыдущей лекции
-        const params = new URLSearchParams(location.search);
-        if (params.get(AUTOSTART_PARAM) === '1') {
-            params.delete(AUTOSTART_PARAM);
-            const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
-            history.replaceState(null, '', clean);
-            setTimeout(startOrResume, 500);
-        } else {
-            setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568');
-        }
-    }
+        function initScroll() {
+            const studentBlock = document.querySelector('.student-view');
+            const speakerBlock = document.querySelector('.speaker-notes');
+            const badge = document.getElementById('scroll-status-badge');
+            const audio = document.getElementById('lecture-audio');
+            if (!studentBlock || !speakerBlock) return;
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initScroll, { once: true });
-    } else {
-        initScroll();
-    }
-})();
-</script>
+            const studentBehavior = studentBlock.style.scrollBehavior;
+            const speakerBehavior = speakerBlock.style.scrollBehavior;
+            let isRunning = false, completed = false, pausedElapsed = 0, startedAt = 0, rafId = null;
+            let startS = 0, startP = 0, maxS = 0, maxP = 0;
+
+            function setBadge(text, color) { if (!badge) return; badge.style.display = 'block'; badge.textContent = text; badge.style.borderColor = color; }
+            function measure() { maxS = Math.max(studentBlock.scrollHeight - studentBlock.clientHeight, 0); maxP = Math.max(speakerBlock.scrollHeight - speakerBlock.clientHeight, 0); }
+            function fmt(ms) { const m = Math.floor(ms / 60000); const s = Math.floor((ms % 60000) / 1000); return m + ':' + String(s).padStart(2, '0'); }
+            function playAudio() { if (!audio) return; const p = audio.play(); if (p && typeof p.catch === 'function') { p.catch(err => { console.warn('[AutoAudio]', err.message); setBadge('▶ ИДЕТ ПРОКРУТКА (звук заблокирован)', '#eab308'); }); } }
+            function pauseAudio() { if (audio) try { audio.pause(); } catch (_) {} }
+            function resetAudio() { if (audio) try { audio.pause(); audio.currentTime = 0; } catch (_) {} }
+
+            function animate() {
+                if (!isRunning) return;
+                const elapsed = pausedElapsed + (performance.now() - startedAt);
+                const fraction = Math.min(elapsed / totalDurationMs, 1);
+                measure();
+                studentBlock.scrollTop = startS + (maxS - startS) * fraction;
+                speakerBlock.scrollTop = startP + (maxP - startP) * fraction;
+                if (badge) { badge.textContent = '▶ ' + fmt(elapsed) + ' / 32:00'; badge.style.borderColor = '#16a34a'; }
+                if (fraction >= 1) { finish(); return; }
+                rafId = requestAnimationFrame(animate);
+            }
+
+            function startOrResume() {
+                if (completed) { pausedElapsed = 0; completed = false; studentBlock.scrollTop = 0; speakerBlock.scrollTop = 0; resetAudio(); }
+                measure(); startS = studentBlock.scrollTop; startP = speakerBlock.scrollTop;
+                startedAt = performance.now(); isRunning = true;
+                studentBlock.style.scrollBehavior = 'auto'; speakerBlock.style.scrollBehavior = 'auto';
+                cancelAnimationFrame(rafId); rafId = requestAnimationFrame(animate);
+                playAudio();
+            }
+            function pause() {
+                if (isRunning) pausedElapsed += performance.now() - startedAt;
+                isRunning = false; cancelAnimationFrame(rafId);
+                setBadge('⏸ ПАУЗА ' + fmt(pausedElapsed), '#dc2626');
+                studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior;
+                pauseAudio();
+            }
+            function finish() {
+                isRunning = false; completed = true; cancelAnimationFrame(rafId);
+                measure(); studentBlock.scrollTop = maxS; speakerBlock.scrollTop = maxP;
+                studentBlock.style.scrollBehavior = studentBehavior; speakerBlock.style.scrollBehavior = speakerBehavior;
+                const nextLec = currentLecture < TOTAL_LECTURES ? currentLecture + 1 : null;
+                if (nextLec) {
+                    setBadge('✅ ГОТОВО → Лекция ' + nextLec, '#16a34a');
+                    setTimeout(() => { location.href = 'Лекция ' + nextLec + '.html?' + AUTOSTART_PARAM + '=1'; }, autoNextDelayMs);
+                } else {
+                    setBadge('✅ КУРС ЗАВЕРШЕН', '#16a34a');
+                    pauseAudio();
+                }
+            }
+            function toggle() { isRunning ? pause() : startOrResume(); }
+
+            window.addEventListener('keydown', (e) => {
+                if (e.repeat) return;
+                const t = e.target; const tag = t && t.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+                if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); toggle(); }
+            }, true);
+
+            if (badge) badge.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+            [studentBlock, speakerBlock].forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('a,button,iframe,input,textarea,select,video,audio')) return;
+                    if (window.getSelection().toString().length > 0) return;
+                    toggle();
+                });
+            });
+
+            const params = new URLSearchParams(location.search);
+            if (params.get(AUTOSTART_PARAM) === '1') {
+                params.delete(AUTOSTART_PARAM);
+                const clean = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+                history.replaceState(null, '', clean);
+                setTimeout(startOrResume, 500);
+            } else { setBadge('▶ ПРОБЕЛ / КЛИК — старт', '#4a5568'); }
+        }
+
+        if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initScroll, { once: true }); }
+        else { initScroll(); }
+    })();
+    </script>
 
 </body>
 </html>

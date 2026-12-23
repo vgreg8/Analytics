@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Лекция 12. Основные подходы к машинному обучению: от линейной регрессии до ансамблей</title>
+    <title>Лекция 12. Введение в Data Science: от анализа данных к предсказательным системам</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #ffffff; }
@@ -18,38 +18,30 @@
         .chart-box { background: #f7fafc; border: 2.5px dashed #cbd5e0; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
         .chart-box strong { font-size: 16px; display: block; margin-bottom: 6px; }
         .chart-box p { font-size: 13px; color: #4a5568; line-height: 1.45; }
-        .chart-box .source { color: #a0aec0; font-size: 11px; font-style: italic; }
-
-        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .stat-box { border-radius: 10px; padding: 14px; text-align: center; border: 2px solid; }
-        .stat-box .stat-icon { font-size: 28px; }
-        .stat-box .stat-number { font-size: 15px; font-weight: 900; margin-top: 4px; }
-        .stat-box .stat-label { font-size: 11px; color: #4a5568; margin-top: 2px; line-height: 1.3; }
-        .stat-box.supervised { background: #ebf8ff; border-color: #90cdf4; }
-        .stat-box.supervised .stat-number { color: #2b6cb0; }
-        .stat-box.unsupervised { background: #f0fff4; border-color: #9ae6b4; }
-        .stat-box.unsupervised .stat-number { color: #276749; }
-        .stat-box.reinforcement { background: #faf5ff; border-color: #d6bcfa; }
-        .stat-box.reinforcement .stat-number { color: #553c9a; }
 
         .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         .cat-card { border-radius: 10px; padding: 14px 16px; border: 2px solid #e2e8f0; }
-        .cat-card.regression { background: #ebf8ff; border-color: #90cdf4; }
-        .cat-card.classification { background: #fffaf0; border-color: #fbd38d; }
-        .cat-card.clustering { background: #f0fff4; border-color: #9ae6b4; }
+        .cat-card.ds { background: #faf5ff; border-color: #d6bcfa; }
+        .cat-card.da { background: #ebf8ff; border-color: #90cdf4; }
+        .cat-card.numpy { background: #fff5f5; border-color: #fc8181; }
+        .cat-card.pandas { background: #ebf8ff; border-color: #90cdf4; }
+        .cat-card.matplotlib { background: #f0fff4; border-color: #9ae6b4; }
+        .cat-card.seaborn { background: #fffaf0; border-color: #fbd38d; }
+        .cat-card.sklearn { background: #faf5ff; border-color: #d6bcfa; }
+        .cat-card.tf { background: #fff5f5; border-color: #feb2b2; }
+        .cat-card.torch { background: #ebf8ff; border-color: #90cdf4; }
         .cat-card.info { background: #f7fafc; border-color: #e2e8f0; }
         .cat-card.warn { background: #fff5f5; border-color: #fc8181; }
-        .cat-card.ok { background: #f0fff4; border-color: #9ae6b4; }
         .cat-card h4 { font-size: 14px; margin-bottom: 8px; color: #1a365d; display: flex; align-items: center; gap: 8px; }
         .cat-card .label { font-size: 10px; font-weight: bold; color: #4a5568; margin-top: 7px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
         .cat-card ul { margin: 0; padding-left: 14px; font-size: 11.5px; color: #2d3748; line-height: 1.45; }
         .cat-card .stack-icon { font-size: 22px; }
 
         .tag { display: inline-block; background: #ebf8ff; color: #2b6cb0; padding: 2px 7px; border-radius: 4px; font-size: 11px; margin: 2px 2px 2px 0; font-weight: 500; }
-        .tag.green { background: #f0fff4; color: #276749; }
-        .tag.orange { background: #fffaf0; color: #975a16; }
         .tag.purple { background: #faf5ff; color: #553c9a; }
+        .tag.green { background: #f0fff4; color: #276749; }
         .tag.warn { background: #fed7d7; color: #9b2c2c; }
+        .tag.ok { background: #c6f6d5; color: #22543d; }
 
         .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         .compare-table th { background: #1a365d; color: white; padding: 9px 11px; text-align: left; font-weight: 600; }
@@ -57,27 +49,28 @@
         .compare-table tr:nth-child(even) td { background: #f7fafc; }
         .compare-table .group-row td { background: #ebf8ff; font-weight: bold; color: #1a365d; font-size: 12.5px; }
 
+        .highlight-box { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 6px; }
+        .highlight-box strong { color: #92400e; font-size: 13px; }
+        .highlight-box p { font-size: 12px; color: #78350f; margin-top: 4px; line-height: 1.4; }
+
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .stat-box { background: #ebf8ff; border-radius: 10px; padding: 14px; text-align: center; border: 2px solid #90cdf4; }
+        .stat-box .stat-icon { font-size: 28px; }
+        .stat-box .stat-number { font-size: 15px; font-weight: 900; color: #2b6cb0; margin-top: 4px; }
+        .stat-box .stat-label { font-size: 11px; color: #4a5568; margin-top: 2px; }
+
         .flow-diagram { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 14px; background: #f7fafc; border-radius: 12px; border: 2px dashed #cbd5e0; flex-wrap: wrap; }
-        .flow-step { flex: 1; min-width: 100px; text-align: center; padding: 8px 6px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; }
+        .flow-step { flex: 1; min-width: 90px; text-align: center; padding: 8px 6px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; }
         .flow-step .flow-icon { font-size: 20px; }
-        .flow-step .flow-title { font-size: 11px; font-weight: bold; color: #1a365d; margin-top: 3px; }
-        .flow-step .flow-sub { font-size: 9.5px; color: #718096; }
-        .flow-arrow { font-size: 18px; color: #3182ce; font-weight: bold; }
+        .flow-step .flow-title { font-size: 10.5px; font-weight: bold; color: #1a365d; margin-top: 3px; }
+        .flow-step .flow-sub { font-size: 9px; color: #718096; }
+        .flow-arrow { font-size: 16px; color: #3182ce; font-weight: bold; }
 
-        .split-visual { display: flex; gap: 4px; margin-top: 8px; border-radius: 8px; overflow: hidden; height: 48px; }
-        .split-piece { display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; }
-        .split-piece.train { background: #3182ce; flex: 6; }
-        .split-piece.val { background: #d69e2e; flex: 2; }
-        .split-piece.test { background: #38a169; flex: 2; }
-
-        .concept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .concept-card { background: #f7fafc; border-left: 4px solid #3182ce; padding: 10px 12px; border-radius: 6px; }
-        .concept-card h5 { font-size: 12px; color: #1a365d; margin-bottom: 4px; }
-        .concept-card p { font-size: 11px; color: #4a5568; line-height: 1.4; }
-        .concept-card.warn { border-left-color: #e53e3e; }
-        .concept-card.ok { border-left-color: #38a169; }
-        .concept-card.warn h5 { color: #9b2c2c; }
-        .concept-card.ok h5 { color: #276749; }
+        .lifecycle-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .lifecycle-step { background: white; border: 2px solid #e2e8f0; border-radius: 8px; padding: 10px 6px; text-align: center; position: relative; }
+        .lifecycle-step .num { font-size: 18px; font-weight: 900; color: #3182ce; }
+        .lifecycle-step .title { font-size: 10px; font-weight: bold; color: #1a365d; margin-top: 3px; line-height: 1.2; }
+        .lifecycle-step .desc { font-size: 8.5px; color: #718096; margin-top: 3px; line-height: 1.25; }
 
         .video-section { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 5px; }
         .video-container { width: 100%; max-width: 580px; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.15); background: #000; aspect-ratio: 16 / 9; }
@@ -93,11 +86,8 @@
         .lecture-text { font-size: 14.5px; line-height: 1.65; color: #e2e8f0; text-align: justify; }
         .lecture-text p { margin-bottom: 14px; }
         .lecture-text h3 { color: #63b3ed; font-size: 15px; margin: 18px 0 10px; border-bottom: 1px solid #2d3748; padding-bottom: 5px; }
-        .lecture-text h4 { color: #90cdf4; font-size: 13.5px; margin: 14px 0 8px; }
         .lecture-text ul { margin: 8px 0 14px 18px; }
         .lecture-text li { margin-bottom: 6px; }
-        .lecture-text .source { color: #a0aec0; font-size: 12px; font-style: italic; }
-        .lecture-text .action-hint { color: #fbd38d; font-style: italic; background: #2d3748; padding: 10px 14px; border-radius: 6px; border-left: 4px solid #fbd38d; margin: 16px 0; font-size: 13px; line-height: 1.4; }
 
         .dark-block { background: #2d3748; border: 1px solid #4a5568; border-radius: 10px; padding: 16px 18px; margin-top: 20px; }
         .dark-block-title { font-size: 14px; font-weight: bold; color: #63b3ed; margin-bottom: 12px; border-bottom: 2px solid #4a5568; padding-bottom: 8px; }
@@ -129,7 +119,7 @@
             .lecture-nav { padding: 10px 12px; gap: 8px; }
             .lecture-nav .nav-btn-arrow { padding: 8px 12px; }
             .lecture-nav .nav-btn-arrow .arrow-label .arrow-title { max-width: 90px; font-size: 11px; }
-            .cat-grid, .concept-grid, .stat-grid { grid-template-columns: 1fr; }
+            .cat-grid, .stat-grid, .lifecycle-grid { grid-template-columns: 1fr; }
             .flow-diagram { flex-direction: column; }
         }
     </style>
@@ -139,149 +129,320 @@
     <!-- ЛЕВАЯ ПАНЕЛЬ (2/3): ЭКРАН ДЛЯ СТУДЕНТОВ -->
     <div class="student-view">
         <div class="slide-header">
-            Лекция 12. Основные подходы к машинному обучению: от линейной регрессии до ансамблей
+            Лекция 12. Введение в Data Science: от анализа данных к предсказательным системам
         </div>
 
         <div class="slide-body">
 
-            <!-- ВВЕДЕНИЕ: ЗАЧЕМ НУЖНО МАШИННОЕ ОБУЧЕНИЕ -->
+            <!-- ВВЕДЕНИЕ -->
             <div class="chart-box" style="background: #faf5ff; border-color: #d6bcfa;">
-                <strong style="color: #553c9a;">🎯 Зачем нужно машинное обучение?</strong>
-                <p>В седьмой лекции мы разобрали, чем Data Science отличается от аналитики и как устроен жизненный цикл проекта. Теперь перейдём к конкретике. <strong>Машинное обучение</strong> — это не один универсальный алгоритм, а семейство подходов. У каждого своя логика, свои сильные стороны и свои ограничения. Сегодня мы наведём порядок в этом множестве методов.</p>
+                <strong style="color: #553c9a;">🎯 Зачем аналитику Data Science?</strong>
+                <p>В шестой лекции мы разобрали конвейер анализа на Python: Pandas → Matplotlib/Seaborn → Statsmodels. Мы научились объяснять прошлое. Но современная аналитика идёт дальше. <strong>Data Science</strong> добавляет к объяснению предсказание. Сегодня мы разберём, чем Data Science отличается от Data Analytics, как устроен жизненный цикл проекта и какие библиотеки образуют инструментальный стек специалиста по данным.</p>
             </div>
 
-            <!-- ТРИ ТИПА ОБУЧЕНИЯ -->
-            <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🎓 Три типа машинного обучения</div>
-                <div class="stat-grid">
-                    <div class="stat-box supervised">
-                        <div class="stat-icon">👨‍🏫</div>
-                        <div class="stat-number">С учителем</div>
-                        <div class="stat-label">есть правильные ответы в исторических данных</div>
-                    </div>
-                    <div class="stat-box unsupervised">
-                        <div class="stat-icon">🔍</div>
-                        <div class="stat-number">Без учителя</div>
-                        <div class="stat-label">ответов нет, ищем скрытую структуру</div>
-                    </div>
-                    <div class="stat-box reinforcement">
-                        <div class="stat-icon">🎮</div>
-                        <div class="stat-number">С подкреплением</div>
-                        <div class="stat-label">агент учится через награды и штрафы</div>
-                    </div>
+            <!-- КЛЮЧЕВЫЕ ИДЕИ -->
+            <div class="stat-grid">
+                <div class="stat-box" style="background:#ebf8ff; border-color:#90cdf4;">
+                    <div class="stat-icon">🔍</div>
+                    <div class="stat-number">Data Analytics</div>
+                    <div class="stat-label">что произошло и почему</div>
                 </div>
-            </div>
-
-            <!-- ДВЕ ГЛАВНЫЕ ЗАДАЧИ С УЧИТЕЛЕМ -->
-            <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🎯 Две главные задачи обучения с учителем</div>
-                <div class="cat-grid">
-                    <div class="cat-card regression">
-                        <h4><span class="stack-icon">📈</span> Регрессия</h4>
-                        <div class="label">Что предсказываем</div>
-                        <ul>
-                            <li><strong>Непрерывное число</strong></li>
-                            <li>Может принимать любое значение в диапазоне</li>
-                        </ul>
-                        <div class="label">Примеры</div>
-                        <span class="tag">Цена квартиры</span>
-                        <span class="tag">Объём продаж</span>
-                        <span class="tag">Температура</span>
-                        <span class="tag">Время доставки</span>
-                    </div>
-                    <div class="cat-card classification">
-                        <h4><span class="stack-icon">🏷️</span> Классификация</h4>
-                        <div class="label">Что предсказываем</div>
-                        <ul>
-                            <li><strong>Категорию (класс)</strong></li>
-                            <li>Выбор из готового списка вариантов</li>
-                        </ul>
-                        <div class="label">Примеры</div>
-                        <span class="tag orange">Спам / не спам</span>
-                        <span class="tag orange">Уйдёт / останется</span>
-                        <span class="tag orange">Болен / здоров</span>
-                        <span class="tag orange">Категория новости</span>
-                    </div>
+                <div class="stat-box" style="background:#faf5ff; border-color:#d6bcfa;">
+                    <div class="stat-icon">🔮</div>
+                    <div class="stat-number">Data Science</div>
+                    <div class="stat-label">что произойдёт и как повлиять</div>
+                </div>
+                <div class="stat-box" style="background:#f0fff4; border-color:#9ae6b4;">
+                    <div class="stat-icon">♻️</div>
+                    <div class="stat-number">7 этапов</div>
+                    <div class="stat-label">жизненный цикл проекта</div>
+                </div>
+                <div class="stat-box" style="background:#fffaf0; border-color:#fbd38d;">
+                    <div class="stat-icon">🧰</div>
+                    <div class="stat-number">7 библиотек</div>
+                    <div class="stat-label">инструментальный стек</div>
                 </div>
             </div>
 
-            <!-- ГЛАВНАЯ ЗАДАЧА БЕЗ УЧИТЕЛЯ -->
+            <!-- СРАВНЕНИЕ DA И DS -->
             <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🔍 Главная задача обучения без учителя</div>
-                <div class="cat-grid" style="grid-template-columns: 1fr;">
-                    <div class="cat-card clustering">
-                        <h4><span class="stack-icon">🗂️</span> Кластеризация</h4>
-                        <div class="label">Что делаем</div>
-                        <ul>
-                            <li>Разбиваем объекты на группы схожих между собой</li>
-                            <li>Группы называются <strong>кластерами</strong></li>
-                            <li>Заранее неизвестно, сколько кластеров и какие они</li>
-                        </ul>
-                        <div class="label">Пример</div>
-                        <span class="tag green">Сегментация клиентов по поведению</span>
-                        <span class="tag green">Группы товаров по спросу</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- КЛЮЧЕВЫЕ ПОНЯТИЯ -->
-            <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🔑 Ключевые понятия, общие для всех алгоритмов</div>
-                <div class="concept-grid">
-                    <div class="concept-card">
-                        <h5>Признак и целевая переменная</h5>
-                        <p><strong>Признак</strong> — характеристика объекта (возраст, доход, площадь). <strong>Целевая переменная</strong> — то, что предсказываем.</p>
-                    </div>
-                    <div class="concept-card ok">
-                        <h5>Три выборки</h5>
-                        <p><strong>Обучающая</strong> — модель учится. <strong>Валидационная</strong> — настраиваем гиперпараметры. <strong>Тестовая</strong> — финальная оценка.</p>
-                    </div>
-                </div>
-                <div style="margin-top: 10px;">
-                    <div style="font-size: 11px; color: #4a5568; margin-bottom: 4px;"><strong>Разбиение данных:</strong> 60% обучающая · 20% валидационная · 20% тестовая</div>
-                    <div class="split-visual">
-                        <div class="split-piece train">Обучающая 60%</div>
-                        <div class="split-piece val">Вал. 20%</div>
-                        <div class="split-piece test">Тест 20%</div>
-                    </div>
-                </div>
-                <div class="concept-grid" style="margin-top: 10px;">
-                    <div class="concept-card warn">
-                        <h5>⚠️ Переобучение</h5>
-                        <p>Модель запомнила обучающие данные, но плохо работает на новых. Выучила шумы вместо закономерностей.</p>
-                    </div>
-                    <div class="concept-card warn">
-                        <h5>⚠️ Недообучение</h5>
-                        <p>Модель слишком простая. Не уловила даже основных закономерностей. Плохо работает и на старых, и на новых данных.</p>
-                    </div>
-                </div>
-                <div class="concept-grid" style="margin-top: 10px;">
-                    <div class="concept-card">
-                        <h5>⚖️ Смещение и разброс</h5>
-                        <p><strong>Смещение</strong> — систематическая ошибка (модель слишком простая). <strong>Разброс</strong> — чувствительность к данным (модель слишком сложная).</p>
-                    </div>
-                    <div class="concept-card">
-                        <h5>⚙️ Гиперпараметры</h5>
-                        <p>Задаются человеком до обучения. Не настраиваются моделью. Примеры: глубина дерева, число соседей, сила регуляризации.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- СРАВНЕНИЕ ЗАДАЧ -->
-            <div>
-                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">⚖️ Сравнение трёх типов задач</div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">⚖️ Data Analytics и Data Science: не просто разные слова</div>
                 <table class="compare-table">
                     <thead>
-                        <tr><th>Критерий</th><th>Регрессия</th><th>Классификация</th><th>Кластеризация</th></tr>
+                        <tr><th>Критерий</th><th>Data Analytics</th><th>Data Science</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>Тип обучения</strong></td><td>С учителем</td><td>С учителем</td><td>Без учителя</td></tr>
-                        <tr><td><strong>Целевая переменная</strong></td><td>Непрерывное число</td><td>Категория (класс)</td><td>Отсутствует</td></tr>
-                        <tr><td><strong>Что ищем</strong></td><td>Значение на шкале</td><td>Выбор из списка</td><td>Скрытые группы</td></tr>
-                        <tr><td><strong>Пример</strong></td><td>Цена квартиры</td><td>Спам / не спам</td><td>Сегменты клиентов</td></tr>
-                        <tr><td><strong>Метрика</strong></td><td>Средняя ошибка, R²</td><td>Точность, полнота, F-мера</td><td>Внутрикластерное расстояние</td></tr>
+                        <tr><td><strong>Главный вопрос</strong></td><td>Что произошло и почему?</td><td>Что произойдёт дальше и как на это повлиять?</td></tr>
+                        <tr><td><strong>Результат</strong></td><td>Отчёты, дашборды, инсайты</td><td>Прогнозные модели, рекомендательные системы</td></tr>
+                        <tr><td><strong>Инструменты</strong></td><td>Excel, SQL, Power BI, Tableau, Python (Pandas)</td><td>Python, R, SQL + ML-библиотеки (Scikit-learn, TensorFlow, PyTorch)</td></tr>
+                        <tr><td><strong>Акцент</strong></td><td>Бизнес-контекст, визуализация, коммуникация</td><td>Математика, моделирование, программирование</td></tr>
+                        <tr><td><strong>Типичная задача</strong></td><td>«Почему упали продажи в прошлом квартале?»</td><td>«Какой будет спрос в следующем месяце и как пополнить склад?»</td></tr>
                     </tbody>
                 </table>
+                <div style="margin-top:8px; font-size:11.5px; color:#4a5568;">
+                    <strong>Важно:</strong> Data Science включает в себя аналитику как один из этапов (исследовательский анализ данных — EDA). Это не замена, а надстройка.
+                </div>
+            </div>
+
+            <!-- ЖИЗНЕННЫЙ ЦИКЛ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🔄 Жизненный цикл проекта в Data Science</div>
+                <div class="lifecycle-grid">
+                    <div class="lifecycle-step" style="border-color:#90cdf4;">
+                        <div class="num">1</div>
+                        <div class="title">Постановка проблемы</div>
+                        <div class="desc">Бизнес-цель, метрики успеха</div>
+                    </div>
+                    <div class="lifecycle-step" style="border-color:#9ae6b4;">
+                        <div class="num">2</div>
+                        <div class="title">Сбор данных</div>
+                        <div class="desc">Базы, API, файлы, облака</div>
+                    </div>
+                    <div class="lifecycle-step" style="border-color:#fbd38d;">
+                        <div class="num">3</div>
+                        <div class="title">Очистка</div>
+                        <div class="desc">Пропуски, дубликаты, форматы</div>
+                    </div>
+                    <div class="lifecycle-step" style="border-color:#d6bcfa;">
+                        <div class="num">4</div>
+                        <div class="title">Разведочный анализ</div>
+                        <div class="desc">Распределения, корреляции, EDA</div>
+                    </div>
+                    <div class="lifecycle-step" style="border-color:#feb2b2;">
+                        <div class="num">5</div>
+                        <div class="title">Признаки</div>
+                        <div class="desc">Конструирование новых признаков</div>
+                    </div>
+                    <div class="lifecycle-step" style="border-color:#90cdf4;">
+                        <div class="num">6</div>
+                        <div class="title">Модель</div>
+                        <div class="desc">Обучение, оценка, перекрёстная проверка</div>
+                    </div>
+                    <div class="lifecycle-step" style="border-color:#9ae6b4;">
+                        <div class="num">7</div>
+                        <div class="title">Внедрение</div>
+                        <div class="desc">Интеграция, мониторинг, переобучение</div>
+                    </div>
+                </div>
+                <div style="margin-top:8px; font-size:11.5px; color:#4a5568;">
+                    <strong>Ключевая мысль:</strong> цикл итеративный. Возврат на предыдущие этапы — норма, а не ошибка. Очистка данных занимает большую часть времени проекта.
+                </div>
+            </div>
+
+            <!-- БИБЛИОТЕКИ: ОБЗОР -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">📚 Стек библиотек Data Science: роль каждой</div>
+                <div class="cat-grid">
+                    <div class="cat-card numpy">
+                        <h4><span class="stack-icon">🔢</span> NumPy</h4>
+                        <div class="label">Фундамент</div>
+                        <ul><li>Многомерные массивы (ndarray)</li><li>Векторизованные вычисления</li><li>Линейная алгебра, случайные числа</li><li>Основа для всех остальных библиотек</li></ul>
+                    </div>
+                    <div class="cat-card pandas">
+                        <h4><span class="stack-icon">🐼</span> Pandas</h4>
+                        <div class="label">Табличные данные</div>
+                        <ul><li>DataFrame и Series</li><li>Загрузка, очистка, группировка</li><li>Соединение таблиц, агрегация</li><li>Исследовательский анализ</li></ul>
+                    </div>
+                    <div class="cat-card matplotlib">
+                        <h4><span class="stack-icon">📈</span> Matplotlib</h4>
+                        <div class="label">Базовая визуализация</div>
+                        <ul><li>Полный контроль над графиком</li><li>Оси, подписи, цвета, масштаб</li><li>Статические графики любой сложности</li></ul>
+                    </div>
+                    <div class="cat-card seaborn">
+                        <h4><span class="stack-icon">📊</span> Seaborn</h4>
+                        <div class="label">Статистическая визуализация</div>
+                        <ul><li>Ящичные диаграммы, распределения</li><li>Тепловые карты корреляций</li><li>Минимум кода — максимум смысла</li></ul>
+                    </div>
+                    <div class="cat-card sklearn">
+                        <h4><span class="stack-icon">🎯</span> Scikit-learn</h4>
+                        <div class="label">Классическое ML</div>
+                        <ul><li>Классификация, регрессия, кластеризация</li><li>Единый интерфейс: fit, predict, score</li><li>Метрики, перекрёстная проверка</li><li>Конвейеры обработки данных</li></ul>
+                    </div>
+                    <div class="cat-card tf">
+                        <h4><span class="stack-icon">🧠</span> TensorFlow</h4>
+                        <div class="label">Глубокое обучение</div>
+                        <ul><li>Нейронные сети через вычислительный граф</li><li>Высокоуровневый интерфейс Keras</li><li>Промышленное применение</li></ul>
+                    </div>
+                    <div class="cat-card torch">
+                        <h4><span class="stack-icon">🔥</span> PyTorch</h4>
+                        <div class="label">Глубокое обучение</div>
+                        <ul><li>Динамический вычислительный граф</li><li>Автоматическое дифференцирование (Autograd)</li><li>Гибкость для исследований</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ДЕТАЛЬНО: NumPy -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">🔢 NumPy: фундамент численных вычислений</div>
+                <table class="compare-table">
+                    <thead>
+                        <tr><th>Возможность</th><th>Как работает</th><th>Зачем нужно</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Многомерный массив</strong></td><td>Сетка значений одного типа в непрерывной памяти</td><td>Быстрый доступ и хранение чисел</td></tr>
+                        <tr><td><strong>Векторизация</strong></td><td>Операции выполняются на низком уровне (C), без циклов</td><td>Скорость в десятки раз выше списков</td></tr>
+                        <tr><td><strong>Вещание (broadcasting)</strong></td><td>Автоматическое приведение массивов разной формы</td><td>Короткий код без явных циклов</td></tr>
+                        <tr><td><strong>Индексация и срезы</strong></td><td>Доступ по индексу, срезы, булевы маски</td><td>Выборка элементов по условию без циклов</td></tr>
+                        <tr><td><strong>Линейная алгебра</strong></td><td>Умножение матриц, решение систем, разложения</td><td>Основа регрессии и нейронных сетей</td></tr>
+                        <tr><td><strong>Генератор случайных чисел</strong></td><td>Разные распределения, воспроизводимость</td><td>Инициализация весов, разбиение данных</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ДЕТАЛЬНО: Scikit-learn -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">🎯 Scikit-learn: сердце классического ML</div>
+                <div class="cat-grid">
+                    <div class="cat-card sklearn">
+                        <h4>Обучение с учителем</h4>
+                        <ul><li>Классификация: логистическая регрессия, деревья, случайный лес, градиентный бустинг, метод опорных векторов</li><li>Регрессия: линейная, гребневая, лассо</li></ul>
+                    </div>
+                    <div class="cat-card info">
+                        <h4>Обучение без учителя</h4>
+                        <ul><li>Кластеризация: средних, на основе плотности, иерархическая</li><li>Снижение размерности: метод главных компонент</li></ul>
+                    </div>
+                    <div class="cat-card pandas">
+                        <h4>Подготовка данных</h4>
+                        <ul><li>Масштабирование и стандартизация</li><li>Кодирование категорий</li><li>Заполнение пропусков</li></ul>
+                    </div>
+                    <div class="cat-card matplotlib">
+                        <h4>Оценка и выбор модели</h4>
+                        <ul><li>Перекрёстная проверка</li><li>Метрики: точность, полнота, F-мера, средняя ошибка</li><li>Поиск гиперпараметров</li></ul>
+                    </div>
+                    <div class="cat-card seaborn" style="grid-column: span 2;">
+                        <h4>Конвейер (Pipeline)</h4>
+                        <ul><li>Объединение шагов обработки и модели в один объект</li><li>Защита от утечки информации при перекрёстной проверке</li><li>Воспроизводимость всего процесса</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ДЕТАЛЬНО: TensorFlow и PyTorch -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">🧠 TensorFlow и PyTorch: глубокое обучение</div>
+                <table class="compare-table">
+                    <thead>
+                        <tr><th>Критерий</th><th>TensorFlow</th><th>PyTorch</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Вычислительный граф</strong></td><td>Исторически статический, сейчас есть режим немедленного выполнения</td><td>Динамический, строится по мере выполнения кода</td></tr>
+                        <tr><td><strong>Высокоуровневый интерфейс</strong></td><td>Keras — сборка модели как конструктор</td><td>Модуль nn — класс модели с методами инициализации и прямого прохода</td></tr>
+                        <tr><td><strong>Автодифференцирование</strong></td><td>Автоматическое вычисление градиентов</td><td>Autograd — запоминает операции и вычисляет градиенты</td></tr>
+                        <tr><td><strong>Ускорение</strong></td><td>Автоматическое распределение между CPU и GPU</td><td>Тензоры на GPU, автоматический перенос данных</td></tr>
+                        <tr><td><strong>Философия</strong></td><td>Промышленное применение, развёртывание</td><td>Гибкость, исследования, нестандартные архитектуры</td></tr>
+                        <tr><td><strong>Визуализация</strong></td><td>TensorBoard</td><td>TensorBoard</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ПРАКТИЧЕСКИЙ ПРИМЕР -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 10px;">🛒 Практический пример: прогноз спроса</div>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-icon">🐼</div>
+                        <div class="flow-title">Pandas</div>
+                        <div class="flow-sub">Загрузка и очистка</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">📊</div>
+                        <div class="flow-title">Seaborn</div>
+                        <div class="flow-sub">Сезонность, корреляции</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🎯</div>
+                        <div class="flow-title">Scikit-learn</div>
+                        <div class="flow-sub">Линейная регрессия, лес</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🧠</div>
+                        <div class="flow-title">TensorFlow / PyTorch</div>
+                        <div class="flow-sub">Нейросеть при необходимости</div>
+                    </div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-step">
+                        <div class="flow-icon">🚀</div>
+                        <div class="flow-title">Внедрение</div>
+                        <div class="flow-sub">Сервис, мониторинг</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПРЕИМУЩЕСТВА И ОГРАНИЧЕНИЯ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">⚖️ Преимущества и ограничения Data Science</div>
+                <div class="cat-grid">
+                    <div class="cat-card ok" style="background:#f0fff4; border-color:#9ae6b4;">
+                        <h4 style="color:#276749;">✅ Преимущества</h4>
+                        <ul>
+                            <li><strong>Предсказание:</strong> модель работает на новых данных</li>
+                            <li><strong>Автоматизация решений:</strong> система действует без человека</li>
+                            <li><strong>Глубина:</strong> нейронные сети находят сложные зависимости</li>
+                            <li><strong>Масштаб:</strong> миллионы строк и петабайты данных</li>
+                            <li><strong>Интеграция:</strong> модели встраиваются в бизнес-процессы</li>
+                        </ul>
+                    </div>
+                    <div class="cat-card warn">
+                        <h4 style="color:#9b2c2c;">⚠️ Ограничения</h4>
+                        <ul>
+                            <li><strong>Порог входа:</strong> нужна математика и программирование</li>
+                            <li><strong>Ресурсы:</strong> для глубокого обучения нужна GPU</li>
+                            <li><strong>Интерпретируемость:</strong> нейросети — «чёрный ящик»</li>
+                            <li><strong>Переобучение:</strong> риск запомнить данные вместо закономерностей</li>
+                            <li><strong>Мониторинг:</strong> модель устаревает при изменении данных</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СВЯЗЬ С ПРЕДЫДУЩИМИ ЛЕКЦИЯМИ -->
+            <div>
+                <div style="font-size: 15px; font-weight: bold; color: #1a365d; margin-bottom: 8px;">🔗 Связь с предыдущими лекциями</div>
+                <table class="compare-table">
+                    <thead>
+                        <tr><th>Лекция</th><th>Что разобрали</th><th>Как связано с Data Science</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Лекция 4</strong></td><td>Экосистемы аналитика (Excel, SQL, BI)</td><td>Готовят данные, представляют результаты</td></tr>
+                        <tr><td><strong>Лекция 5</strong></td><td>Статистические методы и критерии</td><td>Проверка гипотез — этап разведочного анализа</td></tr>
+                        <tr><td><strong>Лекция 6</strong></td><td>Statsmodels: регрессия, тесты</td><td>Объяснение связей — фундамент для предсказания</td></tr>
+                        <tr><td><strong>Лекция 7</strong></td><td>Data Science: предсказательные системы</td><td>Надстройка: от объяснения к прогнозу</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- КЛЮЧЕВЫЕ ВЫВОДЫ -->
+            <div class="highlight-box">
+                <strong>💡 Главные выводы лекции</strong>
+                <p>1. Data Analytics объясняет прошлое, Data Science предсказывает будущее.<br>
+                2. Data Science надстраивается над аналитикой, а не заменяет её.<br>
+                3. Жизненный цикл проекта — семь итеративных этапов от постановки задачи до внедрения.<br>
+                4. Стек библиотек образует иерархию: NumPy → Pandas → Matplotlib/Seaborn → Scikit-learn → TensorFlow/PyTorch.<br>
+                5. Качество данных определяет качество модели. Очистка — самый трудоёмкий этап.<br>
+                6. Data Science — это система: данные, инструменты, процесс и предметная область.</p>
+            </div>
+
+            <!-- СЛОВАРЬ -->
+            <div style="font-size: 13px; color: #4a5568; line-height: 1.6;">
+                <strong style="color:#1a365d;">Ключевые термины:</strong>
+                <span class="tag purple">Data Science</span>
+                <span class="tag">Data Analytics</span>
+                <span class="tag">NumPy</span>
+                <span class="tag">Pandas</span>
+                <span class="tag">Matplotlib</span>
+                <span class="tag">Seaborn</span>
+                <span class="tag">Scikit-learn</span>
+                <span class="tag">TensorFlow</span>
+                <span class="tag">PyTorch</span>
+                <span class="tag green">Жизненный цикл</span>
+                <span class="tag">Разведочный анализ</span>
+                <span class="tag">Признаки</span>
+                <span class="tag">Модель</span>
+                <span class="tag">Перекрёстная проверка</span>
+                <span class="tag">Переобучение</span>
+                <span class="tag">Внедрение</span>
             </div>
 
             <!-- ВИДЕОПЛЕЕР -->
@@ -291,24 +452,24 @@
                 </div>
                 <div class="links-hub">
                     <button onclick="changeVideo('https://rutube.ru/')" class="video-btn stop-btn">⏹ СТОП</button>
-                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 8. Основные подходы к ML</button>
+                    <button onclick="changeVideo('https://rutube.ru/play/embed/')" class="video-btn rt-btn">📜 Лекция 7. Введение в Data Science</button>
                 </div>
             </div>
 
         </div>
 
         <div class="slide-footer">
-            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 8: «Основные подходы к машинному обучению: от линейной регрессии до ансамблей»
+            Направление «Менеджмент» | Курс: Аналитика данных | Лекция 7: «Введение в Data Science: от анализа данных к предсказательным системам»
         </div>
     </div>
 
     <!-- ПРАВАЯ ПАНЕЛЬ (1/3): СКРИПТ ПРЕПОДАВАТЕЛЯ -->
-    <div class="speaker-notes">
+      <div class="speaker-notes">
         <!-- Фиксированная верхняя часть с плеером -->
         <div style="position: sticky; top: 0; background: #1a202c; padding: 20px 20px 10px 20px; border-bottom: 1px solid #4a5568; width: 100%; z-index: 100;">
                        <div class="notes-header" style="display: block; padding-bottom: 15px;">
                <audio id="lecture-audio" preload="auto" controls
-                      src="https://archive.org/download/03_20261110_20261110/12.mp3"
+                      src="https://archive.org/download/03_20261110_20261110/10.mp3"
                       style="width: 100%; height: 32px; border-radius: 4px;"></audio>
             </div>
             <div style="width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
@@ -321,139 +482,137 @@
 
             <h3>📌 Введение</h3>
 
-            <p>Добрый день, коллеги. Мы начинаем двенадцатую лекцию нашего курса. В прошлой лекции мы познакомились с наукой о данных. Мы увидели, что она превращает данные в предсказания. Но тогда мы говорили об общих принципах. Сегодня мы перейдём к конкретике. Мы разберём основные алгоритмы машинного обучения.</p>
+            <p>Добрый день, коллеги. Мы начинаем очередную лекцию нашего курса. В предыдущих лекциях мы разобрали статистические методы и научились строить воспроизводимые конвейеры анализа. Мы говорили о том, как описать прошлое и объяснить настоящее. Но современная аналитика идёт дальше. Сегодня мы поговорим о науке о данных.</p>
 
-            <p>Тема нашей лекции звучит так. Основные подходы к машинному обучению. От линейной регрессии до ансамблей. Возможно, вы уже слышали эти названия. Линейная регрессия, деревья решений, случайный лес. Но не все понимают, как они устроены. И в каких задачах их стоит применять. Сегодня мы наведём порядок в этом множестве методов.</p>
+            <p>Тема нашей лекции звучит так. Введение в науку о данных. От анализа данных к предсказательным системам. Возможно, вы уже слышали это словосочетание. Оно часто встречается в объявлениях о вакансиях и в новостях о технологиях. Но не все понимают, что оно означает на практике. И чем специалист по науке о данных отличается от аналитика.</p>
 
-            <p>Давайте сразу обозначим главную мысль. Машинное обучение — это не один универсальный алгоритм. Это семейство подходов. У каждого подхода своя логика. Свои сильные стороны. И свои ограничения. Специалист по данным должен уметь выбирать алгоритм осознанно. А не пробовать всё подряд наугад.</p>
+            <p>Давайте сразу обозначим главную мысль. Аналитик отвечает на вопрос, что произошло и почему. А специалист по науке о данных отвечает на вопрос, что произойдёт дальше. И как на это повлиять. Это различие кажется простым. Но за ним стоит целая смена мышления.</p>
 
-            <p>Представьте себе врача. Он не назначает одно лекарство всем подряд. Он сначала ставит диагноз. Потом выбирает препарат под конкретную болезнь. Так же и со специалистом по данным. Сначала нужно понять задачу. А затем выбрать алгоритм под эту задачу. Не наоборот.</p>
+            <p>Представьте себе два подхода к одной задаче. Руководитель просит разобраться с оттоком клиентов. Аналитик строит отчёт. Он показывает, сколько клиентов ушло в прошлом месяце. И в каких регионах отток был самым высоким. Специалист по науке о данных идёт дальше. Он строит модель. Эта модель предсказывает, какой клиент уйдёт в следующем месяце. И предлагает удержать его заранее.</p>
 
-            <p>Сегодня мы разберём три большие группы алгоритмов. Первая группа — это методы для предсказания чисел. Здесь главный герой — линейная регрессия. Вторая группа — это методы для предсказания категорий. Здесь мы разберём логистическую регрессию и метод ближайших соседей. Третья группа — это ансамблевые методы. Это деревья решений, случайный лес и градиентный бустинг.</p>
+            <p>Вот это и есть переход от анализа к предсказанию. От описания прошлого к управлению будущим. И сегодня мы разберём, как такой переход устроен. Мы посмотрим на полный жизненный цикл проекта в науке о данных. Мы разберём основные библиотеки и их роль. И увидим, как все части соединяются в единую систему.</p>
 
-            <p>Отдельно мы поговорим о кластеризации. Это задачи без правильных ответов. И о методе опорных векторов. Это один из самых красивых алгоритмов классификации. И в завершении мы ответим на самый важный вопрос. Как выбирать алгоритм и как честно оценивать качество модели.</p>
+            <p>Наша лекция состоит из нескольких частей. Сначала мы чётко разделим аналитику и науку о данных. Затем разберём жизненный цикл проекта от постановки задачи до внедрения. После этого изучим основные библиотеки и их назначение. В конце разберём практический пример и свяжем новый материал с предыдущими лекциями.</p>
 
-            <p>Обратите внимание на важную мысль. Простые модели часто не хуже сложных. А иногда и лучше. Линейная регрессия старше многих современных алгоритмов. Но она до сих пор остаётся базовой линией в каждом проекте. Поэтому не стоит гнаться за модой. Стоит сначала попробовать простое решение.</p>
+            <p>Обратите внимание на важную мысль. Наука о данных не отменяет статистику и аналитику. Она надстраивается над ними. Сначала вы анализируете данные. Затем вы строите прогнозную модель. Эти два этапа не конкурируют. Они дополняют друг друга. И вместе они дают полную картину для принятия решений.</p>
 
-            <p>Я желаю вам продуктивной работы. И надеюсь, что после этой лекции вы будете видеть алгоритмы не как чёрный ящик. А как понятные инструменты с ясной логикой. Давайте начнём.</p>
+            <p>Я желаю вам продуктивной работы. И надеюсь, что после этой лекции вы увидите разницу между описанием и предсказанием. А также поймёте, какие инструменты нужны для каждого этапа. Давайте начнём.</p>
 
-            <h3>📌 Блок 1. Как устроено машинное обучение: типы задач и типы обучения</h3>
+            <h3>📌 Блок 1. Аналитика данных и наука о данных: не просто разные слова</h3>
 
-            <p>Перейдём к первому вопросу. Прежде чем разбирать конкретные алгоритмы, нужно понять общую картину. Машинное обучение — это не единый метод. Это большая область. И внутри неё есть свои разделы. Давайте наведём порядок в базовых понятиях.</p>
+            <p>Перейдём к первому вопросу. Давайте чётко разделим два понятия. Аналитика данных и наука о данных. Многие используют эти слова как синонимы. Но это не так. Между ними есть принципиальная разница. И эту разницу важно понять с самого начала.</p>
 
-            <h4>Что такое машинное обучение</h4>
+            <p>Начнём с аналитики данных. Аналитик работает с прошлым и настоящим. Он собирает данные. Он очищает их. Он строит отчёты и дашборды. Он отвечает на вопрос, что произошло. И почему это произошло. Его главный инструмент — это описание. Он превращает сырые цифры в понятные выводы для бизнеса.</p>
 
-            <p>Начнём с определения. Машинное обучение — это раздел искусственного интеллекта. Он изучает методы, которые позволяют компьютеру находить закономерности в данных. И использовать эти закономерности для решения новых задач. Без явного программирования каждого шага.</p>
+            <p>Теперь посмотрим на науку о данных. Специалист по науке о данных идёт на шаг дальше. Он тоже работает с данными. Но его цель другая. Он строит модели, которые предсказывают будущее. Он отвечает на вопрос, что произойдёт. И как на это повлиять. Его главный инструмент — это предсказание. Он создаёт системы, которые действуют на основе прогнозов.</p>
 
-            <p>Поясним это на примере. В классическом программировании человек пишет правила. Если сумма покупок больше некоторого порога, то клиент считается крупным. Компьютер просто выполняет эти правила. В машинном обучении всё иначе. Человек не пишет правила. Он даёт компьютеру примеры. Компьютер сам находит закономерность. И сам формулирует правило.</p>
+            <p>Давайте сравним их по нескольким признакам. Первый признак — это главный вопрос. Аналитик спрашивает, что случилось. Специалист по науке о данных спрашивает, что будет дальше. Второй признак — это результат работы. У аналитика результат — это отчёт или дашборд. У специалиста по науке о данных результат — это прогнозная модель или рекомендательная система.</p>
 
-            <p>Отсюда следует важное различие. Классическое программирование отвечает на вопрос «как сделать». Машинное обучение отвечает на вопрос «что видно в данных». Это смена подхода. Не инструкция, а обучение на примерах.</p>
+            <p>Третий признак — это инструменты. Аналитик использует таблицы, язык запросов, платформы визуализации. Специалист по науке о данных использует язык программирования и библиотеки машинного обучения. Четвёртый признак — это глубина. Аналитик фокусируется на бизнес-контексте и коммуникации. Специалист по науке о данных фокусируется на математике и моделировании.</p>
 
-            <h4>Три типа машинного обучения</h4>
+            <p>Приведём пример. Представьте интернет-магазин. Аналитик строит отчёт о продажах за прошлый месяц. Он показывает, какие товары продавались лучше. И в каких регионах спрос был выше. Специалист по науке о данных строит модель. Эта модель предсказывает, какой товар будет популярен в следующем месяце. И сколько единиц нужно заказать на склад.</p>
 
-            <p>Теперь перейдём к классификации. Всё машинное обучение делится на три больших типа. Это обучение с учителем. Это обучение без учителя. И это обучение с подкреплением. Разберём каждый тип подробно.</p>
+            <p>Видите разницу. Аналитик объясняет прошлое. Специалист по науке о данных управляет будущим. Но это не значит, что один лучше другого. Это значит, что они решают разные задачи. И работают вместе.</p>
 
-            <p><strong>Обучение с учителем.</strong> Первый и самый распространённый тип. Он называется обучение с учителем. По-английски этот термин звучит как supervised learning. Но мы будем использовать русское название.</p>
+            <p>Обратите внимание на важную мысль. Наука о данных включает в себя аналитику. Но не заменяет её. Сначала вы анализируете данные. Вы изучаете их, находите закономерности, проверяете гипотезы. И только потом вы строите прогнозную модель. Аналитика — это фундамент. Наука о данных — это надстройка.</p>
 
-            <p>Дадим определение. Обучение с учителем — это тип машинного обучения. При котором в исторических данных есть правильные ответы. Эти правильные ответы называются целевой переменной. Или метками. Или целевым признаком. Компьютер видит примеры. Для каждого примера он знает правильный ответ. И его задача — научиться предсказывать этот ответ для новых примеров.</p>
+            <p>Запомните главное. Аналитик данных — это врач-диагност. Он ставит диагноз по прошлым симптомам. Специалист по науке о данных — это инженер-конструктор. Он создаёт прибор, который предсказывает болезнь до её появления. Оба нужны. Оба важны. Но у них разные роли.</p>
 
-            <p>Приведём пример. Представьте базу клиентов банка. Для каждого клиента известны его характеристики. Возраст, доход, кредитная история. И известен факт. Вернул ли он кредит или нет. Это исторические данные с правильными ответами. Теперь банк хочет предсказывать для новых клиентов. Вернут они кредит или нет. Это и есть задача обучения с учителем.</p>
+            <h3>📌 Блок 2. Жизненный цикл проекта в науке о данных</h3>
 
-            <p>Слово «учитель» здесь не случайно. Учитель — это исторические данные с правильными ответами. Они как бы показывают компьютеру, что правильно и что неправильно. Компьютер учится на этих подсказках. Отсюда и название.</p>
+            <p>Перейдём ко второму вопросу. Рассмотрим жизненный цикл проекта в науке о данных. Это последовательность этапов, которую проходит специалист от постановки задачи до работающей системы. Важно понимать, что этот цикл не является линейным. Он итеративный. На каждом этапе возможен возврат назад. И это нормально.</p>
 
-            <p><strong>Обучение без учителя.</strong> Второй тип называется обучение без учителя. По-английски это unsupervised learning. Дадим определение. Обучение без учителя — это тип машинного обучения. При котором в данных нет правильных ответов. Нет целевой переменной. Компьютер не знает, что правильно и что неправильно. Его задача — найти скрытую структуру в данных. Найти закономерности, о которых мы даже не подозревали.</p>
+            <p>Первый этап — это постановка проблемы. На этом этапе формулируется бизнес-цель. Определяется, какую именно задачу нужно решить. И какие метрики будут свидетельствовать об успехе. Ошибка на этом этапе обходится дороже всего. Если задача поставлена неверно, то любая модель будет бесполезной. Поэтому специалист обязан понять контекст. Он должен говорить с бизнесом на одном языке.</p>
 
-            <p>Приведём пример. Представьте базу покупателей интернет-магазина. Для каждого покупателя известны его покупки. Но нет никаких меток. Никто не сказал, к какому типу относится этот покупатель. Задача — разбить покупателей на группы схожего поведения. Одна группа покупает только со скидками. Другая покупает премиальные товары. Третья покупает подарки. Мы не знаем эти группы заранее. Мы хотим, чтобы компьютер нашёл их сам.</p>
+            <p>Второй этап — это сбор и извлечение данных. Данные могут находиться в разных источниках. Это базы данных, файлы, программные интерфейсы, облачные хранилища. На этом этапе важно оценить доступность данных. И их достаточность для решения задачи. Иногда выясняется, что нужных данных просто нет. Тогда проект возвращается к первому этапу.</p>
 
-            <p>Слово «без учителя» означает отсутствие правильных ответов. Компьютер не получает подсказок. Он исследует данные самостоятельно. И находит в них структуру.</p>
+            <p>Третий этап — это очистка данных. Это самый трудоёмкий этап. По оценкам практиков, он занимает большую часть времени проекта. На этом этапе обрабатываются пропуски. Удаляются дубликаты. Исправляются ошибки в значениях. Приводятся к единому виду форматы. Качество данных напрямую определяет качество будущей модели. Здесь активно используется библиотека Pandas.</p>
 
-            <p><strong>Обучение с подкреплением.</strong> Третий тип называется обучение с подкреплением. По-английски это reinforcement learning. Дадим определение. Обучение с подкреплением — это тип машинного обучения. При котором агент взаимодействует со средой. И учится на основе наград и штрафов. У агента нет правильных ответов. Но есть сигнал обратной связи. Если он сделал правильно — получает награду. Если неправильно — получает штраф.</p>
+            <p>Четвёртый этап — это исследовательский анализ данных. Его часто называют разведочным анализом. На этом этапе специалист изучает распределения признаков. Ищет закономерности и аномалии. Строит корреляции между переменными. Визуализирует данные. Цель этого этапа — понять структуру данных. И сформулировать гипотезы о связях. Здесь применяются библиотеки Matplotlib и Seaborn.</p>
 
-            <p>Приведём пример. Представьте робота, который учится играть в шахматы. В начале он не знает правил. Он делает случайные ходы. За проигрыш получает штраф. За выигрыш получает награду. Постепенно он понимает, какие ходы ведут к победе. И начинает играть всё лучше.</p>
+            <p>Пятый этап — это конструирование признаков. На этом этапе из исходных данных создаются новые признаки. Эти признаки должны лучше описывать изучаемое явление. Например, из даты рождения можно вычислить возраст. Из суммы покупок можно вычислить средний чек. Хорошо сконструированные признаки повышают качество модели. И часто важнее выбора самого алгоритма.</p>
 
-            <p>Этот тип обучения особенно важен для игр. Для робототехники. Для автономных автомобилей. Но в прикладной аналитике он встречается реже. Поэтому мы будем упоминать его только для полноты картины. А подробно разберём первые два типа. Это обучение с учителем и обучение без учителя.</p>
+            <p>Шестой этап — это построение и оценка модели. На этом этапе выбирается алгоритм машинного обучения. Модель обучается на исторических данных. Затем проверяется её качество на отложенной выборке. Оценка качества должна быть честной. Для этого используется перекрёстная проверка. И метрики, соответствующие задаче. Например, для классификации это точность и полнота. Для регрессии это средняя ошибка. Основные библиотеки здесь — Scikit-learn для классического машинного обучения. И TensorFlow или PyTorch для глубокого обучения.</p>
 
-            <h4>Две главные задачи обучения с учителем</h4>
+            <p>Седьмой этап — это внедрение. На этом этапе модель интегрируется в бизнес-процесс. Она может работать как программный сервис. Или как часть отчётной системы. Или как модуль в приложении. После внедрения начинается мониторинг. Модель может устаревать. Данные могут меняться. Поэтому качество модели нужно регулярно проверять. И при необходимости переобучать.</p>
 
-            <p>Теперь вернёмся к обучению с учителем. Внутри него есть две главные задачи. Это регрессия и классификация. Разберём каждую подробно.</p>
+            <p>Обратите внимание на важную мысль. Все семь этапов связаны между собой. Нельзя пропустить очистку данных и сразу перейти к модели. Нельзя построить хорошую модель без понимания бизнес-контекста. Наука о данных — это не только алгоритмы. Это процесс. И этот процесс требует дисциплины и последовательности.</p>
 
-            <p><strong>Задача регрессии.</strong> Дадим определение. Регрессия — это задача машинного обучения. В которой нужно предсказать непрерывное числовое значение. Непрерывное значение — это число, которое может принимать любое значение в некотором диапазоне. Например, цена товара. Температура воздуха. Объём продаж. Время доставки.</p>
+            <p>Запомните главное. Жизненный цикл проекта — это не формальность. Это рабочий инструмент. Он помогает не потерять логику. И помогает объяснить заказчику, на каком этапе находится проект. Академическая строгость здесь сочетается с практической пользой.</p>
 
-            <p>Приведём пример. Представьте, что мы хотим предсказать цену квартиры. Цена — это непрерывная величина. Она может быть равна трём миллионам. Трём миллионам двумстам тысячам. Трём миллионам четырёмстам пятидесяти тысячам. И так далее. Любое значение в большом диапазоне. Задача регрессии — предсказать это значение с минимальной ошибкой.</p>
+            <h3>📌 Блок 3. Основные библиотеки языка программирования для науки о данных</h3>
 
-            <p>Обратите внимание на важную мысль. В регрессии ответ — это число. И это число может быть любым. Мы не выбираем из готовых вариантов. Мы предсказываем значение на непрерывной шкале.</p>
+            <p>Перейдём к третьему вопросу. Рассмотрим основные библиотеки, которые образуют инструментальную основу науки о данных. Мы разберём их назначение и принципы работы. Важно понимать не только то, что делает каждая библиотека. Но и то, как они связаны между собой. Все вместе они образуют единый вычислительный конвейер.</p>
 
-            <p><strong>Задача классификации.</strong> Дадим определение. Классификация — это задача машинного обучения. В которой нужно предсказать категорию или класс. Категория — это дискретное значение. То есть значение из ограниченного набора вариантов. Например, спам или не спам. Уйдёт клиент или останется. Заболевание есть или нет.</p>
+            <p>Начнём с библиотеки NumPy. Это фундамент для всех численных вычислений. Её главный объект — это многомерный массив. Такой массив хранит числа в непрерывной области памяти. И операции над ним выполняются на низком уровне. Это делает вычисления очень быстрыми. Многие другие библиотеки построены поверх NumPy. Поэтому её часто называют базовым слоем экосистемы.</p>
 
-            <p>Приведём пример. Представьте, что мы хотим определить, является ли письмо спамом. Здесь только два варианта ответа. Спам или не спам. Это бинарная классификация. Если вариантов больше двух, это многоклассовая классификация. Например, определить, к какой категории относится новость. Политика, спорт, экономика, культура.</p>
+            <p>Перейдём к библиотеке Pandas. Она отвечает за работу с табличными данными. Её основная структура — это таблица данных. По смыслу она близка к листу электронной таблицы. Но обладает гораздо большими возможностями. Pandas умеет загружать данные из разных источников. Умеет очищать их. Умеет группировать и агрегировать. Умеет соединять несколько таблиц по общим полям. Без Pandas не обходится ни один проект в науке о данных.</p>
 
-            <p>Обратите внимание на важную мысль. В классификации ответ — это выбор из готового списка. Мы не предсказываем любое число. Мы выбираем одну из готовых меток.</p>
+            <p>Теперь рассмотрим визуализацию. Здесь работают две библиотеки. Первая — это Matplotlib. Это базовый движок построения графиков. Он даёт полный контроль над каждым элементом изображения. Над осями, подписями, цветами и масштабом. Вторая библиотека — это Seaborn. Она является надстройкой над Matplotlib. И создана специально для статистических графиков. Seaborn умеет строить распределения, ящичные диаграммы и тепловые карты корреляций. Причём с минимальным количеством кода.</p>
 
-            <p><strong>Различие между регрессией и классификацией.</strong> Поясним различие ещё раз. Оно очень важное. От него зависит выбор алгоритма. Если целевая переменная непрерывна — это регрессия. Если целевая переменная дискретна — это классификация.</p>
+            <p>Перейдём к машинному обучению. Здесь центральное место занимает библиотека Scikit-learn. Она предоставляет единый интерфейс для десятков алгоритмов. Обучение модели выполняется одним методом. Предсказание — другим методом. Такое единообразие очень удобно. Оно позволяет быстро сравнивать разные алгоритмы между собой. Scikit-learn включает классификацию, регрессию, кластеризацию. А также инструменты для оценки качества моделей и подготовки данных.</p>
 
-            <p>Приведём наглядный пример. Прогноз температуры на завтра — это регрессия. Температура может быть любой. Двадцать градусов. Двадцать один. Двадцать один и пять десятых. Прогноз «будет ли завтра дождь» — это классификация. Ответ только один из двух. Будет или не будет.</p>
+            <p>Отдельно стоит сказать о глубоком обучении. Здесь используются две основные библиотеки. Первая — это TensorFlow. Она позволяет строить и обучать нейронные сети. И хорошо подходит для промышленного применения. Вторая — это PyTorch. Она отличается гибкостью и динамическим построением вычислительного графа. Поэтому её часто выбирают исследователи. Обе библиотеки решают сложные задачи. Это распознавание изображений, обработка естественного языка и прогнозирование сложных временных рядов.</p>
 
-            <p>Обратите внимание. Иногда задачу можно переформулировать. Например, вместо «какой будет цена» можно спросить «будет ли цена выше порога». Первая задача — регрессия. Вторая — классификация. Поэтому прежде чем выбирать алгоритм, нужно понять, какую именно задачу вы решаете.</p>
+            <p>Обратите внимание на важную мысль. Все эти библиотеки не существуют изолированно. Они образуют иерархию. NumPy лежит в основании. Pandas строится поверх NumPy. Matplotlib и Seaborn визуализируют результаты. Scikit-learn использует массивы NumPy для обучения моделей. TensorFlow и PyTorch также работают с массивами. И часто данные передаются из Pandas в Scikit-learn или в нейронные сети. Эта иерархия обеспечивает совместимость и эффективность.</p>
 
-            <h4>Главная задача обучения без учителя</h4>
+            <p>Запомните главное. Каждая библиотека решает свою задачу. NumPy — это вычисления. Pandas — это данные. Matplotlib и Seaborn — это визуализация. Scikit-learn — это классическое машинное обучение. TensorFlow и PyTorch — это глубокое обучение. Вместе они покрывают весь спектр задач науки о данных. И владение ими является базовым требованием для специалиста.</p>
 
-            <p>Теперь перейдём к обучению без учителя. Здесь тоже есть свои задачи. Но главная из них — это кластеризация.</p>
+            <h3>📌 Блок 4. Практический пример: как библиотеки работают вместе</h3>
 
-            <p><strong>Задача кластеризации.</strong> Дадим определение. Кластеризация — это задача машинного обучения без учителя. В которой нужно разбить объекты на группы схожих между собой. Эти группы называются кластерами. Объекты внутри одного кластера должны быть похожи друг на друга. А объекты из разных кластеров должны отличаться.</p>
+            <p>Перейдём к четвёртому вопросу. Рассмотрим практический пример. И увидим, как все библиотеки соединяются в единый конвейер. Возьмём задачу прогнозирования спроса. Представим интернет-магазин. Руководитель хочет знать, сколько единиц товара понадобится на складе в следующем месяце. Это типичная задача науки о данных.</p>
 
-            <p>Приведём пример. Представьте базу клиентов. У каждого клиента известны покупки, частота заходов на сайт, средний чек. Задача — разбить клиентов на группы. Чтобы потом с каждой группой работать отдельно. Одна группа — это те, кто покупает часто и много. Другая группа — те, кто покупает редко, но дорого. Третья группа — те, кто заходит часто, но не покупает.</p>
+            <p>Первый шаг — это загрузка и очистка данных. Специалист использует библиотеку Pandas. Он загружает исторические данные о продажах. Эти данные могут лежать в файле или в базе данных. Затем он очищает их. Удаляет пропуски. Убирает дубликаты. Приводит даты к единому формату. И группирует продажи по дням и по категориям товаров. На выходе получается аккуратная таблица. С ней уже можно работать дальше.</p>
 
-            <p>Важно понимать отличие от классификации. В классификации мы заранее знаем, какие классы существуют. И у нас есть примеры с правильными ответами. В кластеризации мы не знаем, сколько кластеров должно быть. И какие они. Мы хотим, чтобы алгоритм сам нашёл структуру в данных.</p>
+            <p>Второй шаг — это исследовательский анализ. Здесь вступает в работу библиотека Seaborn. Специалист строит график продаж по месяцам. Он видит сезонность. Например, спрос растёт перед праздниками. И падает в летние месяцы. Затем он строит тепловую карту корреляций. И видит, какие признаки связаны с объёмом продаж. Это могут быть цена, скидка, день недели. Такой анализ помогает понять структуру данных. И подсказывает, какие признаки стоит использовать в модели.</p>
 
-            <h4>Ключевые понятия, общие для всех алгоритмов</h4>
+            <p>Третий шаг — это конструирование признаков. На основе выводов разведочного анализа специалист создаёт новые признаки. Например, он добавляет признак праздничного дня. Или признак средней температуры за окно. Эти признаки могут улучшить прогноз. Здесь снова используется Pandas. Он позволяет удобно преобразовывать столбцы и добавлять новые.</p>
 
-            <p>Теперь перейдём к важной части. Есть понятия, которые используются во всех алгоритмах. Независимо от их типа. Без понимания этих понятий невозможно разобраться в машинном обучении. Разберём их подробно.</p>
+            <p>Четвёртый шаг — это построение модели. Специалист выбирает алгоритм. Для начала он берёт модель линейной регрессии из библиотеки Scikit-learn. Или модель случайного леса. Он обучает её на исторических данных. Затем проверяет качество на отложенном периоде. Если качество недостаточное, он пробует другой алгоритм. Или возвращается к конструированию признаков. Это итеративный процесс.</p>
 
-            <p><strong>Признаки и целевая переменная.</strong> Начнём с двух базовых понятий. Первое — это признак. Признак — это характеристика объекта. Это то, что описывает объект. Например, возраст, доход, пол, регион. Каждый объект имеет много признаков. Они образуют матрицу признаков.</p>
+            <p>Пятый шаг — это усложнение модели при необходимости. Если данных очень много. И зависимости между признаками сложные и нелинейные. Специалист может использовать нейронную сеть. Тогда он обращается к библиотеке TensorFlow или PyTorch. Он строит сеть. Обучает её на тех же данных. И сравнивает результат с классическими моделями. Иногда нейронная сеть даёт лучший прогноз. Иногда классическая модель оказывается достаточно хорошей. Выбор зависит от задачи и от доступных ресурсов.</p>
 
-            <p>Второе понятие — это целевая переменная. Целевая переменная — это то, что мы хотим предсказать. Это ответ, который мы ищем. В задаче регрессии целевая переменная — это число. В задаче классификации целевая переменная — это класс.</p>
+            <p>Шестой шаг — это внедрение и мониторинг. Готовая модель сохраняется. Она превращается в программный сервис. Этот сервис принимает на вход новые данные. И возвращает прогноз спроса. Руководитель видит результат в дашборде. И принимает решение о закупке. Специалист регулярно проверяет качество модели. Если данные изменились, модель переобучается.</p>
 
-            <p>Приведём пример. Представьте таблицу клиентов банка. В ней много столбцов. Возраст, доход, семейное положение, кредитная история. Это признаки. И есть один особый столбец. Вернул клиент кредит или нет. Это целевая переменная. Задача обучения — найти связь между признаками и целевой переменной. И использовать эту связь для предсказания.</p>
+            <p>Обратите внимание на важную мысль. В этом примере каждая библиотека выполняет свою роль. Pandas готовит данные. Seaborn помогает понять их структуру. Scikit-learn строит базовую модель. TensorFlow или PyTorch усложняют модель при необходимости. И всё это соединяется в единый воспроизводимый конвейер. Ни один этап нельзя пропустить. И каждый этап опирается на предыдущий.</p>
 
-            <p><strong>Обучающая, валидационная и тестовая выборки.</strong> Следующее важное понятие — это разбиение данных. В машинном обучении нельзя обучать модель на всех данных. Иначе она запомнит их наизусть. И не сможет работать с новыми объектами. Поэтому данные делятся на три части. Обучающую, валидационную и тестовую.</p>
+            <p>Запомните главное. Наука о данных — это не одна библиотека и не один алгоритм. Это система. И эта система работает только тогда, когда все части согласованы между собой. Практический пример показывает, как теория превращается в работающий инструмент. И как отдельные библиотеки становятся единой предсказательной системой.</p>
 
-            <p>Дадим определения. Обучающая выборка — это часть данных. На которой модель учится. Модель видит эти данные. И настраивает свои параметры по ним. Валидационная выборка — это часть данных. На которой настраиваются гиперпараметры. Гиперпараметры — это параметры, которые задаёт человек. А не модель. Например, глубина дерева. Или число соседей в методе ближайших соседей. Тестовая выборка — это часть данных. Которая используется только один раз. В самом конце. Для финальной оценки качества.</p>
+            <h3>📌 Блок 5. Связь с предыдущими лекциями и ключевые выводы</h3>
 
-            <p>Поясним на примере. Представьте, что вы готовитесь к экзамену. Обучающая выборка — это задачи из учебника. На них вы тренируетесь. Валидационная выборка — это пробный экзамен. На нём вы проверяете, готовы ли вы. Тестовая выборка — это настоящий экзамен. К нему нельзя готовиться заранее. Иначе оценка будет нечестной.</p>
+            <p>Перейдём к пятому вопросу. Свяжем новый материал с предыдущими лекциями. И сформулируем ключевые выводы. Это поможет увидеть всю картину целиком. И понять место науки о данных в общем курсе.</p>
 
-            <p>Обратите внимание на важную мысль. Если вы будете смотреть на тестовую выборку во время обучения, вы переобучитесь. Модель подстроится под тест. И оценка качества будет завышенной. Честная оценка — это оценка на данных, которые модель никогда не видела.</p>
+            <p>В шестой лекции мы разобрали библиотеку Statsmodels. Мы говорили о регрессии, о проверке гипотез и о статистических моделях. Тогда речь шла о статистической глубине. Мы учились объяснять связи между переменными. И оценивать надёжность этих связей. Наука о данных продолжает эту линию. Но добавляет к объяснению предсказание. Statsmodels отвечает на вопрос, почему признаки связаны с результатом. А библиотеки машинного обучения отвечают на вопрос, какой результат мы получим для нового объекта.</p>
 
-            <p><strong>Переобучение и недообучение.</strong> Теперь разберём два ключевых понятия. Без них невозможно понять, почему одни модели работают хорошо, а другие плохо. Это переобучение и недообучение.</p>
+            <p>В четвёртой лекции мы говорили об экосистемах аналитика. Об Excel, о языке запросов, о платформах визуализации. Эти инструменты остаются важными. Они готовят данные и представляют результаты. Но наука о данных добавляет новый слой. Это слой прогнозных моделей. И этот слой опирается на те же данные, которые готовит аналитик.</p>
 
-            <p>Дадим определение. Переобучение — это ситуация. При которой модель слишком хорошо запомнила обучающие данные. Но плохо работает на новых данных. Модель выучила не общие закономерности. А конкретные шумы и случайности обучающей выборки. По-английски это называется overfitting.</p>
+            <p>Отсюда следует первый вывод. Наука о данных не отменяет аналитику. Она надстраивается над ней. Аналитика описывает прошлое. Наука о данных предсказывает будущее. И вместе они дают полную поддержку принятия решений.</p>
 
-            <p>Приведём пример. Представьте студента, который выучил ответы на все задачи из учебника наизусть. На экзамене ему дают другую задачу. И он не может её решить. Потому что он не понял принцип. Он запомнил конкретные решения. Так и модель. Она запомнила конкретные примеры. Но не общую закономерность.</p>
+            <p>Второй вывод касается жизненного цикла. Мы разобрали семь этапов. От постановки проблемы до внедрения и мониторинга. Этот цикл итеративный. И каждый этап важен. Нельзя перескочить через очистку данных. Нельзя построить модель без понимания бизнес-контекста. Дисциплина процесса отличает профессионала от любителя.</p>
 
-            <p>Теперь дадим определение. Недообучение — это ситуация. При которой модель слишком простая. Она не уловила даже основных закономерностей в данных. И плохо работает как на обучающих, так и на новых данных. По-английски это называется underfitting.</p>
+            <p>Третий вывод касается библиотек. Мы увидели иерархию инструментов. NumPy лежит в основании. Pandas работает с таблицами. Matplotlib и Seaborn визуализируют. Scikit-learn строит классические модели. TensorFlow и PyTorch строят нейронные сети. Владение этим стеком — это базовое требование для специалиста по науке о данных.</p>
 
-            <p>Приведём пример. Студент вообще не готовился к экзамену. Он ничего не знает. И не может решить ни одной задачи. Так и модель. Она слишком проста. Она не уловила связей между признаками и целевой переменной.</p>
+            <p>Четвёртый вывод касается практики. Мы разобрали пример прогноза спроса. И увидели, как библиотеки соединяются в единый конвейер. Pandas готовит данные. Seaborn помогает понять структуру. Scikit-learn строит базовую модель. Нейронные сети усложняют модель при необходимости. Всё это работает как единая система. И результат этой системы — не отчёт, а действующий прогноз.</p>
 
-            <p>Обратите внимание на важную мысль. Задача специалиста — найти баланс. Модель должна быть достаточно сложной. Чтобы уловить закономерности. Но не настолько сложной, чтобы запомнить шумы. Этот баланс называется компромиссом между смещением и разбросом. По-английски это bias-variance tradeoff.</p>
+            <p>Обратите внимание на важную мысль. Наука о данных — это междисциплинарная область. Она соединяет статистику, программирование и знание предметной области. Без статистики модель будет необоснованной. Без программирования её не построить. Без знания предметной области она будет бесполезной. Поэтому специалист по науке о данных должен развиваться в трёх направлениях одновременно.</p>
 
-            <p><strong>Компромисс между смещением и разбросом.</strong> Дадим определения. Смещение — это систематическая ошибка модели. Она возникает, когда модель слишком простая. И не улавливает реальную зависимость. Разброс — это чувствительность модели к конкретной обучающей выборке. Он возникает, когда модель слишком сложная. И реагирует на шумы.</p>
+            <p>Запомните главное. Наука о данных — это не набор модных слов. Это практическая дисциплина. Она превращает данные в предсказания. А предсказания — в управленческие решения. И она требует системного мышления. Не случайных экспериментов, а выстроенного процесса.</p>
 
-            <p>Приведём пример. Стрелок стреляет по мишени. Если его пули летят кучно, но далеко от центра — это большое смещение. Он систематически ошибается в одну сторону. Если его пули разбросаны по всей мишени — это большой разброс. Он стреляет нестабильно. Идеальный стрелок — это пули в центре мишени. То есть маленькое смещение и маленький разброс.</p>
+            <h3>📌 Заключение</h3>
 
-            <p>Так и с моделью. Простая модель имеет большое смещение и маленький разброс. Сложная модель имеет маленькое смещение и большой разброс. Идеальная модель имеет маленькое смещение и маленький разброс. Но на практике идеала достичь трудно. Нужно искать компромисс.</p>
+            <p>Мы подошли к завершению лекции. Давайте соберём всё вместе. И сформулируем итоговые тезисы.</p>
 
-            <p><strong>Гиперпараметры.</strong> И последнее ключевое понятие — это гиперпараметры. Дадим определение. Гиперпараметр — это параметр модели. Который задаётся человеком до начала обучения. И не настраивается в процессе обучения. От гиперпараметров зависит сложность модели. И её поведение.</p>
+            <p>Мы начали с различия между аналитикой данных и наукой о данных. Аналитик объясняет прошлое. Специалист по науке о данных предсказывает будущее. Это разные роли. Но они дополняют друг друга.</p>
 
-            <p>Приведём примеры. В методе ближайших соседей гиперпараметр — это число соседей. В дереве решений — это максимальная глубина дерева. В линейной регрессии с регуляризацией — это сила штрафа. В нейронной сети — это число слоёв и нейронов.</p>
+            <p>Мы разобрали жизненный цикл проекта. Семь этапов от постановки задачи до внедрения. Мы увидели, что этот цикл итеративный. И что качество данных определяет качество модели. Мы назвали основные библиотеки. И увидели, как они образуют иерархию инструментов. От вычислений на массивах до глубокого обучения. Мы разобрали практический пример. И увидели, как теория превращается в работающую систему.</p>
 
-            <p>Обратите внимание на важную мысль. Гиперпараметры — это не то, что модель узнаёт. Это то, что мы задаём сами. И от правильного выбора гиперпараметров зависит качество модели. Поэтому существует специальный процесс — подбор гиперпараметров. Мы поговорим о нём в конце лекции.</p>
+            <p>Главный вывод лекции звучит так. Наука о данных — это система. А не отдельный алгоритм и не одна библиотека. Эта система включает данные, инструменты, процесс и предметную область. И только согласованная работа всех частей даёт результат.</p>
 
-            <h4>Подведём итог блока</h4>
+            <p>Поговорим о перспективах. В следующей лекции мы углубимся в конкретные алгоритмы машинного обучения. Мы разберём, как устроены деревья решений и случайный лес. Как работает логистическая регрессия для классификации. И как оценивать качество моделей честно и надёжно. Мы увидим, что выбор алгоритма — это не магия. Это обоснованное решение на основе данных и задачи.</p>
 
-            <p>Давайте соберём всё вместе. Мы разобрали базовые понятия машинного обучения. Мы увидели три типа обучения. Это обучение с учителем, обучение без учителя и обучение с подкреплением. Мы разобрали две главные задачи обучения с учителем. Это регрессия и классификация. И одну главную задачу обучения без учителя. Это кластеризация. Мы ввели ключевые понятия. Признаки, целевая переменная, обучающая и тестовая выборки. Переобучение, недообучение, смещение и разброс. И гиперпараметры.</p>
+            <p>Что вы уносите с этой лекции. Вы уносите понимание различия между аналитикой и наукой о данных. Вы уносите знание жизненного цикла проекта. Вы уносите представление об основных библиотеках и их роли. И главное. Вы уносите понимание того, что наука о данных — это процесс. А не разовый результат.</p>
 
-            <p>Запомните главное. Алгоритм — это не волшебная кнопка. Это инструмент. И чтобы выбрать правильный инструмент, нужно понять задачу. Какой тип обучения подходит. Какая задача стоит. Регрессия или классификация. И какие данные есть. С правильными ответами или без них. Только после этого имеет смысл выбирать конкретный алгоритм.</p>
-
-            <p>В следующем блоке мы начнём разбирать конкретные алгоритмы. И первым будет линейная регрессия. Самый простой и самый важный алгоритм для задач регрессии.</p>
+            <p>На этом наша лекция завершена. Спасибо за внимание. Я готов ответить на ваши вопросы.</p>
 
             <!-- СЛОВАРЬ ТЕРМИНОВ -->
             <div class="dark-block">
@@ -463,25 +622,41 @@
                         <tr><th style="width:20%;">Термин</th><th style="width:30%;">Расшифровка</th><th>Пояснение</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td class="term">Машинное обучение</td><td>Machine Learning</td><td>Раздел ИИ, который находит закономерности в данных</td></tr>
-                        <tr><td class="term">Обучение с учителем</td><td>Supervised Learning</td><td>Есть правильные ответы в исторических данных</td></tr>
-                        <tr><td class="term">Обучение без учителя</td><td>Unsupervised Learning</td><td>Правильных ответов нет, ищем структуру</td></tr>
-                        <tr><td class="term">Обучение с подкреплением</td><td>Reinforcement Learning</td><td>Агент учится через награды и штрафы</td></tr>
-                        <tr><td class="term">Регрессия</td><td>Regression</td><td>Предсказание непрерывного числа</td></tr>
-                        <tr><td class="term">Классификация</td><td>Classification</td><td>Предсказание категории из готового списка</td></tr>
-                        <tr><td class="term">Кластеризация</td><td>Clustering</td><td>Разбиение объектов на группы схожих</td></tr>
-                        <tr><td class="term">Признак</td><td>Feature</td><td>Характеристика объекта</td></tr>
-                        <tr><td class="term">Целевая переменная</td><td>Target</td><td>То, что предсказываем</td></tr>
-                        <tr><td class="term">Обучающая выборка</td><td>Train set</td><td>Данные, на которых модель учится</td></tr>
-                        <tr><td class="term">Валидационная выборка</td><td>Validation set</td><td>Данные для настройки гиперпараметров</td></tr>
-                        <tr><td class="term">Тестовая выборка</td><td>Test set</td><td>Данные для финальной оценки качества</td></tr>
-                        <tr><td class="term">Переобучение</td><td>Overfitting</td><td>Модель запомнила шумы вместо закономерностей</td></tr>
-                        <tr><td class="term">Недообучение</td><td>Underfitting</td><td>Модель слишком простая, не уловила связей</td></tr>
-                        <tr><td class="term">Смещение</td><td>Bias</td><td>Систематическая ошибка простой модели</td></tr>
-                        <tr><td class="term">Разброс</td><td>Variance</td><td>Чувствительность сложной модели к данным</td></tr>
-                        <tr><td class="term">Гиперпараметр</td><td>Hyperparameter</td><td>Параметр, задаваемый человеком до обучения</td></tr>
+                        <tr><td class="term">Data Science</td><td>Наука о данных</td><td>Область, которая строит предсказательные модели</td></tr>
+                        <tr><td class="term">Data Analytics</td><td>Аналитика данных</td><td>Область, которая описывает прошлое и настоящее</td></tr>
+                        <tr><td class="term">NumPy</td><td>NumPy</td><td>Библиотека для численных вычислений на массивах</td></tr>
+                        <tr><td class="term">Pandas</td><td>Pandas</td><td>Библиотека для табличных данных</td></tr>
+                        <tr><td class="term">Matplotlib</td><td>Matplotlib</td><td>Библиотека для базовой визуализации</td></tr>
+                        <tr><td class="term">Seaborn</td><td>Seaborn</td><td>Библиотека для статистической визуализации</td></tr>
+                        <tr><td class="term">Scikit-learn</td><td>Scikit-learn</td><td>Библиотека для классического машинного обучения</td></tr>
+                        <tr><td class="term">TensorFlow</td><td>TensorFlow</td><td>Библиотека для глубокого обучения</td></tr>
+                        <tr><td class="term">PyTorch</td><td>PyTorch</td><td>Библиотека для глубокого обучения с динамическим графом</td></tr>
+                        <tr><td class="term">EDA</td><td>Разведочный анализ</td><td>Исследовательский анализ данных</td></tr>
+                        <tr><td class="term">Feature Engineering</td><td>Конструирование признаков</td><td>Создание новых признаков из исходных данных</td></tr>
+                        <tr><td class="term">Overfitting</td><td>Переобучение</td><td>Модель запоминает данные вместо закономерностей</td></tr>
+                        <tr><td class="term">Cross-validation</td><td>Перекрёстная проверка</td><td>Честная оценка качества модели</td></tr>
+                        <tr><td class="term">Pipeline</td><td>Конвейер</td><td>Объединение шагов обработки и модели</td></tr>
                     </tbody>
                 </table>
+            </div>
+
+            <!-- ИСТОЧНИКИ -->
+            <div class="dark-block">
+                <div class="dark-block-title">📚 Источники и литература</div>
+                <div class="src-group">📊 Документация библиотек</div>
+                <ol>
+                    <li>Документация NumPy: массивы, векторизация, линейная алгебра.</li>
+                    <li>Документация Pandas: табличные данные, очистка, группировка.</li>
+                    <li>Документация Scikit-learn: классическое машинное обучение.</li>
+                    <li>Документация TensorFlow и Keras: глубокое обучение.</li>
+                    <li>Документация PyTorch: тензоры, Autograd, нейронные сети.</li>
+                </ol>
+                <div class="src-group">📖 Учебная литература</div>
+                <ol start="6">
+                    <li>Практические руководства по науке о данных на Python.</li>
+                    <li>Курсы по машинному обучению и глубокому обучению.</li>
+                    <li>Сравнительные обзоры Data Analytics и Data Science.</li>
+                </ol>
             </div>
 
         </div>
@@ -493,7 +668,7 @@
         }
     </script>
 
-   <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
+    <!-- НАВИГАЦИЯ МЕЖДУ ЛЕКЦИЯМИ -->
 <nav class="lecture-nav" id="lectureNav">
     <div class="nav-progress" id="navProgress" style="width: 0%;"></div>
     <a href="Лекция (N-1).html" class="nav-btn-arrow" id="prevBtn">
@@ -504,7 +679,7 @@
         </span>
     </a>
     <div class="nav-center">
-        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 25</span></div>
+        <div class="nav-counter">Лекция <span id="currentNum">N</span> <span>из 26</span></div>
         <a href="index.html" class="nav-index-link">📚 К содержанию</a>
     </div>
     <a href="Лекция (N+1).html" class="nav-btn-arrow" id="nextBtn">
@@ -525,8 +700,8 @@
     // =========================================================
     // НАСТРОЙКИ
     // =========================================================
-    const TOTAL_LECTURES = 25;                         // всего лекций в курсе
-    const totalDurationMs = (22 * 60 + 30) * 1000;     // длительность автопрокрутки
+    const TOTAL_LECTURES = 26;                         // всего лекций в курсе
+    const totalDurationMs = (52 * 60 + 30) * 1000;     // длительность автопрокрутки
     const autoNextDelayMs = 2000;                      // задержка автоперехода
     const AUTOSTART_PARAM = 'autostart';
 
@@ -534,7 +709,7 @@
     // ОПРЕДЕЛЕНИЕ НОМЕРА ТЕКУЩЕЙ ЛЕКЦИИ
     // =========================================================
     const fileName = decodeURIComponent(location.pathname.split('/').pop() || '');
-    let currentLecture = 12;
+    let currentLecture = 11;
 
     // 1) Пытаемся извлечь номер из имени файла "Лекция 7.html"
     const match = fileName.match(/Лекция\s*(\d+)\.html/i);
